@@ -45,4 +45,5 @@ Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas d
 - JavaScript en `'use strict'`, sans dépendance externe, sans polices ni images distantes.
 - Aucune clé, aucun mot de passe, aucun service en ligne.
 - Mettre le `README.md` à jour quand le contenu ou les commandes changent.
+- Après chaque modification de `.js` ou `.css`, mettre à jour le numéro `?v=` de toutes les balises `<script>`/`<link>` d'`index.html` (même valeur partout, ex. date `AAAAMMJJhhmm`) : sinon les navigateurs gardent l'ancienne version en cache.
 - Ne pas créer de pull request sans demande explicite.
