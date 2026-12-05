@@ -18,12 +18,14 @@
       <div class="hud-buttons">
         <button id="btn-auto" class="small" type="button" aria-label="Vagues automatiques" aria-pressed="false">Auto</button>
         <button id="btn-speed" class="small" type="button" aria-label="Changer la vitesse">×1</button>
+        <button id="btn-full" class="small hide-sm" type="button" aria-label="Plein écran">⛶</button>
         <button id="btn-sound" class="small" type="button" aria-label="Son">♪</button>
         <button id="btn-pause" class="small" type="button" aria-label="Pause">❚❚</button>
       </div>
     </header>
 
     <main id="stage">
+      <div id="stage-bg" aria-hidden="true"></div>
       <canvas id="game" aria-label="Plateau de jeu"></canvas>
       <div id="toast" aria-live="polite"></div>
       <div id="coach" hidden>
@@ -155,6 +157,7 @@
         <div class="stack">
           <button id="btn-restart" type="button">Recommencer</button>
           <button id="btn-sound3" type="button">Son : tout</button>
+          <button id="btn-full3" type="button">Plein écran</button>
           <button id="btn-fx3" type="button">Effets : complets</button>
           <button id="btn-shake3" type="button">Secousses : oui</button>
           <button id="btn-quit" type="button">Quitter la partie</button>

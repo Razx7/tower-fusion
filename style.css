@@ -23,7 +23,7 @@ html, body {
 [hidden] { display: none !important; }
 
 #app {
-  position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+  position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: radial-gradient(120% 90% at 50% 0%, #241b52 0%, #120e2b 60%, #0b0919 100%);
 }
@@ -63,7 +63,8 @@ button.ghost { background: transparent; border-color: var(--line); }
 
 /* ---------- Scène ---------- */
 #stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-#game { display: block; border-radius: 14px; box-shadow: 0 0 0 3px #0a0818, 0 10px 40px rgba(0,0,0,.6); touch-action: none; }
+#stage-bg { position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(22px) saturate(1.1) brightness(.88); }
+#game { position: relative; display: block; touch-action: none; box-shadow: 0 0 28px rgba(0,0,0,.35); }
 
 #toast {
   position: absolute; top: 12px; left: 50%; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; z-index: 4;

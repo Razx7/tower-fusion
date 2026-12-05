@@ -58,11 +58,11 @@ function shade(hex, amt) { // éclaircit (amt>0) ou assombrit (amt<0) une couleu
    THÈMES DES MONDES
    ===================================================================== */
 const THEMES = {
-  grass: { a: '#6fae58', b: '#66a550', edge: '#6d4f2b', p1: '#c9a46a', p2: '#d9b983', amb: 'leaf', castle: ['#b8bfcc', '#9aa2b1', '#ff5a6a'], cave: '#2c2a33' },
-  sand:  { a: '#e8cb8a', b: '#e0c280', edge: '#7a4a22', p1: '#b9823f', p2: '#cb9a58', amb: 'sand', castle: ['#e2c58a', '#c9a766', '#2fb6c9'], cave: '#40290f' },
-  ice:   { a: '#e6f4fb', b: '#d8edf8', edge: '#2b5e8c', p1: '#7fb9e6', p2: '#a6d6f3', amb: 'snow', castle: ['#cfe6f5', '#a9cde6', '#4aa8ff'], cave: '#1c3550' },
-  lava:  { a: '#41353b', b: '#3a2f34', edge: '#120809', p1: '#6e5d64', p2: '#80707a', amb: 'ember', castle: ['#59484f', '#3d3036', '#ff6a2a'], cave: '#1a0c0c' },
-  void:  { a: '#2a2049', b: '#2f2454', edge: '#9a6bff', p1: '#43357f', p2: '#53449a', amb: 'spark', castle: ['#6f5bb5', '#4b3c8a', '#ff7be8'], cave: '#0d0818' },
+  grass: { stage: '#5fae4a', a: '#6fae58', b: '#66a550', edge: '#6d4f2b', p1: '#c9a46a', p2: '#d9b983', amb: 'leaf', castle: ['#b8bfcc', '#9aa2b1', '#ff5a6a'], cave: '#2c2a33' },
+  sand:  { stage: '#d9b873', a: '#e8cb8a', b: '#e0c280', edge: '#7a4a22', p1: '#b9823f', p2: '#cb9a58', amb: 'sand', castle: ['#e2c58a', '#c9a766', '#2fb6c9'], cave: '#40290f' },
+  ice:   { stage: '#cfe6f3', a: '#e6f4fb', b: '#d8edf8', edge: '#2b5e8c', p1: '#7fb9e6', p2: '#a6d6f3', amb: 'snow', castle: ['#cfe6f5', '#a9cde6', '#4aa8ff'], cave: '#1c3550' },
+  lava:  { stage: '#2a1f24', a: '#41353b', b: '#3a2f34', edge: '#120809', p1: '#6e5d64', p2: '#80707a', amb: 'ember', castle: ['#59484f', '#3d3036', '#ff6a2a'], cave: '#1a0c0c' },
+  void:  { stage: '#1d1538', a: '#2a2049', b: '#2f2454', edge: '#9a6bff', p1: '#43357f', p2: '#53449a', amb: 'spark', castle: ['#6f5bb5', '#4b3c8a', '#ff7be8'], cave: '#0d0818' },
 };
 const theme = () => THEMES[WORLD.theme];
 
@@ -78,6 +78,8 @@ function enemyColor(type) {
    ===================================================================== */
 function buildBackground() {
   const k = 2, th = theme(), id = WORLD.theme;
+  document.getElementById('stage').style.background = th.stage;
+  
   bgCanvas = document.createElement('canvas');
   bgCanvas.width = W * k; bgCanvas.height = H * k;
   const c = bgCanvas.getContext('2d');
@@ -170,6 +172,10 @@ function buildBackground() {
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, id === 'ice' ? 'rgba(20,50,90,0.28)' : 'rgba(0,0,0,0.38)');
   c.fillStyle = vg; c.fillRect(0, 0, W, H);
   }
+
+  // Le fond flouté remplit tout l'écran autour de la carte
+  const sbg = document.getElementById('stage-bg');
+  try { if (sbg) sbg.style.backgroundImage = 'url(' + bgCanvas.toDataURL('image/jpeg', 0.5) + ')'; } catch (e) { /* pas grave */ }
 
   // Particules d'ambiance
   AMB = [];
@@ -977,7 +983,7 @@ function drawAmbient(time, dt) {
    ===================================================================== */
 function resize() {
   const stage = document.getElementById('stage');
-  const sw = stage.clientWidth - 8, sh = stage.clientHeight - 8;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
   if (sw < 10 || sh < 10) return;
   const fitFlat = Math.min(sw / W, sh / H), fitRot = Math.min(sw / H, sh / W);
   const rot = fitRot > fitFlat * 1.05;

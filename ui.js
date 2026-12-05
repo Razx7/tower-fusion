@@ -780,6 +780,14 @@ function init() {
   $('coach-skip').addEventListener('click', () => { SFX.play('click'); endTuto(); });
   $('coach-ok').addEventListener('click', () => { SFX.play('click'); endTuto(); });
   $('btn-tuto').addEventListener('click', () => { SFX.play('click'); startRun(0, null, true); });
+  const toggleFull = () => {
+    SFX.play('click');
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  };
+  const fsOk = !!document.documentElement.requestFullscreen;
+  for (const id of ['btn-full', 'btn-full3']) { $(id).addEventListener('click', toggleFull); if (!fsOk) $(id).hidden = true; }
+  document.addEventListener('fullscreenchange', () => setTimeout(resize, 100));
   $('btn-fx2').addEventListener('click', toggleFx); $('btn-fx3').addEventListener('click', toggleFx);
   $('btn-shake2').addEventListener('click', toggleShake); $('btn-shake3').addEventListener('click', toggleShake);
   refreshFxLabels();
