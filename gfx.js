@@ -17,14 +17,20 @@ const ease = {
   outBack: (t) => { t = clamp(t, 0, 1); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
 };
 
-// Ombre douce elliptique (dégradé radial, pas de flou coûteux)
+// Ombre douce elliptique : un dégradé dessiné une seule fois dans une petite image,
+// puis recopié (bien plus rapide que de recréer un dégradé à chaque ennemi)
+let SHADOW_SPRITE = null;
 function softShadow(c, x, y, rx, ry, a) {
-  c.save();
-  c.translate(x, y); c.scale(1, ry / rx);
-  const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
-  g.addColorStop(0, 'rgba(20,10,40,' + a + ')'); g.addColorStop(0.6, 'rgba(20,10,40,' + a * 0.55 + ')'); g.addColorStop(1, 'rgba(20,10,40,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
-  c.restore();
+  if (!SHADOW_SPRITE) {
+    SHADOW_SPRITE = document.createElement('canvas'); SHADOW_SPRITE.width = SHADOW_SPRITE.height = 64;
+    const sc = SHADOW_SPRITE.getContext('2d'), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(20,10,40,1)'); g.addColorStop(0.6, 'rgba(20,10,40,0.55)'); g.addColorStop(1, 'rgba(20,10,40,0)');
+    sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
+  }
+  const ga = c.globalAlpha;
+  c.globalAlpha = ga * clamp(a, 0, 1);
+  c.drawImage(SHADOW_SPRITE, x - rx, y - ry, rx * 2, ry * 2);
+  c.globalAlpha = ga;
 }
 // Remplit puis contoure le tracé courant
 function inked(c, fill, lw) {

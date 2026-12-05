@@ -325,6 +325,7 @@ function update(dt) {
       e.dead = true;
       if (!S.demo) {
         S.lives = Math.max(0, S.lives - e.def.livesCost);
+        S.castleHitAt = S.time;                      // le château tremble (drawCastle)
         const c = PATH_PTS[PATH_PTS.length - 1];
         addText(c.x - 0.6, c.y - 0.3, '-' + e.def.livesCost + ' ♥', '#ff5a6a');
         S.shake = Math.max(S.shake, 0.35); S.flash = 0.5; S.flashColor = '#ff2a3a';

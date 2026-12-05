@@ -42,7 +42,9 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
-- `render.js` : tous les dessins (décors, tours, ennemis, effets) sur un `<canvas>`.
+- `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, gardien).
+- `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
+- `scenery.js`, `worlds.js` : décors animés des 5 mondes et leurs châteaux.
 - `ui.js` : interface, écrans, saisie souris et tactile.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.
 - `audio.js` : sons et musique (Web Audio).

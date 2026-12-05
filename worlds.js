@@ -568,33 +568,195 @@ function drawVoidPortal(time) {
   ctx.restore();
 }
 
-function drawCastle(c, time) {
-  const e = PATH_PTS[PATH_PTS.length - 1], th = theme(), [c1, c2, flag] = th.castle, id = WORLD.theme;
-  const roof = { grass: '#e8505b', sand: '#2fb6c9', ice: '#4a8cff', lava: '#ff6a2a', void: '#ff7be8' }[id] || flag;
-  upright(c, W - TILE * 0.5, e.y * TILE);
-  softShadow(c, 4, 24, 40, 11, 0.38);
-  const wall = (x, y, w, h, col) => { c.beginPath(); c.rect(x, y, w, h); inked(c, (() => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, shade(col, 0.18)); g.addColorStop(1, shade(col, -0.22)); return g; })(), 2); };
-  const cren = (x, y, n, w) => { for (let i = 0; i < n; i++) { c.beginPath(); c.rect(x + i * (w + 3), y, w, 6); inked(c, c1, 1.6); } };
-  // donjon
-  wall(-20, -26, 40, 48, c1);
-  cren(-20, -32, 5, 5.6);
-  c.strokeStyle = 'rgba(40,30,60,0.25)'; c.lineWidth = 1;
-  for (let yy = -18; yy < 20; yy += 8) { c.beginPath(); c.moveTo(-19, yy); c.lineTo(19, yy); c.stroke(); }
-  // tours latérales à toit pointu
-  for (const sx of [-26, 26]) {
-    wall(sx - 8, -30, 16, 52, c2);
-    c.beginPath(); c.moveTo(sx - 11, -30); c.lineTo(sx, -50); c.lineTo(sx + 11, -30); c.closePath(); inked(c, volume(c, sx, -38, 12, roof, 0.3, -0.3), 2);
-    c.fillStyle = id2(id) ? '#ffd78a' : '#2b3040'; roundRect(c, sx - 2.5, -20, 5, 8, 2.5); c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke();
+/* =====================================================================
+   CHÂTEAUX : un par monde, au bout du chemin. Ils tremblent quand un ennemi
+   passe et se fissurent quand il reste peu de vies.
+   ===================================================================== */
+const CASTLE_ART = {
+  // ---- Prairie : château de pierre aux toits rouges ----
+  grass(c, t, k) {
+    const stone = '#c3c9d6', dark = '#9aa2b4';
+    for (const sx of [-27, 27]) castleTower(c, sx, -28, 18, 52, dark);
+    castleWall(c, -21, -24, 42, 48, stone);
+    castleBricks(c, -21, -24, 42, 48);
+    castleCrenels(c, -21, -31, 42, 5, stone);
+    for (const sx of [-27, 27]) { castleCone(c, sx, -28, 24, 24, '#e8505b'); castleWindow(c, sx, -16, 5, 8, false); }
+    castleWindow(c, 0, -14, 8, 10, false);
+    castleDoor(c, 0, 24, 18, 22, '#7a4a26');
+    // buissons fleuris au pied
+    for (const [x, cl] of [[-33, '#5aa84a'], [33, '#5aa84a']]) { c.beginPath(); c.ellipse(x, 22, 9, 6, 0, 0, 6.283); inked(c, volume(c, x, 22, 9, cl), 1.6); c.fillStyle = '#ff7aa8'; circle(c, x - 3, 20, 1.6); c.fill(); circle(c, x + 3, 22, 1.6); c.fill(); }
+    castleFlag(c, 0, -33, 30, '#ff5a6a', t);
+  },
+  // ---- Désert : palais de grès à coupole turquoise ----
+  sand(c, t, k) {
+    const sandC = '#ecd29a', dark = '#d0ae6c';
+    for (const sx of [-29, 29]) {                       // minarets
+      castleWall(c, sx - 6, -40, 12, 64, dark);
+      c.beginPath(); c.rect(sx - 8, -42, 16, 5); inked(c, sandC, 1.6);
+      c.beginPath(); c.moveTo(sx - 7, -42); c.quadraticCurveTo(sx - 8, -54, sx, -60); c.quadraticCurveTo(sx + 8, -54, sx + 7, -42); c.closePath(); inked(c, volume(c, sx, -50, 9, '#2fb6c9'), 2);
+      c.fillStyle = '#ffcb3d'; circle(c, sx, -62, 2.2); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.2; c.stroke();
+      castleWindow(c, sx, -28, 4, 9, false, true);
+    }
+    castleWall(c, -22, -20, 44, 44, sandC);
+    // frise à motifs
+    c.beginPath(); c.rect(-22, -14, 44, 5); inked(c, '#2fb6c9', 1.4);
+    c.fillStyle = '#ffcb3d'; for (let x = -18; x <= 18; x += 6) { polygon(c, x, -11.5, 1.8, 4, 0); c.fill(); }
+    // grande coupole en bulbe
+    c.beginPath(); c.moveTo(-17, -20); c.bezierCurveTo(-24, -34, -8, -42, 0, -54); c.bezierCurveTo(8, -42, 24, -34, 17, -20); c.closePath();
+    inked(c, volume(c, -2, -34, 18, '#2fb6c9', 0.5, -0.3), 2.2);
+    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, -52); c.quadraticCurveTo(-6, -36, -10, -21); c.moveTo(0, -52); c.quadraticCurveTo(6, -36, 10, -21); c.stroke();
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -54); c.lineTo(0, -62); c.stroke();
+    c.beginPath(); c.arc(0, -64, 3.5, 0.4, Math.PI * 2 - 0.4); c.lineWidth = 2.2; c.strokeStyle = '#ffcb3d'; c.stroke();
+    castleDoor(c, 0, 24, 18, 24, '#8a4a22', true);
+    castleFlag(c, 29, -63, 0, '#2fb6c9', t, true);
+  },
+  // ---- Glacier : forteresse de glace aux flèches de cristal ----
+  ice(c, t, k) {
+    const ice = '#d8f0fb', dark = '#a8d2ea';
+    for (const sx of [-27, 27]) castleTower(c, sx, -28, 18, 52, dark);
+    castleWall(c, -21, -22, 42, 46, ice);
+    c.strokeStyle = 'rgba(80,150,200,0.35)'; c.lineWidth = 1;
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-18 + i * 11, -20); c.lineTo(-14 + i * 11, 20); c.stroke(); }
+    castleCrenels(c, -21, -29, 42, 5, ice);
+    // neige sur les créneaux
+    c.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(-18.2 + i * 9.1, -29.5, 3.6, 1.8, 0, 0, 6.283); c.fill(); }
+    // stalactites
+    for (const [x, l] of [[-15, 7], [-6, 5], [5, 8], [14, 5]]) { c.beginPath(); c.moveTo(x - 2.5, -22); c.lineTo(x, -22 + l); c.lineTo(x + 2.5, -22); c.closePath(); inked(c, '#f2fbff', 1.2); }
+    for (const sx of [-27, 27]) {                       // flèches de cristal
+      c.beginPath(); c.moveTo(sx - 11, -28); c.lineTo(sx - 4, -44); c.lineTo(sx, -58); c.lineTo(sx + 4, -44); c.lineTo(sx + 11, -28); c.closePath();
+      const g = c.createLinearGradient(sx - 11, -58, sx + 11, -28); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#8fd8ff'); g.addColorStop(1, '#4a8cff'); inked(c, g, 2);
+      c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(sx, -58); c.lineTo(sx - 2, -30); c.stroke();
+      castleWindow(c, sx, -16, 5, 8, true, false, '#9fe8ff');
+    }
+    castleWindow(c, 0, -10, 8, 10, true, false, '#9fe8ff');
+    castleDoor(c, 0, 24, 18, 22, '#4a7ab0');
+    // cristal flottant au sommet
+    const fy = -44 + Math.sin(t * 2) * 2;
+    c.beginPath(); c.moveTo(0, fy - 9); c.lineTo(6, fy); c.lineTo(0, fy + 9); c.lineTo(-6, fy); c.closePath(); inked(c, volume(c, 0, fy, 8, '#9fe8ff'), 1.8);
+  },
+  // ---- Volcan : bastion d'obsidienne, braises et pointes ----
+  lava(c, t, k) {
+    const rock = '#4a3d45', dark = '#352a31', glow = 0.7 + 0.3 * Math.sin(t * 3);
+    for (const sx of [-27, 27]) {
+      castleTower(c, sx, -30, 18, 54, dark);
+      c.beginPath(); c.moveTo(sx - 11, -30); c.lineTo(sx - 7, -42); c.lineTo(sx - 3, -36); c.lineTo(sx, -52); c.lineTo(sx + 3, -36); c.lineTo(sx + 7, -42); c.lineTo(sx + 11, -30); c.closePath(); inked(c, '#2a2026', 2);
+      // brasero
+      c.beginPath(); c.rect(sx - 5, -60, 10, 5); inked(c, '#2a2026', 1.4);
+      const fl = Math.sin(t * 14 + sx) * 1.5;
+      c.beginPath(); c.moveTo(sx - 4, -60); c.quadraticCurveTo(sx - 5, -66, sx + fl, -72); c.quadraticCurveTo(sx + 5, -66, sx + 4, -60); c.closePath(); inked(c, '#ff8a2a', 1.4);
+      c.fillStyle = '#ffe27a'; c.beginPath(); c.ellipse(sx, -63, 2, 3, 0, 0, 6.283); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, -55); c.lineTo(sx, -50); c.stroke();
+      castleWindow(c, sx, -18, 5, 8, true, false, 'rgba(255,' + Math.round(120 + 60 * glow) + ',40,1)');
+    }
+    castleWall(c, -21, -24, 42, 48, rock);
+    // fissures de lave
+    c.strokeStyle = 'rgba(255,' + Math.round(110 + 60 * glow) + ',40,0.95)'; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-16, -18); c.lineTo(-11, -8); c.lineTo(-14, 2); c.moveTo(15, -10); c.lineTo(11, 0); c.lineTo(14, 10); c.stroke();
+    // créneaux en dents
+    c.beginPath(); c.moveTo(-21, -24); for (let i = 0; i < 6; i++) { c.lineTo(-21 + i * 7 + 3.5, -33); c.lineTo(-21 + (i + 1) * 7, -24); } c.closePath(); inked(c, rock, 1.8);
+    // crâne au-dessus de la porte
+    c.beginPath(); c.arc(0, -12, 5, 0, 6.283); inked(c, '#e8dcc8', 1.4);
+    c.fillStyle = INK; circle(c, -2, -12.5, 1.4); c.fill(); circle(c, 2, -12.5, 1.4); c.fill();
+    castleDoor(c, 0, 24, 18, 22, '#2a1a14');
+    c.fillStyle = 'rgba(255,140,40,' + 0.35 * glow + ')'; c.fillRect(-7, 4, 14, 18);
+  },
+  // ---- Vide : citadelle astrale qui flotte au-dessus d'un rocher ----
+  void(c, t, k) {
+    const fl = Math.sin(t * 1.6) * 2.5, wall = '#7a66c4', dark = '#5a4a9c';
+    // rocher flottant
+    c.beginPath(); c.moveTo(-34, 16); c.lineTo(34, 16); c.lineTo(22, 26); c.lineTo(8, 36); c.lineTo(-6, 32); c.lineTo(-20, 38); c.lineTo(-28, 26); c.closePath(); inked(c, '#3a2f5c', 2);
+    c.fillStyle = 'rgba(255,123,232,0.6)'; for (const [x, y] of [[-12, 26], [6, 28], [16, 21]]) { polygon(c, x, y, 2.4, 4, 0); c.fill(); }
+    c.save(); c.translate(0, fl);
+    for (const sx of [-26, 26]) {
+      castleTower(c, sx, -30, 16, 46, dark);
+      c.beginPath(); c.moveTo(sx - 10, -30); c.lineTo(sx, -50); c.lineTo(sx + 10, -30); c.closePath(); inked(c, volume(c, sx, -38, 10, '#ff7be8', 0.4), 2);
+      castleWindow(c, sx, -18, 4, 8, true, false, '#ff9cf0');
+    }
+    castleWall(c, -20, -22, 40, 38, wall);
+    castleCrenels(c, -20, -29, 40, 5, wall);
+    castleDoor(c, 0, 16, 16, 18, '#2a1d4a');
+    c.restore();
+    // anneau de runes et orbe
+    const oy = -46 + fl * 1.4;
+    c.save(); c.translate(0, oy);
+    c.strokeStyle = 'rgba(224,200,255,0.8)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, 15, 5, 0, 0, 6.283); c.stroke();
+    for (let i = 0; i < 4; i++) { const a = t * 1.5 + i * 1.571; c.fillStyle = '#e0c8ff'; polygon(c, Math.cos(a) * 15, Math.sin(a) * 5, 2.2, 4, a); c.fill(); }
+    circle(c, 0, 0, 7); inked(c, volume(c, 0, 0, 7, '#ff7be8', 0.7), 1.8);
+    c.restore();
+    // éclats qui flottent autour
+    for (let i = 0; i < 3; i++) { const a = t * 0.8 + i * 2.09; c.save(); c.translate(Math.cos(a) * 38, -10 + Math.sin(a * 1.3) * 10); c.rotate(a); polygon(c, 0, 0, 3.5, 4, 0); inked(c, '#9a7ae0', 1.2); c.restore(); }
+  },
+};
+
+// Pièces communes des châteaux
+function castleWall(c, x, y, w, h, col) {
+  c.beginPath(); c.rect(x, y, w, h);
+  const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, shade(col, 0.2)); g.addColorStop(0.65, col); g.addColorStop(1, shade(col, -0.22));
+  inked(c, g, 2);
+}
+function castleTower(c, x, y, w, h, col) {
+  castleWall(c, x - w / 2, y, w, h, col);
+  c.beginPath(); c.rect(x - w / 2 - 2, y - 2, w + 4, 5); inked(c, shade(col, 0.1), 1.6);
+}
+function castleBricks(c, x, y, w, h) {
+  c.strokeStyle = 'rgba(42,29,63,0.22)'; c.lineWidth = 1;
+  for (let yy = y + 7, row = 0; yy < y + h; yy += 7, row++) {
+    c.beginPath(); c.moveTo(x + 1, yy); c.lineTo(x + w - 1, yy); c.stroke();
+    for (let xx = x + (row % 2 ? 5 : 10); xx < x + w; xx += 10) { c.beginPath(); c.moveTo(xx, yy - 7); c.lineTo(xx, yy); c.stroke(); }
   }
-  // porte et fenêtre
-  c.beginPath(); c.moveTo(-9, 22); c.lineTo(-9, 4); c.arc(0, 4, 9, Math.PI, 0); c.lineTo(9, 22); c.closePath(); inked(c, '#5a3a22', 2);
-  c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 22); c.stroke();
-  c.fillStyle = '#ffcb3d'; circle(c, 4, 12, 1.6); c.fill();
-  c.fillStyle = id2(id) ? '#ffd78a' : '#2b3040'; roundRect(c, -4, -18, 8, 10, 4); c.fill(); c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
-  // drapeau
-  c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, -32); c.lineTo(0, -60); c.stroke();
-  const w = Math.sin(time * 4) * 2.5;
-  c.beginPath(); c.moveTo(1, -60); c.quadraticCurveTo(10, -60 + w, 20, -54); c.quadraticCurveTo(10, -50 - w, 1, -47); c.closePath(); inked(c, flag, 1.6);
+}
+function castleCrenels(c, x, y, w, n, col) {
+  const cw = (w - (n - 1) * 3) / n;
+  for (let i = 0; i < n; i++) { c.beginPath(); c.rect(x + i * (cw + 3), y, cw, 7); inked(c, col, 1.6); }
+}
+function castleCone(c, x, y, w, h, col) {
+  c.beginPath(); c.moveTo(x - w / 2, y); c.quadraticCurveTo(x - w * 0.15, y - h * 0.5, x, y - h); c.quadraticCurveTo(x + w * 0.15, y - h * 0.5, x + w / 2, y); c.closePath();
+  inked(c, volume(c, x - 2, y - h * 0.4, w * 0.5, col, 0.35, -0.3), 2);
+  c.strokeStyle = 'rgba(42,29,63,0.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - w * 0.3, y - 3); c.lineTo(x + w * 0.3, y - 3); c.stroke();
+}
+function castleWindow(c, x, y, w, h, lit, arch, col) {
+  c.beginPath(); c.moveTo(x - w / 2, y + h / 2); c.lineTo(x - w / 2, y - h / 2 + w / 2); c.arc(x, y - h / 2 + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w / 2, y + h / 2); c.closePath();
+  inked(c, lit ? (col || '#ffd78a') : '#2b3040', 1.3);
+  if (arch) { c.strokeStyle = '#ffcb3d'; c.lineWidth = 1; c.beginPath(); c.arc(x, y - h / 2 + w / 2, w / 2 + 1.6, Math.PI, 0); c.stroke(); }
+}
+function castleDoor(c, x, yb, w, h, col, arch) {
+  c.beginPath(); c.moveTo(x - w / 2, yb); c.lineTo(x - w / 2, yb - h + w / 2);
+  if (arch) c.quadraticCurveTo(x - w / 2, yb - h - 4, x, yb - h - 6), c.quadraticCurveTo(x + w / 2, yb - h - 4, x + w / 2, yb - h + w / 2);
+  else c.arc(x, yb - h + w / 2, w / 2, Math.PI, 0);
+  c.lineTo(x + w / 2, yb); c.closePath(); inked(c, col, 2);
+  c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, yb - h + 2); c.lineTo(x, yb); c.moveTo(x - w / 2 + 1, yb - h * 0.35); c.lineTo(x + w / 2 - 1, yb - h * 0.35); c.stroke();
+  c.fillStyle = '#ffcb3d'; circle(c, x + w * 0.22, yb - h * 0.5, 1.5); c.fill();
+}
+function castleFlag(c, x, y, pole, col, t, small) {
+  const top = y - pole - (small ? 0 : 0);
+  if (pole) { c.strokeStyle = INK; c.lineWidth = 2.4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x, top); c.stroke(); }
+  const w = Math.sin(t * 4 + x) * 2.5, L = small ? 13 : 20;
+  c.beginPath(); c.moveTo(x + 1, top); c.quadraticCurveTo(x + L * 0.5, top + w, x + L, top + 6); c.quadraticCurveTo(x + L * 0.5, top + 11 - w, x + 1, top + 12); c.closePath(); inked(c, col, 1.6);
+  c.fillStyle = 'rgba(255,255,255,0.8)'; star(c, x + L * 0.42, top + 6, small ? 2.2 : 3); c.fill();
+}
+// Fissures et fumée quand le château est abîmé (ratio = vies restantes / vies de départ)
+function castleDamage(c, ratio, t) {
+  if (ratio > 0.66) return;
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-14, -20); c.lineTo(-9, -12); c.lineTo(-12, -5); c.lineTo(-7, 2);
+  if (ratio <= 0.33) { c.moveTo(12, -18); c.lineTo(8, -9); c.lineTo(13, -2); c.moveTo(-25, -10); c.lineTo(-29, 0); }
+  c.stroke();
+  if (ratio <= 0.33 && !FX.reduced) for (let i = 0; i < 3; i++) {
+    const p = (t * 0.5 + i * 0.33) % 1;
+    c.fillStyle = 'rgba(70,60,80,' + (0.55 - p * 0.55) + ')'; circle(c, 10 + Math.sin(i * 2 + t) * 4, -30 - p * 34, 4 + p * 7); c.fill();
+  }
+}
+
+function drawCastle(c, time) {
+  const e = PATH_PTS[PATH_PTS.length - 1], id = WORLD.theme;
+  const hitK = S && S.castleHitAt != null ? clamp(1 - (S.time - S.castleHitAt) / 0.45, 0, 1) : 0;
+  const ratio = S && S.maxLives && !S.demo ? S.lives / S.maxLives : 1;
+  upright(c, W - TILE * 0.5, e.y * TILE);
+  softShadow(c, 4, 26, 44, 12, 0.4);
+  c.save();
+  if (hitK > 0) { c.translate(Math.sin(time * 70) * 2.5 * hitK, 24); c.scale(1 + 0.05 * hitK, 1 - 0.07 * hitK); c.translate(0, -24); }
+  (CASTLE_ART[id] || CASTLE_ART.grass)(c, time, hitK);
+  castleDamage(c, ratio, time);
+  c.restore();
   c.restore();
 }
-const id2 = (t) => t === 'lava' || t === 'void' || t === 'ice';
