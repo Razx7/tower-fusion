@@ -68,7 +68,7 @@ function newGame(worldIdx, demo) {
     gold: CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0),
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
     time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
-    towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
+    hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
     enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
@@ -287,6 +287,8 @@ function update(dt) {
     if (t.stun > S.time) continue;
     if (t.cd <= 0) { t.cd = st.rate; t.flash = 0.1; fire(t, target, st); }
   }
+
+  if (S.hero) updateHero(S.hero, dt);
 
   // Projectiles
   for (const p of S.projectiles) {
@@ -544,6 +546,7 @@ function kill(e) {
   const mul = (1 + upBonus('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
+  if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));
   SAVE.stats.kills++;
   addText(e.x, e.y, '+' + gold, '#ffcb3d');
   if (boss) {
@@ -580,6 +583,12 @@ function evaluateDrop(src, x, y) {
   if (isPath(x, y)) return { ok: false, reason: 'Impossible de construire sur le chemin' };
   if (isBlocked(x, y)) return { ok: false, reason: 'Un obstacle bloque cette case' };
   const there = S.grid[y][x];
+  if (src.kind === 'hero') {
+    if (there && there === S.hero) return { ok: false, same: true };
+    if (there) return { ok: false, reason: 'Case occupée' };
+    return { ok: true, action: S.hero ? 'hero-move' : 'hero-place' };
+  }
+  if (there && there.isHero) return { ok: false, reason: 'Le gardien occupe cette case' };
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
     if (S.gold < def.cost) return { ok: false, reason: 'Pas assez d\'or' };
@@ -603,6 +612,17 @@ function evaluateDrop(src, x, y) {
 function applyDrop(src, x, y) {
   const r = evaluateDrop(src, x, y);
   if (!r.ok) { if (r.reason) { toast(r.reason, 'warn'); SFX.play('error'); } return false; }
+  if (src.kind === 'hero') {
+    if (r.action === 'hero-place') { placeHero(x, y); }
+    else {
+      const h = S.hero;
+      S.grid[h.y][h.x] = null; h.x = x; h.y = y; S.grid[y][x] = h;
+      burst(x + 0.5, y + 0.5, '#ffe9a0', 8, 1.6, 0.35);
+      SFX.play('place');
+    }
+    updateHud(); refreshShop(); refreshSpells();
+    return true;
+  }
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
     S.gold -= def.cost;
@@ -679,6 +699,81 @@ function hybridMerge(target, src, id) {
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 3200 + i * 1900));
   updateHud();
+}
+
+/* =====================================================================
+   HÉROS : le gardien
+   ===================================================================== */
+const heroStats = (h) => CONFIG.hero.levels[h.level - 1];
+function refreshHeroStats(h) {
+  const b = heroStats(h);
+  h.st = { range: b.range * S.rangeMul, damage: b.damage * S.dmgMul, rate: b.rate, abDamage: b.abDamage * S.dmgMul, abRadius: b.abRadius, abCd: b.abCd, abFreeze: b.abFreeze };
+}
+function placeHero(x, y) {
+  const h = { isHero: true, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };
+  S.hero = h; S.grid[y][x] = h;
+  refreshHeroStats(h);
+  burst(x + 0.5, y + 0.5, '#ffe9a0', 18, 3, 0.6);
+  S.rings.push({ x: x + 0.5, y: y + 0.5, r: 1.2, life: 0.5, max: 0.5, color: '#ffd24a' });
+  SFX.play('merge');
+  toast('Le gardien est en place ! Glisse-le pour le déplacer.');
+}
+function heroXp(n) {
+  const h = S.hero;
+  if (!h || h.level >= CONFIG.hero.maxLevel) return;
+  h.xp += n;
+  while (h.level < CONFIG.hero.maxLevel && h.xp >= CONFIG.hero.xpToLevel[h.level - 1]) {
+    h.level++; h.lvFx = 1;
+    refreshHeroStats(h);
+    const cx = h.x + 0.5, cy = h.y + 0.5;
+    burst(cx, cy, '#ffe27a', 24, 3.2, 0.8);
+    S.rings.push({ x: cx, y: cy, r: 1.6, life: 0.7, max: 0.7, color: '#ffe27a' });
+    addText(cx, cy - 0.3, 'NIVEAU ' + h.level, '#ffe27a');
+    SFX.play('merge');
+    toast('Le gardien passe niveau ' + h.level + ' !', 'merge');
+    if (h.level === CONFIG.hero.maxLevel) { SAVE.stats.hero5++; saveSoon(); const f = checkAchievements(); f.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1600 + i * 1900)); }
+    if (S.selected === h) showInfo(h);
+  }
+}
+function updateHero(h, dt) {
+  h.cd -= dt; h.abCd = Math.max(0, h.abCd - dt); h.flash = Math.max(0, h.flash - dt); h.lvFx = Math.max(0, h.lvFx - dt);
+  if (drag && drag.kind === 'hero' && drag.moved) return;
+  const cx = h.x + 0.5, cy = h.y + 0.5, st = h.st;
+  let target = null, best = Infinity;
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const d2 = dist2(cx, cy, e.x, e.y);
+    if (d2 <= st.range * st.range && d2 < best) { best = d2; target = e; }
+  }
+  if (!target) return;
+  const want = Math.atan2(target.y - cy, target.x - cx);
+  const diff = ((want - h.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  h.angle += clamp(diff, -14 * dt, 14 * dt);
+  if (h.cd <= 0) {
+    h.cd = st.rate; h.flash = 0.18;
+    hurt(target, st.damage);
+    S.beams.push({ x1: cx + Math.cos(want) * 0.3, y1: cy + Math.sin(want) * 0.3, x2: target.x, y2: target.y, life: 0.12, max: 0.12, color: '#fff2c0' });
+    burst(target.x, target.y, '#ffe9a0', 4, 1.6, 0.25);
+    SFX.play('rapide');
+  }
+}
+function castHero() {
+  const h = S.hero;
+  if (!canPlay() || !h || h.abCd > 0) return false;
+  const st = h.st, cx = h.x + 0.5, cy = h.y + 0.5;
+  for (const e of S.enemies) {
+    if (e.dead || dist2(cx, cy, e.x, e.y) > st.abRadius * st.abRadius) continue;
+    hurt(e, st.abDamage, { pierce: true });
+    if (st.abFreeze) freezeEnemy(e, st.abFreeze);
+    burst(e.x, e.y, '#ffe9a0', 6, 2, 0.4);
+  }
+  h.abCd = st.abCd; h.flash = 0.4;
+  S.rings.push({ x: cx, y: cy, r: st.abRadius, life: 0.6, max: 0.6, color: '#ffd24a' });
+  S.rings.push({ x: cx, y: cy, r: st.abRadius * 0.6, life: 0.45, max: 0.45, color: '#ffffff' });
+  burst(cx, cy, '#ffd24a', 30, 4, 0.7);
+  S.shake = Math.max(S.shake, 0.35); SFX.play('boom'); SFX.play('spell');
+  refreshSpells();
+  return true;
 }
 
 const sellValue = (t) => Math.floor(t.spent * (CONFIG.sellRefund + upBonus('sell')));

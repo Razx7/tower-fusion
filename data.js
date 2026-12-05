@@ -179,6 +179,19 @@ const CONFIG = {
     gems:   { name: 'Chasseur de gemmes', desc: '+15 % de gemmes trouvées', per: 0.15, max: 5, costs: [12, 20, 32, 46, 66] },
   },
 
+  // Héros : un gardien déplaçable qui gagne de l'expérience pendant la partie (niveau 1 à 5)
+  hero: {
+    name: 'Gardien', color: '#ffd24a', maxLevel: 5, xpToLevel: [10, 30, 60, 110],
+    ability: { name: 'Onde de choc', desc: 'Frappe tous les ennemis autour du gardien.' },
+    levels: [
+      { range: 2.0, damage: 16, rate: 0.70, abDamage: 110, abRadius: 2.0, abCd: 16, abFreeze: 0 },
+      { range: 2.2, damage: 26, rate: 0.65, abDamage: 190, abRadius: 2.2, abCd: 15, abFreeze: 0 },
+      { range: 2.4, damage: 40, rate: 0.60, abDamage: 300, abRadius: 2.4, abCd: 14, abFreeze: 1.0 },
+      { range: 2.6, damage: 62, rate: 0.55, abDamage: 460, abRadius: 2.7, abCd: 12, abFreeze: 1.5 },
+      { range: 2.9, damage: 95, rate: 0.50, abDamage: 700, abRadius: 3.0, abCd: 10, abFreeze: 2.2 },
+    ],
+  },
+
   chest: { cost: 25 },
   recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
 };
@@ -197,6 +210,7 @@ const ACHIEVEMENTS = [
   { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => totalStars(s) },
   { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
   { id: 'rec4',   name: 'Grand alchimiste', desc: 'Découvrir les 4 recettes hybrides', goal: 4, gems: 20, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => s.recipes && s.recipes[k]).length },
+  { id: 'hero5',  name: 'Gardien légendaire', desc: 'Amener le gardien au niveau 5', goal: 1, gems: 15, prog: (s) => s.stats.hero5 || 0 },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];
 

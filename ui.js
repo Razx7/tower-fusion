@@ -12,6 +12,7 @@ const ICONS = {
   meteor: '<svg viewBox="0 0 32 32"><path d="M14 14 3 3M18 10 9 2M10 18 2 9" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="9" fill="#ff6a2a"/><circle cx="18" cy="18" r="5" fill="#ffd27a"/></svg>',
   freeze: '<svg viewBox="0 0 32 32"><path d="M16 3v26M5 9.5l22 13M27 9.5 5 22.5" stroke="#aef0ff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg>',
   goldrain: '<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="8" fill="#ffcb3d" stroke="#a87a10" stroke-width="2"/><circle cx="21" cy="21" r="8" fill="#ffd95e" stroke="#a87a10" stroke-width="2"/><path d="M21 17v8M18 21h6" stroke="#a87a10" stroke-width="2"/></svg>',
+  hero: '<svg viewBox="0 0 32 32"><path d="M16 3 26 7v9c0 6-4 10-10 13C10 26 6 22 6 16V7z" fill="#ffd24a" stroke="#8a5a08" stroke-width="2"/><path d="M16 9v14M11 13h10" stroke="#5a3a05" stroke-width="3" stroke-linecap="round"/></svg>',
   heal: '<svg viewBox="0 0 32 32"><path d="M16 28C4 19 3 10 9 7c3-1.5 6 0 7 3 1-3 4-4.5 7-3 6 3 5 12-7 21z" fill="#ff5a7a" stroke="#8a1030" stroke-width="2"/><path d="M16 12v8M12 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
 };
 
@@ -65,8 +66,34 @@ function drawIcon(cv, type, size, level) {
   c.scale(dpr, dpr);
   drawTower(c, type, level || 1, size / 2, size / 2, size * 1.04, -Math.PI / 4, 0.4, 0, false);
 }
+let heroCard = null;
+function buildHeroCard(wrap) {
+  const card = document.createElement('div');
+  card.className = 'card hero-card';
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', 'Gardien (gratuit, un seul)');
+  card.title = 'Un gardien déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = 44 * dpr; cv.height = 44 * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+  card.appendChild(cv);
+  const txt = document.createElement('div'); txt.className = 'card-text';
+  txt.innerHTML = '<span class="card-name">Gardien</span><span class="card-cost">Gratuit</span>';
+  card.appendChild(txt);
+  const k = document.createElement('kbd'); k.textContent = 'H'; card.appendChild(k);
+  card.addEventListener('pointerdown', (e) => {
+    if (!canPlay() || S.hero) return;
+    e.preventDefault(); hideInfo(); S.casting = null; refreshSpells(); SFX.play('click');
+    drag = { kind: 'hero', fromShop: true, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
+  });
+  wrap.appendChild(card);
+  heroCard = card;
+}
 function buildShop() {
   const wrap = $('shop-cards');
+  buildHeroCard(wrap);
   TOWER_TYPES.forEach((type, i) => {
     const def = CONFIG.towers[type];
     const card = document.createElement('div');
@@ -91,6 +118,7 @@ function buildShop() {
 }
 function refreshShop() {
   if (!S) return;
+  if (heroCard) { heroCard.hidden = !!S.hero || S.demo; heroCard.classList.toggle('armed', S.armed === 'hero'); }
   for (const type of TOWER_TYPES) {
     const card = cards[type];
     card.hidden = !towerUnlocked(type);
@@ -101,8 +129,16 @@ function refreshShop() {
 
 /* ---------- Sorts ---------- */
 const spellBtns = {};
+let heroBtn = null;
 function buildSpells() {
   const wrap = $('spells');
+  heroBtn = document.createElement('button');
+  heroBtn.type = 'button'; heroBtn.className = 'spell hero'; heroBtn.hidden = true;
+  heroBtn.title = CONFIG.hero.ability.name + ' — ' + CONFIG.hero.ability.desc + ' (touche H)';
+  heroBtn.setAttribute('aria-label', CONFIG.hero.ability.name);
+  heroBtn.innerHTML = '<span class="ico">' + ICONS.hero + '</span><span class="n"></span><span class="cd"></span>';
+  heroBtn.addEventListener('click', () => { SFX.play('click'); if (S && S.hero && S.hero.abCd > 0) toast('Capacité en recharge', 'warn'); else castHero(); });
+  wrap.appendChild(heroBtn);
   for (const id of SPELL_IDS) {
     const sp = CONFIG.spells[id];
     const b = document.createElement('button');
@@ -117,6 +153,7 @@ function buildSpells() {
 }
 function refreshSpells() {
   if (!S) return;
+  if (heroBtn) { heroBtn.hidden = !S.hero; if (S.hero) heroBtn.querySelector('.n').textContent = S.hero.level; }
   for (const id of SPELL_IDS) {
     const b = spellBtns[id], n = SAVE.spells[id];
     b.querySelector('.n').textContent = n;
@@ -126,6 +163,7 @@ function refreshSpells() {
 }
 function tickSpells() {
   if (!S) return;
+  if (heroBtn && S.hero) heroBtn.querySelector('.cd').style.transform = 'scaleY(' + (S.hero.abCd / S.hero.st.abCd).toFixed(3) + ')';
   for (const id of SPELL_IDS) {
     const f = S.cd[id] / CONFIG.spells[id].cd;
     spellBtns[id].querySelector('.cd').style.transform = 'scaleY(' + f.toFixed(3) + ')';
@@ -146,7 +184,18 @@ function onSpell(id) {
 
 /* ---------- Panneau d'infos d'une tour ---------- */
 const MODE_LABEL = { first: 'première', strong: 'plus solide', close: 'plus proche' };
+function showHeroInfo(h) {
+  S.selected = h;
+  const st = h.st, need = h.level < CONFIG.hero.maxLevel ? CONFIG.hero.xpToLevel[h.level - 1] : 0;
+  $('info-title').textContent = CONFIG.hero.name + ' — niveau ' + h.level + (h.level >= CONFIG.hero.maxLevel ? ' (MAX)' : '');
+  $('info-stats').textContent = 'Dégâts ' + Math.round(st.damage) + ' · ' + (1 / st.rate).toFixed(1) + ' coups/s · Portée ' + st.range.toFixed(1) + (need ? ' · XP ' + h.xp + '/' + need : '');
+  $('info-hint').textContent = CONFIG.hero.ability.name + ' : ' + Math.round(st.abDamage) + ' dégâts autour de lui (rayon ' + st.abRadius + ')' + (st.abFreeze ? ', fige ' + st.abFreeze + ' s' : '') + ', recharge ' + st.abCd + ' s. Glisse-le pour le déplacer.';
+  $('btn-sell').hidden = true; $('btn-mode').hidden = true;
+  $('tower-info').hidden = false;
+}
 function showInfo(t) {
+  if (t.isHero) return showHeroInfo(t);
+  $('btn-sell').hidden = false; $('btn-mode').hidden = false;
   S.selected = t;
   const def = towerDef(t.type), st = t.st;
   $('info-title').textContent = t.hybrid ? def.name + ' — hybride' : def.name + ' — niveau ' + t.level + (t.level >= CONFIG.maxLevel ? ' (MAX)' : '');
@@ -473,6 +522,12 @@ function onCanvasDown(e) {
   const tx = Math.floor(p.x), ty = Math.floor(p.y);
   if (!inGrid(tx, ty)) return;
   const t = S.grid[ty][tx];
+  if (S.armed === 'hero') {
+    if (applyDrop({ kind: 'hero' }, tx, ty)) S.armed = null;
+    else if (t) { S.armed = null; showInfo(t); }
+    refreshShop();
+    return;
+  }
   if (S.armed) {
     if (applyDrop({ kind: 'shop', type: S.armed }, tx, ty)) {
       if (S.gold < CONFIG.towers[S.armed].cost) S.armed = null;
@@ -480,7 +535,8 @@ function onCanvasDown(e) {
     refreshShop();
     return;
   }
-  if (t) drag = { kind: 'tower', tower: t, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
+  if (t && t.isHero) drag = { kind: 'hero', tower: t, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
+  else if (t) drag = { kind: 'tower', tower: t, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
   else hideInfo();
 }
 
@@ -505,7 +561,10 @@ function onPointerUp(e) {
   drag = null;
   if (!canPlay()) return;
   if (!d.moved) {
-    if (d.kind === 'shop') {
+    if (d.kind === 'hero') {
+      if (d.fromShop) { S.armed = S.armed === 'hero' ? null : 'hero'; if (S.armed) toast('Touche une case pour placer le gardien'); refreshShop(); }
+      else { SFX.play('click'); showInfo(S.hero); }
+    } else if (d.kind === 'shop') {
       const def = CONFIG.towers[d.type];
       S.armed = S.armed === d.type ? null : d.type;
       if (S.armed && S.gold < def.cost) { S.armed = null; toast('Pas assez d\'or', 'warn'); SFX.play('error'); }
@@ -608,6 +667,7 @@ function init() {
     if (k === ' ' || k === 'enter') { e.preventDefault(); startWave(); }
     else if (k === 'p') openPause();
     else if (k === 'f') $('btn-speed').click();
+    else if (k === 'h') { if (S.hero) castHero(); else { S.armed = S.armed === 'hero' ? null : 'hero'; refreshShop(); } }
     else if (/^[1-6]$/.test(k)) {
       const type = TOWER_TYPES[+k - 1];
       if (type && towerUnlocked(type) && S.gold >= CONFIG.towers[type].cost) { S.armed = S.armed === type ? null : type; refreshShop(); }

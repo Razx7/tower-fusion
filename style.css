@@ -242,3 +242,9 @@ button.ghost { background: transparent; border-color: var(--line); }
 .recipe .r-ico.res { border: 2px dashed var(--line); }
 .recipe.done .r-ico.res { border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255,203,61,.4); }
 .recipe .r-main { flex: 1 1 200px; }
+
+/* ---------- Gardien ---------- */
+.hero-card { border-color: #c9891a; background: linear-gradient(#5a4310, #3a2a08); }
+.hero-card .card-cost { color: var(--green); }
+.spell.hero { border-color: #c9891a; }
+.spell.hero .n { color: var(--gold); }
