@@ -246,7 +246,7 @@ function showInfo(t) {
   $('btn-sell').hidden = false; $('btn-mode').hidden = false;
   S.selected = t;
   const def = towerDef(t.type), st = t.st;
-  infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.hybrid ? 0 : t.level, CONFIG.maxLevel);
+  infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.level, CONFIG.maxLevel);
   const chips = [];
   if (st.damage) chips.push(['Dégâts', Math.round(st.damage)]);
   chips.push(['Tirs/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]);
@@ -261,13 +261,16 @@ function showInfo(t) {
   if (st.aftershock) chips.push(['Écho', Math.round(st.aftershock * 100) + ' %']);
   if (st.stunTime) chips.push(['Choc', st.stunTime + ' s']);
   if (st.pierceLine) chips.push(['Perce', Math.round(st.pierceLine * 100) + ' %']);
+  if (st.thunder) chips.push(['Tonnerre', '1/' + st.thunder]);
+  if (st.cloud) chips.push(['Nuée', Math.round(st.cloud * 100) + ' %']);
+  if (st.extraRays) chips.push(['Rayons', 1 + st.extraRays]);
   if (st.spread) chips.push(['Contagion', st.spread + ' c.']);
   infoChips(chips);
   infoIcon((c, s) => drawTower(c, t.type, t.level, s / 2, s / 2, s * 1.04, -Math.PI / 4, 0.4, 0, false));
   let hint = t.level < CONFIG.maxLevel
     ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
     : 'Ascension : niveau maximum atteint.';
-  if (t.hybrid) hint = def.description;
+  if (t.hybrid) hint = def.description + (t.level === 4 && def.stats5 ? ' Une autre ' + def.name + ' identique la fait passer à 5 étoiles.' : '');
   else if (t.level === 4) hint += ' Une autre tour niveau 4 identique la fait passer à 5 étoiles (Ascension).';
   else if (t.level === 3) hint += ' Ou sur une autre tour de niveau 3 pour tenter une fusion hybride (voir Recettes).';
   $('info-hint').textContent = hint;

@@ -118,7 +118,7 @@ function buildBackground() {
 // Dessine une tour centrée en (x, y) ; s = taille d'une case en pixels.
 // Toutes les tours (de base et hybrides) sont des modèles cartoon (models.js).
 function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
-  if (level >= 5 && CONFIG.towers[type]) return drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
+  if (level >= 5) return drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   if (type === 'rapide') return drawGatling(c, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   return drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
 }

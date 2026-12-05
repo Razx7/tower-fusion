@@ -90,27 +90,31 @@ const CONFIG = {
   },
 
   // Tours hybrides : deux tours DIFFÉRENTES de niveau 3 (a + b) se fusionnent en une tour spéciale.
-  // Une seule puissance (équivalente à un niveau 4+). shoot : comportement de tir géré dans game.js.
+  // Niveau 4 (stats) ; deux hybrides identiques fusionnent en niveau 5 (stats5). Puissance équivalente à un niveau 4+. shoot : comportement de tir géré dans game.js.
   hybrids: {
     tempete: {
       name: 'Tempête', a: 'ralentissante', b: 'foudre', color: '#7fd0ff', shoot: 'storm',
       description: 'Éclairs en chaîne qui figent chaque ennemi touché.',
       stats: { damage: 120, rate: 0.7, range: 3.5, chain: 6, chainRange: 1.7, freeze: 1.0 },
+      stats5: { damage: 280, rate: 0.55, range: 4.0, chain: 9, chainRange: 2.0, freeze: 1.5, thunder: 5 },   // niveau 5 : tous les 5 tirs, la foudre frappe tous les ennemis à portée
     },
     peste: {
       name: 'Peste', a: 'explosive', b: 'poison', color: '#9be05a', shoot: 'plague',
       description: 'Obus qui explosent en nuage toxique : zone + poison puissant.',
       stats: { damage: 190, rate: 1.1, range: 3.5, splash: 1.5, dps: 60, dotTime: 5 },
+      stats5: { damage: 440, rate: 0.9, range: 3.9, splash: 1.9, dps: 140, dotTime: 6, cloud: 0.6 },   // niveau 5 : le nuage toxique se reforme
     },
     rail: {
       name: 'Rail', a: 'rapide', b: 'sniper', color: '#ff8a5a', shoot: 'rail',
       description: 'Rayon perforant qui traverse tous les ennemis alignés.',
       stats: { damage: 480, rate: 1.3, range: 6.2, width: 0.32, crit: 0.2 },
+      stats5: { damage: 1100, rate: 1.1, range: 7.0, width: 0.4, crit: 0.3, extraRays: 2 },   // niveau 5 : trois rayons en éventail
     },
     tesla: {
       name: 'Tesla toxique', a: 'foudre', b: 'poison', color: '#c8ff7a', shoot: 'tesla',
       description: 'Chaîne de 7 éclairs qui empoisonnent chaque cible.',
       stats: { damage: 85, rate: 0.6, range: 3.5, chain: 7, chainRange: 1.8, dps: 45, dotTime: 4 },
+      stats5: { damage: 200, rate: 0.5, range: 4.0, chain: 11, chainRange: 2.1, dps: 110, dotTime: 6, spread: 1.6 },   // niveau 5 : le poison se propage à la mort
     },
   },
 

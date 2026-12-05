@@ -7,6 +7,7 @@
    cortège d'objets propre à chaque tour (engrenages, bombes, cristaux…).
    ===================================================================== */
 let EXTRA_STARS = 0;   // étoile en plus affichée par les modèles (niveau 5 = modèle 4 + 1)
+const ASC_ORBIT = { tempete: 'ralentissante', peste: 'poison', rail: 'sniper', tesla: 'foudre' };   // cortège des hybrides
 const ASC_COLORS = { rapide: '#3fa7ff', explosive: '#ff7a2f', ralentissante: '#6fe3d8', foudre: '#b58cff', sniper: '#ffd24a', poison: '#7fe05a' };
 
 // Objet qui tourne autour de la tour (forme propre à chaque type)
@@ -46,7 +47,7 @@ function ascWing(c, u, sd, flap) {
 }
 
 function drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
-  const u = s / 64, col = ASC_COLORS[type] || '#ffd24a', ph = (seed || 0) * 1.3, lite = FX.reduced;
+  const u = s / 64, col = ASC_COLORS[type] || (CONFIG.hybrids[type] || {}).color || '#ffd24a', ph = (seed || 0) * 1.3, lite = FX.reduced;
   c.save(); c.translate(x, y);
   // sol : cercle de runes qui tourne + halo
   c.save(); c.translate(0, 14 * u); c.scale(1, 0.4);
@@ -61,14 +62,14 @@ function drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx, se
   // objets qui tournent derrière
   const N = lite ? 3 : 5, orb = [];
   for (let i = 0; i < N; i++) { const a = time * 1.6 + i * (6.283 / N); orb.push({ a, i, z: Math.sin(a) }); }
-  for (const o of orb) if (o.z < 0) { c.save(); c.translate(Math.cos(o.a) * 30 * u, -6 * u + o.z * 9 * u); c.scale(0.8, 0.8); ascOrbiter(c, type, u, time, o.i, col); c.restore(); }
+  for (const o of orb) if (o.z < 0) { c.save(); c.translate(Math.cos(o.a) * 30 * u, -6 * u + o.z * 9 * u); c.scale(0.8, 0.8); ascOrbiter(c, ASC_ORBIT[type] || type, u, time, o.i, col); c.restore(); }
   // tour (modèle niveau 4)
   c.restore();
   const draw4 = type === 'rapide' ? drawGatling : (cc, l, ...r) => drawModelTower(cc, type, l, ...r);
   EXTRA_STARS = 1;
   try { draw4(c, 4, x, y, s, angle, time, flash, stunned, mergeFx, seed); } finally { EXTRA_STARS = 0; }
   c.save(); c.translate(x, y);
-  for (const o of orb) if (o.z >= 0) { c.save(); c.translate(Math.cos(o.a) * 30 * u, -6 * u + o.z * 9 * u); ascOrbiter(c, type, u, time, o.i, col); c.restore(); }
+  for (const o of orb) if (o.z >= 0) { c.save(); c.translate(Math.cos(o.a) * 30 * u, -6 * u + o.z * 9 * u); ascOrbiter(c, ASC_ORBIT[type] || type, u, time, o.i, col); c.restore(); }
   // couronne flottante à cinq pointes
   const fy = -46 * u + Math.sin(time * 2.4 + ph) * 2 * u;
   c.beginPath(); c.moveTo(-11 * u, fy + 6 * u); c.lineTo(-13 * u, fy - 6 * u); c.lineTo(-6 * u, fy); c.lineTo(0, fy - 10 * u); c.lineTo(6 * u, fy); c.lineTo(13 * u, fy - 6 * u); c.lineTo(11 * u, fy + 6 * u); c.closePath();

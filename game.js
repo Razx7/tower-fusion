@@ -112,7 +112,7 @@ function placeDemoTowers() {
 }
 
 // Stats de base d'un type de tour à un niveau (les hybrides n'ont qu'une puissance)
-function baseStats(type, level) { const d = towerDef(type); return d.stats || d.levels[level - 1]; }
+function baseStats(type, level) { const d = towerDef(type); return d.stats ? (level >= 5 && d.stats5 ? d.stats5 : d.stats) : d.levels[level - 1]; }
 
 const mod = (key) => (S.mods && S.mods[key]) || 0;
 function refreshTowerStats(t) {
@@ -512,23 +512,32 @@ function fireHybrid(t, target, st, cx, cy) {
   const shoot = CONFIG.hybrids[t.type].shoot;
   if (shoot === 'storm') {
     fireLightning(t, target, st, cx, cy, (e) => { freezeEnemy(e, st.freeze); burst(e.x, e.y, '#bff7ff', 5, 1.6, 0.4); }, '#9fe6ff');
+    if (st.thunder && (t.shots = (t.shots || 0) + 1) % st.thunder === 0) {      // niveau 5 : coup de tonnerre sur tous les ennemis à portée
+      const r2 = st.range * st.range, ox = t.x + 0.5, oy = t.y + 0.5;
+      for (const e of S.enemies) if (!e.dead && dist2(ox, oy, e.x, e.y) <= r2) { S.bolts.push({ pts: [ox, oy, e.x, e.y], life: 0.2, max: 0.2, color: '#d9f4ff', w: 3 }); hurt(e, st.damage * 0.6); freezeEnemy(e, 0.8); }
+      S.rings.push({ x: ox, y: oy, r: st.range, life: 0.5, max: 0.5, color: '#bff7ff' }); S.shake = Math.max(S.shake, 0.2); addText(ox, oy - 0.6, 'TONNERRE', '#9fe6ff');
+    }
   } else if (shoot === 'tesla') {
-    fireLightning(t, target, st, cx, cy, (e) => poison(e, st.dps, st.dotTime), '#c8ff7a');
+    fireLightning(t, target, st, cx, cy, (e) => { poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread; }, '#c8ff7a');
   } else if (shoot === 'plague') {
     S.projectiles.push({ kind: 'plague', level: 4, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: 6.5, st, age: 0, trail: [] });
     SFX.play('boom');
   } else if (shoot === 'rail') {
     const dx = Math.cos(t.angle), dy = Math.sin(t.angle), ox = t.x + 0.5, oy = t.y + 0.5;
     const crit = Math.random() < st.crit, dmg = st.damage * (crit ? 2.5 : 1);
-    for (const e of S.enemies) {
-      if (e.dead) continue;
-      const rx = e.x - ox, ry = e.y - oy;
-      const along = rx * dx + ry * dy, perp = Math.abs(-rx * dy + ry * dx);
-      if (along > 0 && along <= st.range + 0.4 && perp <= st.width + e.def.radius) {
-        hurt(e, dmg, { pierce: true }); burst(e.x, e.y, '#ffb48a', 5, 2, 0.3);
+    const spread = st.extraRays ? [0, -0.2, 0.2] : [0];      // niveau 5 : trois rayons en éventail
+    for (const off of spread) {
+      const a = t.angle + off, ddx = Math.cos(a), ddy = Math.sin(a), k = off ? 0.6 : 1;
+      for (const e of S.enemies) {
+        if (e.dead) continue;
+        const rx = e.x - ox, ry = e.y - oy;
+        const along = rx * ddx + ry * ddy, perp = Math.abs(-rx * ddy + ry * ddx);
+        if (along > 0 && along <= st.range + 0.4 && perp <= st.width + e.def.radius) {
+          hurt(e, dmg * k, { pierce: true }); burst(e.x, e.y, '#ffb48a', 5, 2, 0.3);
+        }
       }
+      S.beams.push({ x1: cx, y1: cy, x2: ox + ddx * st.range, y2: oy + ddy * st.range, life: 0.28, max: 0.28, color: '#ff8a5a' });
     }
-    S.beams.push({ x1: cx, y1: cy, x2: ox + dx * st.range, y2: oy + dy * st.range, life: 0.28, max: 0.28, color: '#ff8a5a' });
     if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
     S.shake = Math.max(S.shake, 0.1);
     SFX.play('snipe');
@@ -593,6 +602,13 @@ function hit(p) {
   } else if (p.kind === 'plague') {
     const r2 = st.splash * st.splash;
     for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) { hurt(e, st.damage); poison(e, st.dps, st.dotTime); }
+    if (st.cloud) {                             // niveau 5 : le nuage toxique se reforme
+      const px = p.x, py = p.y;
+      S.delayed.push({ t: 0.9, fn: () => {
+        for (const e of S.enemies) if (!e.dead && dist2(px, py, e.x, e.y) <= r2) { hurt(e, st.damage * st.cloud); poison(e, st.dps, st.dotTime); }
+        burst(px, py, '#9be05a', 16, 2.2, 0.6); S.rings.push({ x: px, y: py, r: st.splash, life: 0.5, max: 0.5, color: '#b6ff7a' });
+      } });
+    }
     burst(p.x, p.y, '#9be05a', 22, 2.6, 0.7); burst(p.x, p.y, '#d6ff9a', 10, 1.6, 0.9);
     S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.5, max: 0.5, color: '#9be05a' });
     S.shake = Math.max(S.shake, 0.12);
@@ -705,7 +721,7 @@ function evaluateDrop(src, x, y) {
     return { ok: false, reason: rid ? 'Hybride : il faut deux tours de niveau 3' : 'Fusion : il faut deux tours identiques' };
   }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
-  if (there.hybrid || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
+  if ((there.hybrid && !CONFIG.hybrids[there.type].stats5) || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
   return { ok: true, action: 'merge', target: there };
 }
 
@@ -761,7 +777,7 @@ function mergeInto(target, addedValue) {
   refreshTowerStats(target);
   const cx = target.x + 0.5, cy = target.y + 0.5, lv = target.level;
   burst(cx, cy, '#ffe27a', 16 + lv * 6, 3 + lv * 0.4, 0.7);
-  burst(cx, cy, CONFIG.towers[target.type].color, 12 + lv * 3, 2.4, 0.6);
+  burst(cx, cy, towerDef(target.type).color, 12 + lv * 3, 2.4, 0.6);
   S.rings.push({ x: cx, y: cy, r: 1.1 + lv * 0.15, life: 0.55, max: 0.55, color: '#ffe27a' });
   if (lv >= 4) {
     S.rings.push({ x: cx, y: cy, r: 2, life: 0.9, max: 0.9, color: '#ff9bf5' });
@@ -775,7 +791,8 @@ function mergeInto(target, addedValue) {
   }
   SAVE.stats.merges++; S.mergesRun++; saveSoon();
   SFX.play(lv >= 4 ? 'merge4' : 'merge');
-  toast(lv === CONFIG.maxLevel ? 'ASCENSION ! ' + CONFIG.towers[target.type].name + ' 5 étoiles' : lv === 4 ? 'FUSION ULTIME ! ' + CONFIG.towers[target.type].name + ' niveau 4' : 'Fusion ! ' + CONFIG.towers[target.type].name + ' niveau ' + lv, 'merge');
+  const tn = towerDef(target.type).name;
+  toast(lv === CONFIG.maxLevel ? 'ASCENSION ! ' + tn + ' 5 étoiles' : lv === 4 ? 'FUSION ULTIME ! ' + tn + ' niveau 4' : 'Fusion ! ' + tn + ' niveau ' + lv, 'merge');
   if (S.selected === target) showInfo(target);
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1200 + i * 1900));
