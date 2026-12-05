@@ -120,7 +120,8 @@ button.ghost { background: transparent; border-color: var(--line); }
 .screen { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; background: rgba(8,6,22,.62); backdrop-filter: blur(3px); animation: fadein .25s ease-out; }
 #screen-menu { background: radial-gradient(80% 70% at 50% 40%, rgba(12,8,34,.4), rgba(8,6,22,.82)); }
 @keyframes fadein { from { opacity: 0; } }
-.in-menu #hud, .in-menu #shop { visibility: hidden; }
+/* Au menu, la barre du haut et la boutique disparaissent complètement : la carte animée remplit tout l'écran */
+.in-menu #hud, .in-menu #shop { display: none; }
 
 .panel, .menu-card, .sheet {
   width: min(94%, 460px); padding: 22px 20px; text-align: center; margin: auto;
@@ -286,7 +287,7 @@ button.danger { background: linear-gradient(180deg, #ff6a5a, #b3261e); border-co
 @keyframes tutopulse { from { box-shadow: 0 0 0 0 rgba(255,225,90,.0); } to { box-shadow: 0 0 0 4px rgba(255,225,90,.85), 0 0 20px rgba(255,225,90,.8); } }
 
 /* ================= Nouveau menu (identité cartoon) ================= */
-#screen-menu { background: radial-gradient(75% 65% at 50% 42%, rgba(14,40,40,.05), rgba(10,18,40,.72)); backdrop-filter: none; }
+#screen-menu { background: radial-gradient(45% 55% at 50% 55%, rgba(10,18,40,.38), rgba(10,18,40,0) 100%); backdrop-filter: none; }
 .menu-card { background: none; border: none; box-shadow: none; padding: 6px 10px 14px; animation: menuin .7s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes menuin { from { opacity: 0; transform: translateY(24px) scale(.94); } }
 #menu-mascots { width: min(320px, 90%); height: auto; aspect-ratio: 320 / 130; display: block; margin: 0 auto -6px; pointer-events: none; }

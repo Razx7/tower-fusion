@@ -997,8 +997,8 @@ function computeLayout() {
   if (sw < 10 || sh < 10) return { cols: BASE_COLS, rows: BASE_ROWS };
   const ratio = calcRot() ? sh / sw : sw / sh;                 // colonnes / lignes souhaitées
   let cols = BASE_COLS, rows = BASE_ROWS;
-  if (ratio > BASE_COLS / BASE_ROWS) cols = clamp(Math.round(BASE_ROWS * ratio), BASE_COLS, BASE_COLS + 8);
-  else rows = clamp(Math.round(BASE_COLS / ratio), BASE_ROWS, BASE_ROWS + 6);
+  if (ratio > BASE_COLS / BASE_ROWS) cols = clamp(Math.round(BASE_ROWS * ratio), BASE_COLS, BASE_COLS + 20);
+  else rows = clamp(Math.round(BASE_COLS / ratio), BASE_ROWS, BASE_ROWS + 14);
   return { cols, rows };
 }
 function applyLayout(L) {
@@ -1016,9 +1016,9 @@ function resize() {
     const L = computeLayout();
     if (L.cols !== COLS || L.rows !== ROWS) { applyLayout(L); if (S) newGame(WORLD_IDX, true); relayout = true; }
   }
-  if (rot !== ROT || relayout || !bgCanvas || VW !== (rot ? H : W)) {
+  if (rot !== ROT || relayout || !bgCanvas || VW !== (rot ? H : W) || VH !== (rot ? W : H)) {
     ROT = rot;
-    VW = ROT ? H : W; VH = ROT ? W : H;
+    VW = ROT ? H : W; VH = ROT ? W : H;      // les deux dimensions : la grille peut changer de hauteur seule
     drag = null;
     buildBackground();
   }
