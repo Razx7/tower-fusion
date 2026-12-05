@@ -795,7 +795,12 @@ function mergeInto(target, addedValue) {
     if (lv === 4) SAVE.stats.lvl4++;
   }
   if (lv === CONFIG.maxLevel) {                       // ascension : niveau 5
-    SAVE.stats.lvl4 = Math.max(SAVE.stats.lvl4, 1); SAVE.stats.lvl5 = (SAVE.stats.lvl5 || 0) + 1;
+    const st5 = SAVE.stats;
+    st5.lvl4 = Math.max(st5.lvl4, 1); st5.lvl5 = (st5.lvl5 || 0) + 1;
+    st5.ascTypes = st5.ascTypes || {}; st5.ascTypes[target.type] = 1;                    // types déjà passés au niveau 5
+    st5.max5 = Math.max(st5.max5 || 0, S.towers.filter((o) => o.level >= 5).length);     // niveau 5 en même temps
+    if (!S.demo && S.wave <= 8) st5.l5early = (st5.l5early || 0) + 1;
+    if (S.tier === 2) st5.l5night = (st5.l5night || 0) + 1;
     S.rings.push({ x: cx, y: cy, r: 3, life: 1.3, max: 1.3, color: '#ffe27a' });
     burst(cx, cy, '#ffffff', 40, 4.5, 1); S.shake = Math.max(S.shake, 0.7);
   }
