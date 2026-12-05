@@ -326,6 +326,8 @@ const CONFIG = {
 };
 
 /* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
+// héros possédés (hors mode test)
+const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.heroes[d.id]) || (d.world && ((s.worlds[d.world] || {}).tier || (s.worlds[d.world] || {}).stars > 0))).length;
 const ACHIEVEMENTS = [
   { id: 'k100',  name: 'Chasseur',        desc: 'Vaincre 100 ennemis',      goal: 100,  gems: 5,  prog: (s) => s.stats.kills },
   { id: 'k1000', name: 'Exterminateur',   desc: 'Vaincre 1 000 ennemis',    goal: 1000, gems: 15, prog: (s) => s.stats.kills },
@@ -349,7 +351,12 @@ const ACHIEVEMENTS = [
   { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 24 étoiles',       goal: 24,   gems: 30, prog: (s) => totalStars(s) },
   { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
   { id: 'rec4',   name: 'Grand alchimiste', desc: 'Découvrir les 4 recettes hybrides', goal: 4, gems: 20, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => s.recipes && s.recipes[k]).length },
-  { id: 'hero5',  name: 'Gardien légendaire', desc: 'Amener le gardien au niveau 5', goal: 1, gems: 15, prog: (s) => s.stats.hero5 || 0 },
+  { id: 'hero5',  name: 'Héros légendaire', desc: 'Amener un héros au niveau 5', goal: 1, gems: 15, prog: (s) => s.stats.hero5 || 0 },
+  { id: 'hrec',   name: 'Recruteur',       desc: 'Débloquer 5 héros',       goal: 5,    gems: 10, prog: (s) => heroCount(s) },
+  { id: 'hall',   name: 'Collectionneur',  desc: 'Débloquer les 14 héros',  goal: 14,   gems: 50, prog: (s) => heroCount(s) },
+  { id: 'h5x5',   name: 'Polyvalent',      desc: 'Amener 5 héros différents au niveau 5', goal: 5, gems: 30, prog: (s) => Object.keys(s.stats.hero5Types || {}).length },
+  { id: 'h5x10',  name: 'Légende vivante', desc: 'Amener 10 héros différents au niveau 5', goal: 10, gems: 60, prog: (s) => Object.keys(s.stats.hero5Types || {}).length },
+  { id: 'hcast',  name: 'Maître des capacités', desc: 'Utiliser 100 fois la capacité d\'un héros', goal: 100, gems: 15, prog: (s) => s.stats.casts || 0 },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];
 

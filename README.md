@@ -29,7 +29,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Étoiles** (3 par monde selon les vies restantes), **24 succès** (liste plus bas), cadeau quotidien avec série.
 - Bruitages et petite musique générés en code (bouton ♪ pour couper).
 
-## Succès (24, 700 gemmes en tout)
+## Succès (29, 865 gemmes en tout)
 
 Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
@@ -59,7 +59,12 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 | Ascension express | Créer une tour niveau 5 avant la vague 9 | 40 |
 | Ascension cauchemardesque | Créer une tour niveau 5 en mode Cauchemar | 60 |
 | Grand alchimiste | Découvrir les 4 recettes hybrides | 20 |
-| Gardien légendaire | Amener le gardien au niveau 5 | 15 |
+| Héros légendaire | Amener un héros au niveau 5 | 15 |
+| Recruteur | Débloquer 5 héros | 10 |
+| Collectionneur | Débloquer les 14 héros | 50 |
+| Polyvalent | Amener 5 héros différents au niveau 5 | 30 |
+| Légende vivante | Amener 10 héros différents au niveau 5 | 60 |
+| Maître des capacités | Utiliser 100 fois la capacité d'un héros | 15 |
 
 **Mondes et difficulté**
 

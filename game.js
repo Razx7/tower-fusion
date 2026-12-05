@@ -930,7 +930,7 @@ function heroXp(n) {
     addText(cx, cy - 0.3, 'NIVEAU ' + h.level, '#ffe27a');
     SFX.play('merge');
     toast(heroDef(h.id).name + ' passe niveau ' + h.level + ' !', 'merge');
-    if (h.level === CONFIG.hero.maxLevel) { SAVE.stats.hero5++; saveSoon(); const f = checkAchievements(); f.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1600 + i * 1900)); }
+    if (h.level === CONFIG.hero.maxLevel) { SAVE.stats.hero5++; SAVE.stats.hero5Types[h.id] = true; saveSoon(); const f = checkAchievements(); f.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1600 + i * 1900)); }
     if (S.selected === h) showInfo(h);
   }
 }
@@ -992,6 +992,7 @@ function castHero() {
   if (ab.extra === 'heal') { const n = Math.max(1, Math.round(st.abEff)); S.lives += n; addText(cx, cy - 0.5, '+' + n + ' ♥', '#7affb0'); }
   if (ab.extra === 'gold') { const g = Math.round(st.abDamage * 0.4 * (1 + mod('loot'))); S.gold += g; addText(cx, cy - 0.5, '+' + g, '#ffcb3d'); }
   if (ab.extra === 'buff') { S.buffUntil = S.time + 4 + st.abEff * 2; addText(cx, cy - 0.5, 'SURCHARGE', '#ffb347'); S.flash = 0.25; S.flashColor = '#ffd890'; }
+  if (!S.demo) { SAVE.stats.casts++; const f = checkAchievements(); f.forEach((x, i) => setTimeout(() => toast('Succès : ' + x.name + ' (+' + x.gems + ' gemmes)', 'gem'), 600 + i * 1900)); }
   h.abCd = st.abCd; h.flash = 0.4;
   if (ab.kind !== 'storm') {
     S.rings.push({ x: cx, y: cy, r: st.abRadius, life: 0.6, max: 0.6, color: col });
