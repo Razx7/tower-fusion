@@ -126,47 +126,7 @@ function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx
 /* =====================================================================
    HÉROS : le gardien (dessiné debout, centré en x, y ; s = taille d'une case)
    ===================================================================== */
-function drawHero(c, x, y, s, level, angle, time, flash, lvFx) {
-  const col = CONFIG.hero.color, bob = Math.sin(time * 3) * s * 0.012;
-  // aura au sol
-  c.fillStyle = 'rgba(255,210,74,' + (0.16 + level * 0.04 + Math.sin(time * 3) * 0.04) + ')';
-  c.beginPath(); c.ellipse(x, y + s * 0.2, s * (0.4 + level * 0.025), s * 0.17, 0, 0, 6.283); c.fill();
-  if (lvFx > 0) { c.strokeStyle = 'rgba(255,240,150,' + lvFx + ')'; c.lineWidth = 3; circle(c, x, y, s * (0.9 - lvFx * 0.35)); c.stroke(); }
-  c.save();
-  c.translate(x, y + bob);
-  // cape
-  c.fillStyle = '#b0243a'; c.beginPath(); c.moveTo(-s * 0.2, -s * 0.05); c.lineTo(s * 0.2, -s * 0.05); c.lineTo(s * 0.28 + Math.sin(time * 4) * s * 0.02, s * 0.34); c.lineTo(-s * 0.28, s * 0.34); c.closePath(); c.fill();
-  c.fillStyle = '#7d1628'; c.fillRect(-s * 0.2, -s * 0.05, s * 0.4, s * 0.05);
-  // épée (vers la cible)
-  c.save(); c.rotate(angle);
-  const sw = flash > 0 ? 1 : 0;
-  c.strokeStyle = sw ? 'rgba(255,245,180,0.95)' : '#dfe6f3'; c.lineWidth = s * 0.06; c.lineCap = 'round';
-  if (sw) { c.shadowColor = '#ffe27a'; c.shadowBlur = 10; }
-  c.beginPath(); c.moveTo(s * 0.12, 0); c.lineTo(s * (0.46 + level * 0.02), 0); c.stroke();
-  c.shadowBlur = 0;
-  c.strokeStyle = '#8a5a1a'; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(s * 0.12, -s * 0.07); c.lineTo(s * 0.12, s * 0.07); c.stroke();
-  c.restore();
-  // armure
-  c.fillStyle = radial(c, 0, 0, s * 0.3, '#f2f5fb', '#6a7388', -s * 0.07, -s * 0.09);
-  c.beginPath(); c.ellipse(0, s * 0.06, s * 0.2, s * 0.24, 0, 0, 6.283); c.fill();
-  c.strokeStyle = '#3d4658'; c.lineWidth = s * 0.02; c.stroke();
-  c.fillStyle = col; circle(c, 0, s * 0.08, s * 0.05); c.fill();
-  // bouclier
-  c.fillStyle = radial(c, -s * 0.22, s * 0.08, s * 0.16, shade(col, 0.4), shade(col, -0.35), -s * 0.03, -s * 0.03);
-  c.beginPath(); c.moveTo(-s * 0.34, -s * 0.04); c.lineTo(-s * 0.1, -s * 0.04); c.lineTo(-s * 0.1, s * 0.12); c.quadraticCurveTo(-s * 0.22, s * 0.3, -s * 0.34, s * 0.12); c.closePath(); c.fill();
-  c.strokeStyle = '#5a3d08'; c.lineWidth = s * 0.02; c.stroke();
-  // casque + plumet
-  c.fillStyle = radial(c, 0, -s * 0.2, s * 0.17, '#f7f9fd', '#7a8399', -s * 0.04, -s * 0.05);
-  circle(c, 0, -s * 0.2, s * 0.15); c.fill(); c.strokeStyle = '#3d4658'; c.stroke();
-  c.fillStyle = '#1b1f2b'; c.fillRect(-s * 0.1, -s * 0.22, s * 0.2, s * 0.04);
-  c.fillStyle = '#e0334a'; c.beginPath(); c.moveTo(0, -s * 0.34); c.quadraticCurveTo(s * 0.18, -s * 0.46 + Math.sin(time * 5) * s * 0.02, s * 0.14, -s * 0.24); c.quadraticCurveTo(s * 0.04, -s * 0.3, 0, -s * 0.34); c.fill();
-  c.restore();
-  // étoiles de niveau
-  for (let i = 0; i < level; i++) {
-    c.fillStyle = '#ffcb3d'; c.strokeStyle = '#5a4008'; c.lineWidth = s * 0.015;
-    star(c, x + (i - (level - 1) / 2) * s * 0.13, y + s * 0.42, s * 0.06); c.fill(); c.stroke();
-  }
-}
+function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) { drawHeroFigure(c, x, y, s, level, angle, time, flash, lvFx, id); }
 
 /* =====================================================================
    ENNEMIS
@@ -394,7 +354,7 @@ function render() {
     if (inGrid(tx, ty)) {
       ctx.fillStyle = r.ok ? 'rgba(255,210,74,0.35)' : 'rgba(255,90,106,0.35)';
       ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
-      if (r.ok) drawRange(tx + 0.5, ty + 0.5, (S.hero ? S.hero.st.range : CONFIG.hero.levels[0].range * S.rangeMul), '#ffd24a');
+      if (r.ok) drawRange(tx + 0.5, ty + 0.5, (S.hero ? S.hero.st.range : heroDef(S.heroId).levels[0].range * S.rangeMul), '#ffd24a');
     }
     ctx.globalAlpha = 0.9;
     upright(ctx, drag.gx * TILE, drag.gy * TILE);

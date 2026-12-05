@@ -77,7 +77,7 @@ function newGame(worldIdx, demo, opts) {
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
-    hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
+    hero: null, heroId: (typeof SAVE !== 'undefined' && SAVE.hero) || 'knight', buffUntil: 0, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
     ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [], delayed: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
@@ -348,7 +348,7 @@ function update(dt) {
   // Tours
   for (const t of S.towers) {
     const st = t.st;
-    t.cd -= dt;
+    t.cd -= dt * (S.buffUntil > S.time ? 1.7 : 1);
     t.flash = Math.max(0, t.flash - dt);
     t.mergeFx = Math.max(0, t.mergeFx - dt);
     if (drag && drag.tower === t && drag.moved) continue;
@@ -861,6 +861,8 @@ function recomputeMods() {
   const add = (src) => { for (const k in src) m[k] = (m[k] || 0) + src[k]; };
   for (const id of S.cards) { const c = cardById(id); if (c.mods) add(c.mods); }
   for (const s of activeSynergies(S.cards)) add(s.tier.mods);
+  const hp = S.hero && heroDef(S.hero.id).passive.mods;
+  if (hp) for (const k in hp) m[k] = (m[k] || 0) + hp[k];
   S.mods = m;
   for (const t of S.towers) refreshTowerStats(t);
   if (S.hero) refreshHeroStats(S.hero);
@@ -900,20 +902,20 @@ function pickCard(id) {
 /* =====================================================================
    HÉROS : le gardien
    ===================================================================== */
-const heroStats = (h) => CONFIG.hero.levels[h.level - 1];
+const heroStats = (h) => heroDef(h.id).levels[h.level - 1];
 function refreshHeroStats(h) {
   const b = heroStats(h);
   const hm = 1 + mod('hero');
-  h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abFreeze: b.abFreeze };
+  h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abEff: b.abEff };
 }
 function placeHero(x, y) {
-  const h = { isHero: true, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };
+  const h = { isHero: true, id: S.heroId, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };
   S.hero = h; S.grid[y][x] = h;
-  refreshHeroStats(h);
+  recomputeMods();
   burst(x + 0.5, y + 0.5, '#ffe9a0', 18, 3, 0.6);
   S.rings.push({ x: x + 0.5, y: y + 0.5, r: 1.2, life: 0.5, max: 0.5, color: '#ffd24a' });
   SFX.play('merge');
-  toast('Le gardien est en place ! Glisse-le pour le déplacer.');
+  toast(heroDef(h.id).name + ' est en place ! Glisse-le pour le déplacer.');
 }
 function heroXp(n) {
   const h = S.hero;
@@ -927,7 +929,7 @@ function heroXp(n) {
     S.rings.push({ x: cx, y: cy, r: 1.6, life: 0.7, max: 0.7, color: '#ffe27a' });
     addText(cx, cy - 0.3, 'NIVEAU ' + h.level, '#ffe27a');
     SFX.play('merge');
-    toast('Le gardien passe niveau ' + h.level + ' !', 'merge');
+    toast(heroDef(h.id).name + ' passe niveau ' + h.level + ' !', 'merge');
     if (h.level === CONFIG.hero.maxLevel) { SAVE.stats.hero5++; saveSoon(); const f = checkAchievements(); f.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1600 + i * 1900)); }
     if (S.selected === h) showInfo(h);
   }
@@ -948,28 +950,56 @@ function updateHero(h, dt) {
   h.angle += clamp(diff, -14 * dt, 14 * dt);
   if (h.cd <= 0) {
     h.cd = st.rate; h.flash = 0.18;
-    hurt(target, st.damage);
-    S.beams.push({ x1: cx + Math.cos(want) * 0.3, y1: cy + Math.sin(want) * 0.3, x2: target.x, y2: target.y, life: 0.12, max: 0.12, color: '#fff2c0' });
-    burst(target.x, target.y, '#ffe9a0', 4, 1.6, 0.25);
+    const d = heroDef(h.id), a = d.atk;
+    const hit = (e, k) => { hurt(e, st.damage * k); heroStatus(e, a.st, st.damage, 1); burst(e.x, e.y, a.color, 4, 1.6, 0.25); };
+    hit(target, 1);
+    S.beams.push({ x1: cx + Math.cos(want) * 0.3, y1: cy + Math.sin(want) * 0.3, x2: target.x, y2: target.y, life: 0.12, max: 0.12, color: a.color });
+    if (a.kind === 'splash') {
+      for (const e of S.enemies) if (!e.dead && e !== target && dist2(e.x, e.y, target.x, target.y) < 0.8) hit(e, 0.6);
+      S.rings.push({ x: target.x, y: target.y, r: 0.8, life: 0.25, max: 0.25, color: a.color });
+    } else if (a.kind === 'chain') {
+      let from = target, n = 0;
+      for (let k = 0; k < 2; k++) {
+        let nx = null, bd = 2.2;
+        for (const e of S.enemies) { if (e.dead || e === from || e === target) continue; const q = dist2(e.x, e.y, from.x, from.y); if (q < bd) { bd = q; nx = e; } }
+        if (!nx) break;
+        hit(nx, 0.6);
+        S.beams.push({ x1: from.x, y1: from.y, x2: nx.x, y2: nx.y, life: 0.14, max: 0.14, color: a.color });
+        from = nx; n++;
+      }
+    }
     SFX.play('rapide');
   }
 }
 function castHero() {
   const h = S.hero;
   if (!canPlay() || !h || h.abCd > 0) return false;
-  const st = h.st, cx = h.x + 0.5, cy = h.y + 0.5;
-  for (const e of S.enemies) {
-    if (e.dead || dist2(cx, cy, e.x, e.y) > st.abRadius * st.abRadius) continue;
-    hurt(e, st.abDamage, { pierce: true });
-    if (st.abFreeze) freezeEnemy(e, st.abFreeze);
-    burst(e.x, e.y, '#ffe9a0', 6, 2, 0.4);
+  const st = h.st, d = heroDef(h.id), ab = d.ab, cx = h.x + 0.5, cy = h.y + 0.5, col = ab.color;
+  let targets;
+  if (ab.kind === 'storm') {
+    const pool = S.enemies.filter((e) => !e.dead);
+    for (let i = pool.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [pool[i], pool[k]] = [pool[k], pool[i]]; }
+    targets = pool.slice(0, Math.round(3 + st.abEff * 2));
+    for (const e of targets) S.beams.push({ x1: e.x, y1: e.y - 3, x2: e.x, y2: e.y, life: 0.3, max: 0.3, color: col });
+  } else {
+    targets = S.enemies.filter((e) => !e.dead && dist2(cx, cy, e.x, e.y) <= st.abRadius * st.abRadius);
   }
+  for (const e of targets) {
+    hurt(e, st.abDamage, { pierce: true });
+    heroStatus(e, ab.st, st.abDamage, st.abEff);
+    burst(e.x, e.y, col, 6, 2, 0.4);
+  }
+  if (ab.extra === 'heal') { const n = Math.max(1, Math.round(st.abEff)); S.lives += n; addText(cx, cy - 0.5, '+' + n + ' ♥', '#7affb0'); }
+  if (ab.extra === 'gold') { const g = Math.round(st.abDamage * 0.4 * (1 + mod('loot'))); S.gold += g; addText(cx, cy - 0.5, '+' + g, '#ffcb3d'); }
+  if (ab.extra === 'buff') { S.buffUntil = S.time + 4 + st.abEff * 2; addText(cx, cy - 0.5, 'SURCHARGE', '#ffb347'); S.flash = 0.25; S.flashColor = '#ffd890'; }
   h.abCd = st.abCd; h.flash = 0.4;
-  S.rings.push({ x: cx, y: cy, r: st.abRadius, life: 0.6, max: 0.6, color: '#ffd24a' });
-  S.rings.push({ x: cx, y: cy, r: st.abRadius * 0.6, life: 0.45, max: 0.45, color: '#ffffff' });
-  burst(cx, cy, '#ffd24a', 30, 4, 0.7);
-  S.shake = Math.max(S.shake, 0.35); SFX.play('boom'); SFX.play('spell');
-  refreshSpells();
+  if (ab.kind !== 'storm') {
+    S.rings.push({ x: cx, y: cy, r: st.abRadius, life: 0.6, max: 0.6, color: col });
+    S.rings.push({ x: cx, y: cy, r: st.abRadius * 0.6, life: 0.45, max: 0.45, color: '#ffffff' });
+  }
+  burst(cx, cy, col, 30, 4, 0.7);
+  S.shake = Math.max(S.shake, 0.3); SFX.play('boom'); SFX.play('spell');
+  updateHud(); refreshSpells();
   return true;
 }
 

@@ -461,3 +461,16 @@ button.tier.locked { filter: grayscale(.8) brightness(.7); }
 .w-tiers { display: flex; gap: 6px; margin-top: 6px; }
 .w-tiers i { font-style: normal; font-size: .68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); background: var(--well); color: var(--muted); }
 .w-tiers i.on { background: var(--tc); color: #2a1d3f; }
+
+/* ---------- Choix du héros ---------- */
+#hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; padding: 10px; overflow-y: auto; }
+.hero-pick { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; padding: 10px 8px; border-radius: 14px; border: 2px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; font: inherit; }
+.hero-pick canvas { width: 96px; height: 96px; }
+.hero-pick b { font-size: 1.05em; color: var(--hc); }
+.hero-pick small { font-size: .74em; opacity: .85; line-height: 1.25; }
+.hero-pick .bl { font-style: italic; }
+.hero-pick .pa { color: #ffe9a0; }
+.hero-pick em { margin-top: auto; font-style: normal; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--hc); color: #1a1a24; }
+.hero-pick.on { border-color: var(--hc); box-shadow: 0 0 0 2px var(--hc) inset; }
+.hero-pick.locked { opacity: .85; }
+.hero-pick.locked em { background: #3a3f55; color: #fff; }

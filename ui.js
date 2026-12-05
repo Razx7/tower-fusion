@@ -70,25 +70,28 @@ function drawIcon(cv, type, size, level) {
   c.scale(dpr, dpr);
   drawTower(c, type, level || 1, size / 2, size / 2, size * 1.04, -Math.PI / 4, 0.4, 0, false);
 }
-let heroCard = null;
+let heroCard = null, repaintHeroCard = null;
 function buildHeroCard(wrap) {
   const card = document.createElement('div');
   card.className = 'card hero-card';
   card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', 'Gardien (gratuit, un seul)');
-  card.title = 'Un gardien déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
+  card.setAttribute('aria-label', 'Héros (gratuit, un seul)');
+  card.title = 'Un héros déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
   const cv = document.createElement('canvas');
   const paintHero = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = 44 * dpr; cv.height = 44 * dpr;
     const c = cv.getContext('2d'); c.scale(dpr, dpr);
-    drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+    drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0, S && S.heroId);
+    const nm = card.querySelector('.card-name'); if (nm) nm.textContent = heroDef(S && S.heroId).name;
+    if (heroBtn) { const hd = heroDef(S && S.heroId); heroBtn.title = hd.ab.name + ' — ' + hd.ab.desc + ' (touche H)'; }
   };
+  repaintHeroCard = paintHero;
   paintHero();
   cv.oncontextrestored = paintHero;
   card.appendChild(cv);
   const txt = document.createElement('div'); txt.className = 'card-text';
-  txt.innerHTML = '<span class="card-name">Gardien</span><span class="card-cost">Gratuit</span>';
+  txt.innerHTML = '<span class="card-name">Héros</span><span class="card-cost">Gratuit</span>';
   card.appendChild(txt);
   const k = document.createElement('kbd'); k.textContent = 'H'; card.appendChild(k);
   card.addEventListener('pointerdown', (e) => {
@@ -146,8 +149,7 @@ function buildSpells() {
   const wrap = $('spells');
   heroBtn = document.createElement('button');
   heroBtn.type = 'button'; heroBtn.className = 'spell hero'; heroBtn.hidden = true;
-  heroBtn.title = CONFIG.hero.ability.name + ' — ' + CONFIG.hero.ability.desc + ' (touche H)';
-  heroBtn.setAttribute('aria-label', CONFIG.hero.ability.name);
+  heroBtn.setAttribute('aria-label', 'Capacité du héros');
   heroBtn.innerHTML = '<span class="ico">' + ICONS.hero + '</span><span class="n"></span><span class="cd"></span>';
   heroBtn.addEventListener('click', () => { SFX.play('click'); if (S && S.hero && S.hero.abCd > 0) toast('Capacité en recharge', 'warn'); else castHero(); });
   wrap.appendChild(heroBtn);
@@ -232,12 +234,13 @@ function infoIcon(paint) {
 function showHeroInfo(h) {
   S.selected = h;
   const st = h.st, need = h.level < CONFIG.hero.maxLevel ? CONFIG.hero.xpToLevel[h.level - 1] : 0;
-  infoTitle(CONFIG.hero.name, h.level, CONFIG.hero.maxLevel);
+  const hd = heroDef(h.id);
+  infoTitle(hd.name, h.level, CONFIG.hero.maxLevel);
   const chips = [['Dégâts', Math.round(st.damage)], ['Coups/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]];
   if (need) chips.push(['XP', h.xp + '/' + need, 'xp']);
   infoChips(chips);
-  infoIcon((c, s) => drawHero(c, s / 2, s / 2 - 2, s * 1.05, h.level, -Math.PI / 4, 0.4, 0, 0));
-  $('info-hint').textContent = CONFIG.hero.ability.name + ' : ' + Math.round(st.abDamage) + ' dégâts autour de lui (rayon ' + st.abRadius + ')' + (st.abFreeze ? ', fige ' + st.abFreeze + ' s' : '') + ', recharge ' + st.abCd + ' s. Glisse-le pour le déplacer.';
+  infoIcon((c, s) => drawHero(c, s / 2, s / 2 - 2, s * 1.05, h.level, -Math.PI / 4, 0.4, 0, 0, h.id));
+  $('info-hint').textContent = hd.ab.name + ' : ' + hd.ab.desc + ' ' + Math.round(st.abDamage) + ' dégâts' + (hd.ab.kind === 'storm' ? '' : ', rayon ' + st.abRadius.toFixed(1)) + ', recharge ' + st.abCd.toFixed(0) + ' s. Passif : ' + hd.passive.desc + ' Glisse-le pour le déplacer.';
   $('btn-sell').hidden = true; $('btn-mode').hidden = true;
   $('tower-info').hidden = false;
 }
@@ -286,7 +289,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'risk', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'heroes', 'risk', 'how', 'pause', 'end'];
 let currentScreen = 'menu';
 function show(name) {
   currentScreen = name;
@@ -492,6 +495,33 @@ function renderWorlds() {
 }
 
 // Choix de la difficulté d'un monde (Normal toujours ouvert ; Difficile et Cauchemar à débloquer)
+function renderHeroes() {
+  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+  const g = $('hero-grid'); g.innerHTML = '';
+  for (const d of CONFIG.heroes) {
+    const ok = heroUnlocked(d.id), sel = SAVE.hero === d.id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hero-pick' + (sel ? ' on' : '') + (ok ? '' : ' locked');
+    b.style.setProperty('--hc', d.color);
+    b.innerHTML = '<canvas width="96" height="96"></canvas><b></b><small class="bl"></small><small class="ab"></small><small class="pa"></small><em></em>';
+    b.querySelector('b').textContent = d.name;
+    b.querySelector('.bl').textContent = d.blurb;
+    b.querySelector('.ab').textContent = 'Capacité (H) : ' + d.ab.name + ' — ' + d.ab.desc;
+    b.querySelector('.pa').textContent = 'Passif : ' + d.passive.desc;
+    const w = d.world ? CONFIG.worlds.find((x) => x.id === d.world) : null;
+    b.querySelector('em').textContent = sel ? 'Choisi ✓' : ok ? 'Choisir' : d.cost + ' gemmes' + (w ? ' ou finir ' + w.name : '');
+    const cv = b.querySelector('canvas'), c = cv.getContext('2d');
+    drawHero(c, 48, 44, 96, ok ? 5 : 1, -Math.PI / 4, 0.4, 0, 0, d.id);
+    if (!ok) { c.fillStyle = 'rgba(10,12,24,0.55)'; c.fillRect(0, 0, 96, 96); }
+    b.addEventListener('click', () => {
+      if (!ok) {
+        if (buyHero(d.id)) { SFX.play('merge'); toast(d.name + ' débloqué !', 'gem'); }
+        else { SFX.play('error'); toast('Il te faut ' + d.cost + ' gemmes (ou finis ' + (w ? w.name : 'plus de mondes') + ')', 'warn'); return; }
+      }
+      SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderHeroes();
+    });
+    g.appendChild(b);
+  }
+}
 function openTier(i) {
   const w = CONFIG.worlds[i], list = $('tier-list');
   $('tier-title').textContent = w.name + ' : quelle difficulté ?';
@@ -697,6 +727,7 @@ function cycleSound() {
 
 let CUR_TIER = 0;
 function startRun(i, daily, forceTuto, tier) {
+  if (!heroUnlocked(SAVE.hero)) SAVE.hero = 'knight';
   hideScreens();
   $('app').classList.remove('in-menu');
   CUR_TIER = daily ? 0 : (tier || 0);
@@ -704,6 +735,7 @@ function startRun(i, daily, forceTuto, tier) {
   if (CUR_TIER) toast('Mode ' + CONFIG.tiers[CUR_TIER].name + ' : ennemis plus nombreux et plus résistants', 'warn');
   const tb = $('tier-badge'); tb.hidden = !CUR_TIER; if (CUR_TIER) { tb.textContent = CONFIG.tiers[CUR_TIER].name; tb.style.background = CONFIG.tiers[CUR_TIER].color; }
   resize(); buildBackground();
+  if (repaintHeroCard) repaintHeroCard();
   applyMusic();
   if (!daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow))) startTuto();
   else if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
@@ -892,6 +924,7 @@ function init() {
 
   $('btn-go').addEventListener('click', () => { SFX.play('click'); show('worlds'); });
   $('btn-open-shop').addEventListener('click', () => { SFX.play('click'); show('shop'); });
+  $('btn-open-heroes').addEventListener('click', () => { SFX.play('click'); renderHeroes(); show('heroes'); });
   $('btn-open-ach').addEventListener('click', () => { SFX.play('click'); show('ach'); });
   $('btn-open-recipes').addEventListener('click', () => { SFX.play('click'); show('recipes'); });
   $('btn-open-how').addEventListener('click', () => { SFX.play('click'); show('how'); });

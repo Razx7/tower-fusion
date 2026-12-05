@@ -16,6 +16,8 @@ function defaultSave() {
     worlds: {},
     stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, lvl5: 0, ascTypes: {}, max5: 0, l5early: 0, l5night: 0, hero5: 0 },
     ach: {},
+    hero: 'knight',    // héros choisi
+    heroes: {},        // héros achetés avec des gemmes
     recipes: {},       // recettes hybrides découvertes
     daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
     sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet

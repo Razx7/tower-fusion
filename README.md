@@ -19,7 +19,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Boutique** (4 onglets) : 7 améliorations permanentes avec aperçu du niveau suivant, tours (caractéristiques niveau 1 → 4), sorts à l'unité ou en pack ×3, et un **coffre mystère**. En jeu, la barre d'achat colore chaque tour et indique l'or qui manque.
 - **4 sorts** : Météore, Gel total, Pluie d'or, Réparation.
 - **Fusion hybride** : deux tours **différentes de niveau 3** glissées l'une sur l'autre donnent une tour spéciale. 4 recettes : Glace + Foudre = **Tempête**, Mortier + Venin = **Peste**, Gatling + Sniper = **Rail**, Venin + Foudre = **Tesla**. Le **Livre des recettes** (menu) garde les recettes découvertes ; chaque première découverte donne des gemmes.
-- **Gardien** : un héros gratuit, déplaçable en le glissant. Il tire, gagne de l'expérience pendant la partie (niveau 5 max) et a une capacité à recharge (onde de choc qui fige les ennemis dès le niveau 3). Touche-le ou `H` pour l'utiliser.
+- **Héros** : choisis ton personnage avant de jouer (bouton « Héros » du menu). 14 héros : Chevalier (gratuit), Archère, Mage, Ingénieur, Pyromane (feu), Marin (eau), Glacière (glace), Tempête (foudre), Druide (nature), Golem (terre), Ombre, Lumière, Pirate et Sage du vent. Chacun a sa propre attaque, une capacité active (touche `H`), un passif pour les tours et 5 niveaux d'expérience. Débloque-les avec des gemmes ou en terminant certains mondes. Le héros est gratuit, déplaçable en le glissant, et un seul par partie.
 - **Cartes bonus** : toutes les 3 vagues, choisis 1 carte parmi 3 (communes, rares, épiques). Deux ou trois cartes d'une même famille déclenchent un **combo**. Une relance par choix (2 gemmes). Les bonus durent jusqu'à la fin de la partie.
 - **Choix de chemin** : avant certaines vagues (2, 5, 8…), tu peux lancer une version **risquée** (+50 % d'ennemis, +35 % de vie) pour plus d'or, des gemmes et un score doublé.
 - **Défi du jour** : chaque jour, un monde, une graine de cartes et une règle spéciale (sans Gatling, ennemis plus rapides…) identiques pour tout le monde. Première victoire du jour = gemmes ; sans effet sur les étoiles des mondes.
@@ -78,7 +78,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 - **Fusionner** : glisse une tour sur une autre tour du même type et du même niveau. Les cases dorées montrent les fusions possibles.
 - **Déplacer / vendre / changer de cible** : touche une tour.
 - **Hybride** : glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent (case violette).
-- Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `H` le gardien, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
+- Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `H` la capacité du héros, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
 - Bouton **Auto** : enchaîne les vagues tout seul.
 - Le plateau s'adapte à l'écran (cases d'herbe en plus sur les écrans larges) ; bouton **⛶** pour le plein écran.
 - **Effets réduits** et **Secousses** (menu / pause) pour les téléphones lents.
@@ -87,7 +87,8 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
-- `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, gardien).
+- `heroes.js` : les 14 héros (données, dessin, effets).
+- `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
 - `ascension.js` : design du niveau 5 (Ascension) des tours de base : runes, ailes, couronne et cortège propre à chaque tour.
 - `scenery.js`, `worlds.js`, `mondes2.js` : décors animés des 10 mondes ; `chateaux.js` : un château dessiné par monde ; `bestiary2.js` : créatures des 5 nouveaux mondes.
