@@ -289,6 +289,24 @@ function findRecipe(a, b) {
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+/* Défi du jour : la date (locale) choisit le monde, la graine des cartes et une règle spéciale.
+   Tout le monde a donc la même partie toute la journée. */
+const DAILY_RULES = [
+  { id: 'nogat',  name: 'Sans Gatling',  desc: 'La tour Gatling est interdite.', ban: 'rapide' },
+  { id: 'poor',   name: 'Fauchés',       desc: 'Tu commences avec 40 % d\'or en moins.', goldMul: 0.6 },
+  { id: 'tough',  name: 'Colosses',      desc: 'Les ennemis ont 30 % de vie en plus.', hpMul: 1.3 },
+  { id: 'fragile',name: 'Cœur fragile',  desc: 'Le château n\'a que la moitié des vies.', livesMul: 0.5 },
+  { id: 'fast',   name: 'Course folle',  desc: 'Les ennemis avancent 20 % plus vite.', speedMul: 1.2 },
+];
+const DAILY_REWARD = { base: 15, perStar: 5 };
+function dailyChallenge(key) {
+  let h = 2166136261;
+  for (const ch of key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16; h >>>= 0;
+  const worlds = CONFIG.worlds.map((w, i) => i).filter((i) => CONFIG.worlds[i].waves !== Infinity);
+  return { key, world: worlds[h % worlds.length], seed: h, rule: DAILY_RULES[(h >>> 8) % DAILY_RULES.length] };
+}
+
 function isBossWave(wd, n) {
   return wd.waves === Infinity ? n % 10 === 0 : n === wd.waves;
 }

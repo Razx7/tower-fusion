@@ -121,7 +121,7 @@ function refreshShop() {
   if (heroCard) { heroCard.hidden = !!S.hero || S.demo; heroCard.classList.toggle('armed', S.armed === 'hero'); }
   for (const type of TOWER_TYPES) {
     const card = cards[type];
-    card.hidden = !towerUnlocked(type);
+    card.hidden = !towerAllowed(type);
     card.classList.toggle('poor', S.gold < CONFIG.towers[type].cost);
     card.classList.toggle('armed', S.armed === type);
   }
@@ -296,6 +296,8 @@ function hideScreens() {
 function refreshMenu() {
   $('menu-gems').textContent = SAVE.gems;
   $('btn-daily').hidden = !dailyAvailable();
+  const ch = dailyChallenge(todayKey()), cs = dailyState();
+  $('btn-challenge').innerHTML = '<b>Défi du jour</b> · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '<small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
   $('shop-badge').hidden = SAVE.gems < 8;
   $('btn-sound2').textContent = SOUND_LABEL[SAVE.sound];
 }
@@ -479,7 +481,7 @@ function renderRecipes() {
 /* ---------- Fin de partie ---------- */
 function showEnd(r) {
   const title = $('end-title');
-  title.textContent = r.win ? 'Victoire !' : r.endless ? 'Fin de la partie' : 'Défaite…';
+  title.textContent = r.daily && r.win ? 'Défi réussi !' : r.win ? 'Victoire !' : r.endless ? 'Fin de la partie' : 'Défaite…';
   title.className = r.win ? 'win' : 'lose';
   document.querySelectorAll('#end-stars i').forEach((el, i) => { el.className = r.win && i < r.stars ? 'on' : ''; });
   $('end-stars').hidden = r.endless;
@@ -494,7 +496,7 @@ function showEnd(r) {
   $('best-end').textContent = r.endless ? 'vague ' + r.best : r.best;
   $('new-record').hidden = !r.isRecord;
   const next = WORLD_IDX + 1;
-  $('btn-next').hidden = !(r.win && next < CONFIG.worlds.length && worldUnlocked(next));
+  $('btn-next').hidden = !(r.win && !r.daily && next < CONFIG.worlds.length && worldUnlocked(next));
   setTimeout(() => {
     show('end');
     if (r.win) for (let i = 0; i < r.stars; i++) setTimeout(() => SFX.play('star'), 300 + i * 350);
@@ -512,10 +514,10 @@ function cycleSound() {
   updateHud(); refreshSoundLabels();
 }
 
-function startRun(i) {
+function startRun(i, daily) {
   hideScreens();
   $('app').classList.remove('in-menu');
-  newGame(i, false);
+  newGame(i, false, daily ? { daily, seed: daily.seed } : null);
   buildBackground();
   applyMusic();
   if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
@@ -676,6 +678,11 @@ function init() {
     const r = claimDaily();
     if (r) { SFX.play('gem'); toast('Cadeau du jour : +' + r.gems + ' gemmes (série ' + r.streak + ')', 'gem'); refreshMenu(); }
   });
+  $('btn-challenge').addEventListener('click', () => {
+    SFX.play('click'); const c = dailyChallenge(todayKey());
+    startRun(c.world, c);
+    toast('Défi du jour : ' + c.rule.name + ' — ' + c.rule.desc, 'warn');
+  });
   $('btn-sound2').addEventListener('click', cycleSound);
   $('btn-sound').addEventListener('click', cycleSound);
   $('btn-sound3').addEventListener('click', cycleSound);
@@ -695,7 +702,7 @@ function init() {
     SFX.play('click'); renderCards(); updateHud();
   });
   $('btn-resume').addEventListener('click', () => { SFX.play('click'); closePause(); });
-  $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX); });
+  $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX, S && S.daily); });
   $('btn-quit').addEventListener('click', () => {
     SFX.play('click');
     if (WORLD.waves === Infinity && S.wavesDone > 0) { S.paused = false; hideScreens(); endGame(false); } else toMenu();
@@ -709,7 +716,7 @@ function init() {
   });
   $('btn-close-info').addEventListener('click', hideInfo);
 
-  $('btn-replay').addEventListener('click', () => startRun(WORLD_IDX));
+  $('btn-replay').addEventListener('click', () => startRun(WORLD_IDX, S && S.daily));
   $('btn-next').addEventListener('click', () => startRun(WORLD_IDX + 1));
   $('btn-end-shop').addEventListener('click', () => { toMenu(); show('shop'); });
   $('btn-end-menu').addEventListener('click', toMenu);
@@ -730,7 +737,7 @@ function init() {
     else if (k === 'h') { if (S.hero) castHero(); else { S.armed = S.armed === 'hero' ? null : 'hero'; refreshShop(); } }
     else if (/^[1-6]$/.test(k)) {
       const type = TOWER_TYPES[+k - 1];
-      if (type && towerUnlocked(type) && S.gold >= CONFIG.towers[type].cost) { S.armed = S.armed === type ? null : type; refreshShop(); }
+      if (type && towerAllowed(type) && S.gold >= CONFIG.towers[type].cost) { S.armed = S.armed === type ? null : type; refreshShop(); }
     }
   });
   document.addEventListener('visibilitychange', () => {

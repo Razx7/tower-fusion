@@ -17,7 +17,7 @@ function defaultSave() {
     stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, hero5: 0 },
     ach: {},
     recipes: {},       // recettes hybrides découvertes
-    daily: { last: '', streak: 0 },
+    daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
     sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet
     seenHow: false,
   };
@@ -70,6 +70,13 @@ function checkAchievements() {
   }
   if (fresh.length) saveSoon();
   return fresh;
+}
+
+// Défi du jour : état de la journée en cours
+function dailyState() {
+  const key = todayKey();
+  if (!SAVE.daily.ch || SAVE.daily.ch.key !== key) SAVE.daily.ch = { key, best: 0, won: false };
+  return SAVE.daily.ch;
 }
 
 // Cadeau quotidien

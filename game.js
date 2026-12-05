@@ -63,10 +63,12 @@ let drag = null;
 function newGame(worldIdx, demo, opts) {
   opts = opts || {};
   setWorld(worldIdx);
-  const lives = CONFIG.startLives + upBonus('lives');
+  const rules = opts.daily ? opts.daily.rule : {};
+  const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1)));
   S = {
     mode: demo ? 'menu' : 'build', demo: !!demo,
-    gold: CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0),
+    gold: Math.round((CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0)) * (rules.goldMul || 1)),
+    daily: opts.daily || null, rules,
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
@@ -166,6 +168,7 @@ function spawnEnemy(type, opts) {
     if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
     if (S.risk) scale *= CONFIG.risk.hp;
   }
+  if (S.rules.hpMul) scale *= S.rules.hpMul;
   if (S.demo) scale = 0.3;
   const hp = Math.round(def.hp * scale);
   const e = {
@@ -225,11 +228,32 @@ function endWave() {
 
 function stopRun() { drag = null; S.armed = null; S.casting = null; hideInfo(); }
 
+// Fin d'un défi du jour : n'influence ni les étoiles ni les records des mondes
+function endDaily(win) {
+  const st = dailyState();
+  let stars = 0, gemsBonus = 0;
+  if (win) {
+    S.score += S.lives * CONFIG.scorePerLifeAtVictory;
+    const ratio = S.lives / S.maxLives;
+    stars = ratio >= 0.9 ? 3 : ratio >= 0.5 ? 2 : 1;
+    SAVE.stats.wins++;
+    if (!st.won) { gemsBonus = DAILY_REWARD.base + DAILY_REWARD.perStar * stars; st.won = true; addGems(gemsBonus); }
+  }
+  const isRecord = S.score > st.best;
+  if (isRecord) st.best = S.score;
+  saveNow();
+  const fresh = checkAchievements();
+  fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1500 + i * 1900));
+  SFX.play(win ? 'win' : 'lose');
+  updateHud(); refreshShop();
+  showEnd({ win, stars, newStars: 0, gemsBonus, gemsRun: S.gemsRun, score: S.score, isRecord, endless: false, daily: true, wavesDone: S.wavesDone, best: st.best, killsRun: S.killsRun });
+}
 function endGame(win) {
   stopRun();
   S.mode = win ? 'victory' : 'defeat';
-  const rec = worldRec(WORLD.id);
   const endless = WORLD.waves === Infinity;
+  if (S.daily) { endDaily(win); return; }
+  const rec = worldRec(WORLD.id);
   let stars = 0, newStars = 0, gemsBonus = 0;
   if (win) {
     const ratio = S.lives / S.maxLives;
@@ -280,7 +304,7 @@ function update(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     const frozen = e.frozenUntil > S.time;
-    let sp = frozen ? 0 : e.def.speed;
+    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1);
     if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
@@ -609,6 +633,7 @@ function addText(x, y, text, color) { S.texts.push({ x, y, text, color, rise: 0.
 /* =====================================================================
    CONSTRUCTION, FUSION, VENTE
    ===================================================================== */
+const towerAllowed = (type) => towerUnlocked(type) && !(S && S.rules && S.rules.ban === type);
 function canPlay() { return S && !S.demo && (S.mode === 'build' || S.mode === 'wave') && !S.paused; }
 
 function evaluateDrop(src, x, y) {
