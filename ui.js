@@ -726,8 +726,17 @@ function watchPerf(dt) {
     toast('Effets réduits activés pour fluidifier le jeu (modifiable dans Pause)', 'warn');
   }
 }
+// Une erreur dans une image ne doit jamais arrêter la boucle : on la signale et on continue
+let frameErrors = 0;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  requestAnimationFrame(frame);
+  try { step(now); } catch (e) {
+    frameErrors++;
+    if (frameErrors <= 3) { console.error(e); showError(e); }
+  }
+}
+function step(now) {
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   last = now;
   if (S && !S.paused && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
     acc += dt * S.speed;
@@ -739,7 +748,6 @@ function frame(now) {
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
   if (S && !S.demo) { tickSpells(); tickTuto(); }
   watchPerf(dt);
-  requestAnimationFrame(frame);
 }
 
 function init() {

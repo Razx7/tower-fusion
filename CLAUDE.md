@@ -11,7 +11,7 @@ Jeu de tower defense 2D en HTML/CSS/JavaScript pur, sans bibliothèque ni outil 
 
 ## Architecture
 
-Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas de modules) :
+Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas de modules) ; `errors.js` est chargé en premier : il affiche les erreurs à l'écran (`showError`). La boucle `frame()` de `ui.js` relance `requestAnimationFrame` avant tout et attrape les erreurs, pour qu'une erreur ne fige jamais le jeu. Ne pas nommer une fonction globale comme une fonction native du navigateur (ex. `reportError`).
 
 1. `data.js` — constantes (`TILE`, `COLS`, `ROWS`), `CONFIG` (tours, `hybrids`, ennemis, boss, mondes, sorts, améliorations, `hero`, `cards`/`synergies`/`rarities`, `risk`), `ACHIEVEMENTS`, générateur de vagues `genWave()`, défi du jour (`DAILY_RULES`, `dailyChallenge()`).
 2. `save.js` — `SAVE` dans `localStorage` (clé `towerFusion.save.v2`), succès, cadeau quotidien, état du défi du jour (`dailyState`), coffre. Toute nouvelle clé de sauvegarde doit avoir une valeur par défaut dans `defaultSave()` (fusion superficielle : les anciennes sauvegardes restent valides).

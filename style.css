@@ -306,3 +306,40 @@ button.play svg { width: 1.2em; height: 1.2em; fill: #0d3a1c; stroke: #fff; stro
 .foot-btns button { font-size: .72rem; padding: 5px 8px; }
 #screen-menu .stat { background: rgba(20,14,50,.7); }
 .reduced-fx *, .reduced-fx *::before { animation-duration: 0s !important; }
+
+/* ---------- Téléphones étroits : la barre du haut doit tenir en entier (bouton Pause visible) ---------- */
+@media (max-width: 420px) {
+  #hud { gap: 3px; padding: 4px 4px; }
+  .hud-buttons { gap: 3px; flex: none; }
+  .stat { padding: 3px 6px; gap: 3px; font-size: .84rem; }
+  button.small { padding: 5px 6px; min-width: 32px; font-size: .85rem; }
+}
+@media (max-width: 370px) {
+  .hud-gems { display: none; }
+}
+
+/* ---------- Téléphone à l'horizontale : le menu tient sans défiler ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  #menu-mascots { display: none; }
+  .menu-card { padding: 2px 10px 6px; width: min(94%, 560px); }
+  .logo { font-size: clamp(1.8rem, 9vh, 2.6rem); flex-direction: row; gap: .3em; }
+  .tag { display: none; }
+  .logo { margin-bottom: 6px; }
+  button.play { font-size: 1.15rem; padding: 8px 16px; }
+  .menu-row { margin-top: 8px; gap: 6px; flex-wrap: nowrap; }
+  .menu-row button { flex-direction: row; justify-content: center; padding: 6px 4px; }
+  .menu-row button svg { width: 18px; height: 18px; }
+  .challenge, .daily { margin-top: 6px; padding: 6px 10px; }
+  .menu-foot { margin-top: 6px; }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  #menu-mascots { width: min(220px, 70%); }
+  .menu-row { margin-top: 10px; }
+  .challenge, .daily { margin-top: 8px; }
+  .menu-foot { margin-top: 10px; }
+}
+
+/* ---------- Message d'erreur ---------- */
+#error-box { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 100; width: min(94%, 460px); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: #3a1020; border: 2px solid #ff6b81; border-radius: 14px; color: #ffe3e8; font-size: .85rem; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+#error-box span { opacity: .85; word-break: break-word; }
+#error-box button { align-self: flex-end; padding: 6px 12px; }
