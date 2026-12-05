@@ -1,0 +1,600 @@
+'use strict';
+
+/* =====================================================================
+   INTERFACE : HUD, boutique de tours, sorts, écrans, saisie, démarrage
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const GEM = '<i class="gem"></i>';
+const TOWER_TYPES = Object.keys(CONFIG.towers);
+const SPELL_IDS = Object.keys(CONFIG.spells);
+
+const ICONS = {
+  meteor: '<svg viewBox="0 0 32 32"><path d="M14 14 3 3M18 10 9 2M10 18 2 9" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="9" fill="#ff6a2a"/><circle cx="18" cy="18" r="5" fill="#ffd27a"/></svg>',
+  freeze: '<svg viewBox="0 0 32 32"><path d="M16 3v26M5 9.5l22 13M27 9.5 5 22.5" stroke="#aef0ff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg>',
+  goldrain: '<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="8" fill="#ffcb3d" stroke="#a87a10" stroke-width="2"/><circle cx="21" cy="21" r="8" fill="#ffd95e" stroke="#a87a10" stroke-width="2"/><path d="M21 17v8M18 21h6" stroke="#a87a10" stroke-width="2"/></svg>',
+  heal: '<svg viewBox="0 0 32 32"><path d="M16 28C4 19 3 10 9 7c3-1.5 6 0 7 3 1-3 4-4.5 7-3 6 3 5 12-7 21z" fill="#ff5a7a" stroke="#8a1030" stroke-width="2"/><path d="M16 12v8M12 16h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+};
+
+/* ---------- Messages ---------- */
+let toastTimer = 0;
+function toast(msg, kind) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (kind || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, kind === 'gem' || kind === 'merge' ? 2000 : 1700);
+}
+
+/* ---------- HUD ---------- */
+const SOUND_ICON = ['∅', '♩', '♪'];
+const SOUND_LABEL = ['Son : coupé', 'Son : bruitages', 'Son : tout'];
+function updateHud() {
+  if (!S) return;
+  $('gold').textContent = S.gold;
+  $('lives').textContent = S.lives;
+  $('wave').textContent = WORLD.waves === Infinity ? String(S.wave) : S.wave + '/' + WORLD.waves;
+  $('gems').textContent = SAVE.gems;
+  $('score').textContent = S.score;
+  const btn = $('btn-wave'), nw = $('next-wave');
+  const next = S.wave + 1;
+  if (S.mode === 'build') {
+    btn.disabled = false;
+    const boss = isBossWave(WORLD, next);
+    btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next;
+    nw.textContent = waveSummary(WORLD, next) + (boss ? ' · ' + CONFIG.enemies[WORLD.boss].name : '');
+    nw.className = boss ? 'boss' : '';
+  } else {
+    btn.disabled = true;
+    btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
+    nw.textContent = '';
+  }
+  $('btn-speed').textContent = '×' + S.speed;
+  $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
+  $('btn-pause').setAttribute('aria-label', S.paused ? 'Reprendre' : 'Pause');
+  $('btn-auto').setAttribute('aria-pressed', S.auto ? 'true' : 'false');
+  $('btn-sound').textContent = SOUND_ICON[SAVE.sound];
+  $('btn-sound').setAttribute('aria-label', SOUND_LABEL[SAVE.sound]);
+}
+
+/* ---------- Boutique de tours ---------- */
+const cards = {};
+function drawIcon(cv, type, size) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = size * dpr; cv.height = size * dpr;
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  drawTower(c, type, 1, size / 2, size / 2, size * 1.04, -Math.PI / 4, 0.4, 0, false);
+}
+function buildShop() {
+  const wrap = $('shop-cards');
+  TOWER_TYPES.forEach((type, i) => {
+    const def = CONFIG.towers[type];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', 'Tour ' + def.name + ', ' + def.cost + ' or');
+    card.title = def.description;
+    const cv = document.createElement('canvas');
+    drawIcon(cv, type, 44);
+    card.appendChild(cv);
+    const txt = document.createElement('div');
+    txt.className = 'card-text';
+    txt.innerHTML = '<span class="card-name"></span><span class="card-cost"><i class="coin"></i><span></span></span>';
+    txt.querySelector('.card-name').textContent = def.name;
+    txt.querySelector('.card-cost span').textContent = def.cost;
+    card.appendChild(txt);
+    const k = document.createElement('kbd'); k.textContent = i + 1; card.appendChild(k);
+    card.addEventListener('pointerdown', (e) => onShopDown(e, type));
+    wrap.appendChild(card);
+    cards[type] = card;
+  });
+}
+function refreshShop() {
+  if (!S) return;
+  for (const type of TOWER_TYPES) {
+    const card = cards[type];
+    card.hidden = !towerUnlocked(type);
+    card.classList.toggle('poor', S.gold < CONFIG.towers[type].cost);
+    card.classList.toggle('armed', S.armed === type);
+  }
+}
+
+/* ---------- Sorts ---------- */
+const spellBtns = {};
+function buildSpells() {
+  const wrap = $('spells');
+  for (const id of SPELL_IDS) {
+    const sp = CONFIG.spells[id];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'spell';
+    b.title = sp.name + ' — ' + sp.desc;
+    b.setAttribute('aria-label', sp.name);
+    b.innerHTML = '<span class="ico">' + ICONS[id] + '</span><span class="n"></span><span class="cd"></span>';
+    b.addEventListener('click', () => onSpell(id));
+    wrap.appendChild(b);
+    spellBtns[id] = b;
+  }
+}
+function refreshSpells() {
+  if (!S) return;
+  for (const id of SPELL_IDS) {
+    const b = spellBtns[id], n = SAVE.spells[id];
+    b.querySelector('.n').textContent = n;
+    b.classList.toggle('empty', n <= 0);
+    b.classList.toggle('on', S.casting === id);
+  }
+}
+function tickSpells() {
+  if (!S) return;
+  for (const id of SPELL_IDS) {
+    const f = S.cd[id] / CONFIG.spells[id].cd;
+    spellBtns[id].querySelector('.cd').style.transform = 'scaleY(' + f.toFixed(3) + ')';
+  }
+}
+function onSpell(id) {
+  if (!canPlay()) return;
+  SFX.play('click');
+  if (SAVE.spells[id] <= 0) { toast('Plus de charges : fais le plein dans la boutique', 'warn'); return; }
+  if (S.cd[id] > 0) { toast('Sort en recharge', 'warn'); return; }
+  if (CONFIG.spells[id].target) {
+    S.casting = S.casting === id ? null : id;
+    S.armed = null;
+    if (S.casting) toast('Touche la carte pour lancer le ' + CONFIG.spells[id].name);
+    refreshSpells(); refreshShop();
+  } else castSpell(id);
+}
+
+/* ---------- Panneau d'infos d'une tour ---------- */
+const MODE_LABEL = { first: 'première', strong: 'plus solide', close: 'plus proche' };
+function showInfo(t) {
+  S.selected = t;
+  const def = CONFIG.towers[t.type], st = t.st;
+  $('info-title').textContent = def.name + ' — niveau ' + t.level + (t.level >= CONFIG.maxLevel ? ' (MAX)' : '');
+  let stats = '';
+  if (st.damage) stats += 'Dégâts ' + Math.round(st.damage);
+  stats += ' · ' + (1 / st.rate).toFixed(1) + ' tirs/s · Portée ' + st.range.toFixed(1);
+  if (st.splash) stats += ' · Zone ' + st.splash;
+  if (st.slow) stats += ' · Ralentit ' + Math.round(st.slow * 100) + ' %';
+  if (st.chain) stats += ' · Chaîne ' + st.chain;
+  if (st.crit) stats += ' · Critique ' + Math.round(st.crit * 100) + ' %';
+  if (st.dps) stats += ' · Poison ' + Math.round(st.dps) + '/s';
+  $('info-stats').textContent = stats;
+  $('info-hint').textContent = t.level < CONFIG.maxLevel
+    ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
+    : 'Niveau maximum atteint.';
+  $('btn-sell').textContent = 'Vendre +' + sellValue(t);
+  $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
+  $('tower-info').hidden = false;
+}
+function hideInfo() {
+  if (S) S.selected = null;
+  $('tower-info').hidden = true;
+}
+
+/* =====================================================================
+   ÉCRANS
+   ===================================================================== */
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'how', 'pause', 'end'];
+let currentScreen = 'menu';
+function show(name) {
+  currentScreen = name;
+  for (const id of SCREEN_IDS) $('screen-' + id).hidden = id !== name;
+  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+  if (name === 'menu') refreshMenu();
+  if (name === 'worlds') renderWorlds();
+  if (name === 'shop') renderShop();
+  if (name === 'ach') renderAch();
+}
+function hideScreens() {
+  currentScreen = null;
+  for (const id of SCREEN_IDS) $('screen-' + id).hidden = true;
+}
+
+function refreshMenu() {
+  $('menu-gems').textContent = SAVE.gems;
+  $('btn-daily').hidden = !dailyAvailable();
+  $('shop-badge').hidden = SAVE.gems < 8;
+  $('btn-sound2').textContent = SOUND_LABEL[SAVE.sound];
+}
+function refreshSoundLabels() { $('btn-sound3').textContent = SOUND_LABEL[SAVE.sound]; refreshMenu(); }
+
+/* ---------- Choix du monde ---------- */
+const THUMBS = [];
+function makeThumb(i) {
+  if (THUMBS[i]) return THUMBS[i];
+  const prevRot = ROT, prevIdx = WORLD_IDX;
+  ROT = false;
+  setWorld(i); buildBackground();
+  const cv = document.createElement('canvas');
+  cv.width = 360; cv.height = 288;
+  const c = cv.getContext('2d');
+  c.drawImage(bgCanvas, 0, 0, cv.width, cv.height);
+  drawCastleThumb(c, i);
+  ROT = prevRot; setWorld(prevIdx); buildBackground();
+  THUMBS[i] = cv;
+  return cv;
+}
+function drawCastleThumb(c, i) {
+  const k = 360 / W, e = PATH_PTS[PATH_PTS.length - 1];
+  c.save(); c.scale(k, k);
+  drawCastle(c, 0);
+  c.restore();
+  void e; void i;
+}
+
+function renderWorlds() {
+  const grid = $('world-grid');
+  grid.innerHTML = '';
+  CONFIG.worlds.forEach((w, i) => {
+    const rec = worldRec(w.id), locked = !worldUnlocked(i);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'world' + (locked ? ' locked' : '');
+    const cv = document.createElement('canvas'); cv.width = 360; cv.height = 288;
+    cv.getContext('2d').drawImage(makeThumb(i), 0, 0);
+    b.appendChild(cv);
+    const body = document.createElement('div'); body.className = 'w-body';
+    const stars = w.waves === Infinity ? '' : '<span class="w-stars">' + [1, 2, 3].map((n) => '<i class="' + (rec.stars >= n ? 'on' : '') + '"></i>').join('') + '</span>';
+    body.innerHTML = '<h3></h3><p></p><div class="w-foot"><span class="w-best"></span>' + stars + '</div>';
+    body.querySelector('h3').textContent = w.name;
+    body.querySelector('p').textContent = w.blurb;
+    body.querySelector('.w-best').textContent = w.waves === Infinity
+      ? (rec.best ? 'Record : vague ' + rec.best : 'Mode infini') + ' · ' + w.waves.toString().replace('Infinity', '∞')
+      : (rec.best ? 'Record : ' + rec.best : w.waves + ' vagues');
+    b.appendChild(body);
+    b.addEventListener('click', () => {
+      SFX.play('click');
+      if (locked) { toast('Termine « ' + CONFIG.worlds[i - 1].name + ' » pour débloquer ce monde', 'warn'); return; }
+      startRun(i);
+    });
+    grid.appendChild(b);
+  });
+}
+
+/* ---------- Boutique permanente ---------- */
+let shopTab = 'up';
+function renderShop() {
+  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+  document.querySelectorAll('#screen-shop .tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === shopTab));
+  const body = $('shop-body');
+  body.innerHTML = '';
+  if (shopTab === 'up') {
+    for (const id of Object.keys(CONFIG.upgrades)) {
+      const u = CONFIG.upgrades[id], lv = upLevel(id), max = lv >= u.max, cost = u.costs[lv];
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = '<div class="r-ico">' + (id === 'gold' ? '<i class="coin"></i>' : id === 'lives' ? '<i class="heart">♥</i>' : id === 'gems' ? GEM : id === 'power' ? '⚔' : id === 'vision' ? '◎' : id === 'loot' ? '$' : '⚖') + '</div>'
+        + '<div class="r-main"><h4></h4><p></p><div class="pips">' + Array.from({ length: u.max }, (_, n) => '<i class="' + (n < lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
+      row.querySelector('h4').textContent = u.name + (lv ? ' · niv. ' + lv : '');
+      row.querySelector('p').textContent = u.desc + (lv ? ' (actuel : ' + fmtBonus(id, lv) + ')' : '');
+      row.appendChild(buyButton(max ? 'MAX' : cost, max || SAVE.gems < cost, () => {
+        addGems(-cost); SAVE.up[id] = lv + 1; SFX.play('coin'); renderShop(); refreshMenu();
+      }));
+      body.appendChild(row);
+    }
+  } else if (shopTab === 'arsenal') {
+    for (const type of TOWER_TYPES) {
+      const def = CONFIG.towers[type];
+      if (!def.unlock) continue;
+      const have = towerUnlocked(type);
+      const row = document.createElement('div'); row.className = 'row' + (have ? ' done' : '');
+      row.innerHTML = '<div class="r-ico"><canvas></canvas></div><div class="r-main"><h4></h4><p></p></div>';
+      drawIcon(row.querySelector('canvas'), type, 46);
+      row.querySelector('h4').textContent = 'Tour ' + def.name + (have ? ' · débloquée' : '');
+      row.querySelector('p').textContent = def.description + ' Coût : ' + def.cost + ' or.';
+      if (!have) row.appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
+        addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('merge'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
+      }));
+      body.appendChild(row);
+    }
+    for (const id of SPELL_IDS) {
+      const sp = CONFIG.spells[id];
+      const row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = '<div class="r-ico ico">' + ICONS[id] + '</div><div class="r-main"><h4></h4><p></p></div>';
+      row.querySelector('h4').textContent = sp.name + ' · ' + SAVE.spells[id] + ' en réserve';
+      row.querySelector('p').textContent = sp.desc + ' Recharge ' + sp.cd + ' s.';
+      row.appendChild(buyButton(sp.cost, SAVE.gems < sp.cost, () => {
+        addGems(-sp.cost); SAVE.spells[id]++; SFX.play('coin'); renderShop(); refreshMenu();
+      }));
+      body.appendChild(row);
+    }
+  } else {
+    const box = document.createElement('div'); box.className = 'chest';
+    box.innerHTML = '<div class="chest-box" role="button" tabindex="0">🎁</div><p>Coffre mystère : gemmes, jackpot ou sorts.</p><div class="chest-res" id="chest-res"></div>';
+    box.appendChild(buyButton(CONFIG.chest.cost, SAVE.gems < CONFIG.chest.cost, () => openChestUi(box), 'Ouvrir'));
+    body.appendChild(box);
+  }
+}
+function fmtBonus(id, lv) {
+  const u = CONFIG.upgrades[id], v = u.per * lv;
+  return u.per < 1 ? '+' + Math.round(v * 100) + ' %' : '+' + v;
+}
+function buyButton(cost, disabled, onClick, label) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'buy' + (cost === 'MAX' ? ' max' : '');
+  b.innerHTML = cost === 'MAX' ? 'MAX' : (label ? label + ' ' : '') + cost + ' ' + GEM;
+  b.disabled = disabled;
+  b.addEventListener('click', () => { if (!b.disabled) onClick(); });
+  return b;
+}
+function openChestUi(box) {
+  const res = openChest();
+  if (!res) return;
+  const cb = box.querySelector('.chest-box'), out = box.querySelector('#chest-res');
+  out.textContent = '…'; out.className = 'chest-res';
+  cb.classList.remove('shake'); void cb.offsetWidth; cb.classList.add('shake');
+  SFX.play('spell');
+  document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = true; });
+  setTimeout(() => {
+    out.textContent = res.text; out.className = 'chest-res big';
+    SFX.play(res.big ? 'win' : 'gem');
+    document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+    document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = false; });
+    const btn = box.querySelector('.buy'); if (btn) btn.disabled = SAVE.gems < CONFIG.chest.cost;
+    refreshMenu();
+  }, 700);
+}
+
+/* ---------- Succès ---------- */
+function renderAch() {
+  const list = $('ach-list');
+  list.innerHTML = '';
+  for (const a of ACHIEVEMENTS) {
+    const done = !!SAVE.ach[a.id], cur = Math.min(a.prog(SAVE), a.goal);
+    const row = document.createElement('div'); row.className = 'row' + (done ? ' done' : '');
+    row.innerHTML = '<div class="r-main"><h4></h4><p></p><div class="bar"><i></i></div></div><div class="buy stat"></div>';
+    row.querySelector('h4').textContent = a.name;
+    row.querySelector('p').textContent = a.desc + ' (' + cur + '/' + a.goal + ')';
+    row.querySelector('.bar i').style.width = (cur / a.goal * 100) + '%';
+    row.querySelector('.buy').innerHTML = '+' + a.gems + ' ' + GEM;
+    list.appendChild(row);
+  }
+}
+
+/* ---------- Fin de partie ---------- */
+function showEnd(r) {
+  const title = $('end-title');
+  title.textContent = r.win ? 'Victoire !' : r.endless ? 'Fin de la partie' : 'Défaite…';
+  title.className = r.win ? 'win' : 'lose';
+  document.querySelectorAll('#end-stars i').forEach((el, i) => { el.className = r.win && i < r.stars ? 'on' : ''; });
+  $('end-stars').hidden = r.endless;
+  $('end-text').textContent = r.win
+    ? 'Le château a tenu ' + WORLD.waves + ' vagues avec ' + S.lives + ' vie' + (S.lives > 1 ? 's' : '') + ' restante' + (S.lives > 1 ? 's' : '') + '.'
+    : r.endless ? 'Tu as survécu à ' + r.wavesDone + ' vague' + (r.wavesDone > 1 ? 's' : '') + ' dans le Vide.'
+    : 'Les ennemis ont percé tes défenses à la vague ' + S.wave + '.';
+  $('end-score').textContent = r.score;
+  $('end-gems').innerHTML = '+' + r.gemsRun + ' ' + GEM;
+  $('end-bonus').innerHTML = '+' + r.gemsBonus + ' ' + GEM;
+  $('end-bonus-li').hidden = !r.win;
+  $('best-end').textContent = r.endless ? 'vague ' + r.best : r.best;
+  $('new-record').hidden = !r.isRecord;
+  const next = WORLD_IDX + 1;
+  $('btn-next').hidden = !(r.win && next < CONFIG.worlds.length && worldUnlocked(next));
+  setTimeout(() => {
+    show('end');
+    if (r.win) for (let i = 0; i < r.stars; i++) setTimeout(() => SFX.play('star'), 300 + i * 350);
+  }, 700);
+}
+
+/* =====================================================================
+   FLUX DE JEU
+   ===================================================================== */
+function applyMusic() { SFX.music(SAVE.sound >= 2, WORLD.theme); }
+function cycleSound() {
+  SAVE.sound = (SAVE.sound + 2) % 3;
+  saveSoon();
+  SFX.ensure(); applyMusic(); SFX.play('click');
+  updateHud(); refreshSoundLabels();
+}
+
+function startRun(i) {
+  hideScreens();
+  $('app').classList.remove('in-menu');
+  newGame(i, false);
+  buildBackground();
+  applyMusic();
+  if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
+}
+
+function toMenu() {
+  S && (S.paused = false);
+  const idx = S ? WORLD_IDX : 0;
+  newGame(Math.min(idx, 3), true);
+  buildBackground();
+  $('app').classList.add('in-menu');
+  applyMusic();
+  show('menu');
+}
+
+function openPause() {
+  if (!S || S.demo || (S.mode !== 'build' && S.mode !== 'wave')) return;
+  S.paused = true; drag = null; updateHud(); show('pause'); refreshSoundLabels();
+}
+function closePause() { if (S) S.paused = false; hideScreens(); updateHud(); }
+
+/* =====================================================================
+   SOURIS & TACTILE
+   ===================================================================== */
+const DRAG_THRESHOLD = 6;
+const TOUCH_LIFT = 0.85;
+
+function toLogical(clientX, clientY, lift = 0) {
+  const r = canvas.getBoundingClientRect();
+  const vx = ((clientX - r.left) / r.width) * VW;
+  const vy = ((clientY - r.top) / r.height) * VH - lift * TILE;
+  const mx = ROT ? vy : vx, my = ROT ? H - vx : vy;
+  return { x: mx / TILE, y: my / TILE, inside: clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom };
+}
+
+function onShopDown(e, type) {
+  if (!canPlay()) return;
+  e.preventDefault();
+  hideInfo(); S.casting = null; refreshSpells();
+  SFX.play('click');
+  drag = { kind: 'shop', type, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
+}
+
+function onCanvasDown(e) {
+  if (!canPlay()) return;
+  e.preventDefault();
+  const p = toLogical(e.clientX, e.clientY);
+  if (S.casting) {
+    if (p.inside && castSpell(S.casting, p.x, p.y)) S.casting = null;
+    refreshSpells();
+    return;
+  }
+  const tx = Math.floor(p.x), ty = Math.floor(p.y);
+  if (!inGrid(tx, ty)) return;
+  const t = S.grid[ty][tx];
+  if (S.armed) {
+    if (applyDrop({ kind: 'shop', type: S.armed }, tx, ty)) {
+      if (S.gold < CONFIG.towers[S.armed].cost) S.armed = null;
+    } else if (t) { S.armed = null; showInfo(t); }
+    refreshShop();
+    return;
+  }
+  if (t) drag = { kind: 'tower', tower: t, startX: e.clientX, startY: e.clientY, moved: false, touch: e.pointerType !== 'mouse', pointerId: e.pointerId };
+  else hideInfo();
+}
+
+function onPointerMove(e) {
+  if (S && S.casting) { const p = toLogical(e.clientX, e.clientY); S.cursor = p.inside ? p : null; }
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > DRAG_THRESHOLD) {
+    drag.moved = true; S.armed = null; hideInfo(); refreshShop();
+  }
+  if (drag.moved) {
+    e.preventDefault();
+    const p = toLogical(e.clientX, e.clientY, drag.touch ? TOUCH_LIFT : 0);
+    drag.gx = p.x; drag.gy = p.y;
+    drag.tx = Math.floor(p.x); drag.ty = Math.floor(p.y);
+    drag.inside = p.inside;
+  }
+}
+
+function onPointerUp(e) {
+  if (!drag || e.pointerId !== drag.pointerId) return;
+  const d = drag;
+  drag = null;
+  if (!canPlay()) return;
+  if (!d.moved) {
+    if (d.kind === 'shop') {
+      const def = CONFIG.towers[d.type];
+      S.armed = S.armed === d.type ? null : d.type;
+      if (S.armed && S.gold < def.cost) { S.armed = null; toast('Pas assez d\'or', 'warn'); SFX.play('error'); }
+      else if (S.armed) toast('Touche une case pour construire');
+      refreshShop();
+    } else { SFX.play('click'); showInfo(d.tower); }
+    return;
+  }
+  if (d.inside) applyDrop(d, d.tx, d.ty);
+}
+function onPointerCancel(e) { if (drag && e.pointerId === drag.pointerId) drag = null; }
+
+/* =====================================================================
+   BOUCLE PRINCIPALE & DÉMARRAGE
+   ===================================================================== */
+let last = performance.now();
+const STEP = 1 / 60;
+let acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  if (S && !S.paused && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
+    acc += dt * S.speed;
+    let n = 0;
+    while (acc >= STEP && n++ < 8) { update(STEP); acc -= STEP; }
+    if (n >= 8) acc = 0;
+  }
+  render();
+  if (S && !S.demo) tickSpells();
+  requestAnimationFrame(frame);
+}
+
+function init() {
+  buildShop();
+  buildSpells();
+  newGame(0, true);
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+  if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
+
+  canvas.addEventListener('pointerdown', onCanvasDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: false });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  $('btn-go').addEventListener('click', () => { SFX.play('click'); show('worlds'); });
+  $('btn-open-shop').addEventListener('click', () => { SFX.play('click'); show('shop'); });
+  $('btn-open-ach').addEventListener('click', () => { SFX.play('click'); show('ach'); });
+  $('btn-open-how').addEventListener('click', () => { SFX.play('click'); show('how'); });
+  $('btn-how-ok').addEventListener('click', () => {
+    SAVE.seenHow = true; saveSoon(); SFX.play('click');
+    if (S && !S.demo) { S.paused = false; hideScreens(); updateHud(); } else show('menu');
+  });
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { SFX.play('click'); show('menu'); }));
+  document.querySelectorAll('#screen-shop .tab').forEach((t) => t.addEventListener('click', () => { shopTab = t.dataset.tab; SFX.play('click'); renderShop(); }));
+  $('btn-daily').addEventListener('click', () => {
+    const r = claimDaily();
+    if (r) { SFX.play('gem'); toast('Cadeau du jour : +' + r.gems + ' gemmes (série ' + r.streak + ')', 'gem'); refreshMenu(); }
+  });
+  $('btn-sound2').addEventListener('click', cycleSound);
+  $('btn-sound').addEventListener('click', cycleSound);
+  $('btn-sound3').addEventListener('click', cycleSound);
+
+  $('btn-wave').addEventListener('click', () => { SFX.play('click'); startWave(); });
+  $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
+  $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });
+  $('btn-pause').addEventListener('click', () => { SFX.play('click'); if (S && S.paused && currentScreen === 'pause') closePause(); else openPause(); });
+  $('btn-resume').addEventListener('click', () => { SFX.play('click'); closePause(); });
+  $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX); });
+  $('btn-quit').addEventListener('click', () => {
+    SFX.play('click');
+    if (WORLD.waves === Infinity && S.wavesDone > 0) { S.paused = false; hideScreens(); endGame(false); } else toMenu();
+  });
+
+  $('btn-sell').addEventListener('click', () => { if (S && S.selected && canPlay()) sellTower(S.selected); });
+  $('btn-mode').addEventListener('click', () => {
+    const t = S && S.selected; if (!t) return;
+    t.mode = t.mode === 'first' ? 'strong' : t.mode === 'strong' ? 'close' : 'first';
+    SFX.play('click'); $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
+  });
+  $('btn-close-info').addEventListener('click', hideInfo);
+
+  $('btn-replay').addEventListener('click', () => startRun(WORLD_IDX));
+  $('btn-next').addEventListener('click', () => startRun(WORLD_IDX + 1));
+  $('btn-end-shop').addEventListener('click', () => { toMenu(); show('shop'); });
+  $('btn-end-menu').addEventListener('click', toMenu);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (currentScreen === 'pause') closePause();
+      else if (currentScreen && currentScreen !== 'menu' && currentScreen !== 'end') show(S && !S.demo ? currentScreen : 'menu');
+      else if (S) { S.armed = null; S.casting = null; refreshShop(); refreshSpells(); hideInfo(); }
+      return;
+    }
+    if (!canPlay()) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ' || k === 'enter') { e.preventDefault(); startWave(); }
+    else if (k === 'p') openPause();
+    else if (k === 'f') $('btn-speed').click();
+    else if (/^[1-6]$/.test(k)) {
+      const type = TOWER_TYPES[+k - 1];
+      if (type && towerUnlocked(type) && S.gold >= CONFIG.towers[type].cost) { S.armed = S.armed === type ? null : type; refreshShop(); }
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && S && !S.demo && S.mode === 'wave') openPause();
+  });
+  window.addEventListener('pointerdown', function once() { applyMusic(); window.removeEventListener('pointerdown', once); });
+
+  updateHud(); refreshShop(); refreshSpells();
+  $('app').classList.add('in-menu');
+  show('menu');
+  requestAnimationFrame(frame);
+}
+
+// Accès pour le débogage dans la console
+window.TowerFusion = { CONFIG, SAVE: () => SAVE, get state() { return S; }, update, startWave, applyDrop, startRun, castSpell };
+
+init();

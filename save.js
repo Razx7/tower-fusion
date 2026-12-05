@@ -1,0 +1,107 @@
+'use strict';
+
+/* =====================================================================
+   SAUVEGARDE (localStorage) : gemmes, améliorations, progression, succès
+   ===================================================================== */
+const SAVE_KEY = 'towerFusion.save.v2';
+const OLD_BEST_KEY = 'towerFusion.bestScore';
+let SAVE = null;
+
+function defaultSave() {
+  return {
+    gems: 25,
+    up: {},
+    towers: { rapide: 1, explosive: 1, ralentissante: 1 },
+    spells: { meteor: 2, freeze: 1, goldrain: 0, heal: 0 },
+    worlds: {},
+    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0 },
+    ach: {},
+    daily: { last: '', streak: 0 },
+    sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet
+    seenHow: false,
+  };
+}
+
+function loadSave() {
+  const d = defaultSave();
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { raw = null; }
+  SAVE = d;
+  if (raw && typeof raw === 'object') {
+    for (const k of Object.keys(d)) {
+      if (raw[k] === undefined) continue;
+      SAVE[k] = (d[k] && typeof d[k] === 'object') ? Object.assign({}, d[k], raw[k]) : raw[k];
+    }
+  } else {
+    // Migration : ancien meilleur score
+    try {
+      const old = parseInt(localStorage.getItem(OLD_BEST_KEY), 10);
+      if (old) SAVE.worlds.prairie = { stars: 0, best: old };
+    } catch (e) { /* rien */ }
+  }
+}
+
+let saveTimer = 0;
+function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+function saveNow() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* stockage indisponible */ }
+}
+
+const upLevel = (id) => SAVE.up[id] || 0;
+const upBonus = (id) => upLevel(id) * CONFIG.upgrades[id].per;
+const worldRec = (id) => SAVE.worlds[id] || (SAVE.worlds[id] = { stars: 0, best: 0 });
+function addGems(n) { SAVE.gems = Math.max(0, SAVE.gems + n); saveSoon(); }
+function worldUnlocked(i) { return i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
+function towerUnlocked(type) { return !!SAVE.towers[type]; }
+function totalStars() { return CONFIG.worlds.reduce((a, w) => a + worldRec(w.id).stars, 0); }
+
+// Renvoie la liste des succès qui viennent d'être débloqués
+function checkAchievements() {
+  const fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!SAVE.ach[a.id] && a.prog(SAVE) >= a.goal) {
+      SAVE.ach[a.id] = true;
+      SAVE.gems += a.gems;
+      fresh.push(a);
+    }
+  }
+  if (fresh.length) saveSoon();
+  return fresh;
+}
+
+// Cadeau quotidien
+function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dailyAvailable() { return SAVE.daily.last !== todayKey(); }
+function claimDaily() {
+  if (!dailyAvailable()) return null;
+  const y = new Date(Date.now() - 86400000);
+  const yKey = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  SAVE.daily.streak = SAVE.daily.last === yKey ? Math.min(SAVE.daily.streak + 1, 6) : 1;
+  SAVE.daily.last = todayKey();
+  const gems = 8 + SAVE.daily.streak * 4;
+  SAVE.gems += gems;
+  SAVE.spells.meteor += SAVE.daily.streak >= 3 ? 1 : 0;
+  saveNow();
+  return { gems, streak: SAVE.daily.streak };
+}
+
+// Coffre mystère : renvoie la description de la récompense
+function openChest() {
+  if (SAVE.gems < CONFIG.chest.cost) return null;
+  SAVE.gems -= CONFIG.chest.cost;
+  const r = Math.random();
+  let res;
+  if (r < 0.34) { const g = 10 + Math.floor(Math.random() * 16); SAVE.gems += g; res = { kind: 'gems', n: g, text: '+' + g + ' gemmes' }; }
+  else if (r < 0.50) { const g = 40 + Math.floor(Math.random() * 31); SAVE.gems += g; res = { kind: 'gems', n: g, text: 'JACKPOT ! +' + g + ' gemmes', big: true }; }
+  else {
+    const keys = Object.keys(CONFIG.spells);
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    const n = k === 'heal' ? 1 : 2;
+    SAVE.spells[k] += n;
+    res = { kind: 'spell', spell: k, n, text: '+' + n + ' × ' + CONFIG.spells[k].name };
+  }
+  saveNow();
+  return res;
+}
+
+loadSave();
