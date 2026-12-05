@@ -3,7 +3,7 @@
 Tower defense 2D en HTML/CSS/JS pur : pas de bibliothèque, de build, de npm ni de serveur (`index.html` s'ouvre en `file://`). Jeu, commentaires, README et réponses : **français**.
 
 ## Fichiers (scripts globaux, sans modules, chargés dans cet ordre)
-`errors.js` (affiche les erreurs) · `data.js` 24 Ko (`CONFIG`, `genWave`) · `save.js` (`SAVE`, localStorage) · `audio.js` (`SFX`) · `gfx.js` (`INK`, `FX`, `shade`) · `game.js` 42 Ko (état `S`, logique) · `models.js` 41 Ko (tours) · `bestiary.js` 28 Ko (ennemis, boss) · `scenery.js` · `worlds.js` 48 Ko (décors, châteaux) · `render.js` 29 Ko (canvas) · `ui.js` 46 Ko (HUD, écrans, boucle, `init`). `index.html` = écrans ; `style.css` 36 Ko. `tools/` = scripts de travail ; `.claude/archive/` = ancienne version de ce fichier.
+`errors.js` (affiche les erreurs) · `data.js` 24 Ko (`CONFIG`, `genWave`) · `save.js` (`SAVE`, localStorage) · `audio.js` (`SFX`) · `gfx.js` (`INK`, `FX`, `shade`) · `game.js` 42 Ko (état `S`, logique) · `models.js` 41 Ko (tours) · `bestiary.js` 60 Ko (ennemis, boss) · `scenery.js` · `worlds.js` 48 Ko (décors, châteaux) · `render.js` 29 Ko (canvas) · `ui.js` 46 Ko (HUD, écrans, boucle, `init`). `index.html` = écrans ; `style.css` 36 Ko. `tools/` = scripts de travail ; `.claude/archive/` = ancienne version de ce fichier.
 
 ## Lecture du code (règles strictes)
 1. **Jamais de lecture intégrale d'un fichier > 12 Ko.** Un hook bloque `Read` sans `limit` (ou > 250 lignes) et `cat/less` sur ces fichiers. Lire en entier seulement un petit fichier, ou si toute la logique d'un fichier doit changer (alors par tranches ≤ 250 lignes, en le disant).

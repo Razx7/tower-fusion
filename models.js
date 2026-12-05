@@ -575,26 +575,27 @@ function drawSlime(c, p) {
     }
     c.closePath();
   };
-  path(); inked(c, volume(c, 0, 0, r, col, 0.5, -0.3), Math.max(2, r * 0.11));
-  // reflets et ventre
-  c.save(); path(); c.clip();
-  c.fillStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.ellipse(0, r * 0.5, r * 0.8, r * 0.38, 0, 0, 6.283); c.fill();
-  c.restore();
-  c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.ellipse(-r * 0.42, -r * 0.5, r * 0.22, r * 0.12, -0.7, 0, 6.283); c.fill();
-  circle(c, -r * 0.12, -r * 0.7, r * 0.05); c.fill();
-  if (p.hit > 0) { path(); c.fillStyle = 'rgba(255,255,255,' + 0.7 * p.hit + ')'; c.fill(); }
-  // visage
-  const ex = p.dx * r * 0.1, ey = p.dy * r * 0.06 - r * 0.08, blink = ((time * 0.6 + p.wobble) % 3) < 0.12 ? 0.12 : 1;
-  for (const sd of [-1, 1]) {
-    c.beginPath(); c.ellipse(sd * r * 0.3 + ex, ey, r * 0.2, r * 0.25 * blink, 0, 0, 6.283); inked(c, '#fff', Math.max(1.4, r * 0.07));
-    c.fillStyle = '#231a3c'; c.beginPath(); c.ellipse(sd * r * 0.3 + ex + p.dx * r * 0.07, ey + p.dy * r * 0.06 + r * 0.03, r * 0.1, r * 0.14 * blink, 0, 0, 6.283); c.fill();
-    c.fillStyle = '#fff'; circle(c, sd * r * 0.3 + ex + p.dx * r * 0.07 - r * 0.03, ey + p.dy * r * 0.06 - r * 0.04, r * 0.035); c.fill();
+  // corps translucide : relief, cœur plus sombre, lumière rebondie, bulles
+  const lw = Math.max(2, r * 0.11), q = { time, ph: p.wobble, dx: p.dx, dy: p.dy, hit: p.hit, frozen: p.frozen, lw: Math.max(1.4, r * 0.08) };
+  bzBody(c, path, col, 0, 0, r, lw, { hi: 0.6 });
+  if (!bzLite()) {
+    c.save(); path(); c.clip();
+    c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.ellipse(0, r * 0.62, r * 0.75, r * 0.3, 0, 0, 6.283); c.fill();
+    for (let i = 0; i < 3; i++) {
+      const t = ((p.frozen ? p.wobble : time) * 0.35 + i * 0.33 + p.wobble) % 1;
+      c.strokeStyle = 'rgba(255,255,255,' + (0.7 - t * 0.6) + ')'; c.lineWidth = r * 0.04;
+      circle(c, (i - 1) * r * 0.42, r * (0.55 - t * 0.9), r * (0.05 + i * 0.02)); c.stroke();
+    }
+    c.restore();
   }
-  c.strokeStyle = INK; c.lineWidth = Math.max(1.6, r * 0.08); c.lineCap = 'round';
-  c.beginPath();
-  if (p.hit > 0.3) c.ellipse(ex, r * 0.3, r * 0.08, r * 0.1, 0, 0, 6.283); else c.arc(ex, r * 0.18, r * 0.2, 0.25, Math.PI - 0.25);
-  c.stroke();
-  c.fillStyle = 'rgba(255,120,150,0.4)'; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * r * 0.58 + ex, r * 0.16, r * 0.1, r * 0.06, 0, 0, 6.283); c.fill(); }
+  bzGloss(c, -r * 0.45, -r * 0.5, r * 0.24, r * 0.12, -0.7, 0.85);
+  if (p.hit > 0) { path(); c.fillStyle = 'rgba(255,255,255,' + 0.6 * p.hit + ')'; c.fill(); }
+  // visage
+  const ex = p.dx * r * 0.1, ey = p.dy * r * 0.06 - r * 0.08;
+  bzEye(c, q, -r * 0.3 + ex, ey, r * 0.24, { lidCol: col, iris: '#3a1f6a' });
+  bzEye(c, q, r * 0.3 + ex, ey, r * 0.24, { lidCol: col, iris: '#3a1f6a' });
+  bzBlush(c, -r * 0.6 + ex, r * 0.2, r * 0.18); bzBlush(c, r * 0.6 + ex, r * 0.2, r * 0.18);
+  bzMouth(c, q, ex, r * 0.22, r * 0.17, 'smile');
   c.restore();
 }
 
