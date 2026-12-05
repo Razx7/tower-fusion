@@ -14,7 +14,7 @@ function defaultSave() {
     towers: { rapide: 1, explosive: 1, ralentissante: 1 },
     spells: { meteor: 2, freeze: 1, goldrain: 0, heal: 0 },
     worlds: {},
-    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, hero5: 0 },
+    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, lvl5: 0, hero5: 0 },
     ach: {},
     recipes: {},       // recettes hybrides découvertes
     daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }

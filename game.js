@@ -560,6 +560,7 @@ function hit(p) {
       hurt(e, st.damage);
       // Un ralentissement plus faible ne remplace ni ne raccourcit un plus fort
       if (e.slowUntil <= S.time || st.slow >= e.slowAmt) { e.slowAmt = st.slow; e.slowUntil = S.time + st.slowTime; }
+      if (st.freezeChance && Math.random() < st.freezeChance) freezeEnemy(e, 1);
     }
     burst(p.x, p.y, '#aef7f0', 6, 2, 0.3);
   } else if (p.kind === 'plague') {
@@ -661,7 +662,7 @@ function evaluateDrop(src, x, y) {
     const def = CONFIG.towers[src.type];
     if (S.gold < def.cost) return { ok: false, reason: 'Pas assez d\'or' };
     if (!there) return { ok: true, action: 'place' };
-    if (there.type === src.type && there.level === 1) return { ok: true, action: 'merge', target: there };
+    if (there.type === src.type && !there.hybrid && there.level === 1) return { ok: true, action: 'merge', target: there };
     return { ok: false, reason: there.type === src.type ? 'Fusion : il faut deux tours de même niveau' : 'Fusion : il faut deux tours identiques' };
   }
   const t = src.tower;
@@ -673,7 +674,7 @@ function evaluateDrop(src, x, y) {
     return { ok: false, reason: rid ? 'Hybride : il faut deux tours de niveau 3' : 'Fusion : il faut deux tours identiques' };
   }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
-  if (there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
+  if (there.hybrid || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
   return { ok: true, action: 'merge', target: there };
 }
 
@@ -731,14 +732,19 @@ function mergeInto(target, addedValue) {
   burst(cx, cy, '#ffe27a', 16 + lv * 6, 3 + lv * 0.4, 0.7);
   burst(cx, cy, CONFIG.towers[target.type].color, 12 + lv * 3, 2.4, 0.6);
   S.rings.push({ x: cx, y: cy, r: 1.1 + lv * 0.15, life: 0.55, max: 0.55, color: '#ffe27a' });
-  if (lv === CONFIG.maxLevel) {
+  if (lv >= 4) {
     S.rings.push({ x: cx, y: cy, r: 2, life: 0.9, max: 0.9, color: '#ff9bf5' });
     S.shake = Math.max(S.shake, 0.4); S.flash = 0.35; S.flashColor = '#ffe9a0';
-    SAVE.stats.lvl4++;
+    if (lv === 4) SAVE.stats.lvl4++;
+  }
+  if (lv === CONFIG.maxLevel) {                       // ascension : niveau 5
+    SAVE.stats.lvl4 = Math.max(SAVE.stats.lvl4, 1); SAVE.stats.lvl5 = (SAVE.stats.lvl5 || 0) + 1;
+    S.rings.push({ x: cx, y: cy, r: 3, life: 1.3, max: 1.3, color: '#ffe27a' });
+    burst(cx, cy, '#ffffff', 40, 4.5, 1); S.shake = Math.max(S.shake, 0.7);
   }
   SAVE.stats.merges++; S.mergesRun++; saveSoon();
-  SFX.play(lv === CONFIG.maxLevel ? 'merge4' : 'merge');
-  toast(lv === CONFIG.maxLevel ? 'FUSION ULTIME ! ' + CONFIG.towers[target.type].name + ' niveau MAX' : 'Fusion ! ' + CONFIG.towers[target.type].name + ' niveau ' + lv, 'merge');
+  SFX.play(lv >= 4 ? 'merge4' : 'merge');
+  toast(lv === CONFIG.maxLevel ? 'ASCENSION ! ' + CONFIG.towers[target.type].name + ' 5 étoiles' : lv === 4 ? 'FUSION ULTIME ! ' + CONFIG.towers[target.type].name + ' niveau 4' : 'Fusion ! ' + CONFIG.towers[target.type].name + ' niveau ' + lv, 'merge');
   if (S.selected === target) showInfo(target);
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1200 + i * 1900));
@@ -747,7 +753,7 @@ function mergeInto(target, addedValue) {
 // Fusion hybride : la tour visée devient la tour spéciale, l'autre disparaît
 function hybridMerge(target, src, id) {
   const def = CONFIG.hybrids[id];
-  target.type = id; target.hybrid = true; target.level = CONFIG.maxLevel;
+  target.type = id; target.hybrid = true; target.level = CONFIG.hybridLevel;
   target.spent += src.spent; target.mergeFx = 1; target.cd = 0.2; target.mode = 'first';
   refreshTowerStats(target);
   const cx = target.x + 0.5, cy = target.y + 0.5;

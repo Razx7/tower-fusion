@@ -24,6 +24,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Choix de chemin** : avant certaines vagues (2, 5, 8…), tu peux lancer une version **risquée** (+50 % d'ennemis, +35 % de vie) pour plus d'or, des gemmes et un score doublé.
 - **Défi du jour** : chaque jour, un monde, une graine de cartes et une règle spéciale (sans Gatling, ennemis plus rapides…) identiques pour tout le monde. Première victoire du jour = gemmes ; sans effet sur les étoiles des mondes.
 - **Tutoriel jouable** : à la première partie, 4 étapes guident la pose de deux tours et la première fusion. On peut le refaire depuis **Aide**.
+- **Ascension (5 étoiles)** : deux tours de base niveau 4 identiques fusionnent en niveau 5 (≈ ×2,3 de dégâts, portée accrue, nouveau design ; la Glace a en plus 18 % de chances de geler). Les hybrides restent à 4 niveaux. Nouveau succès « Ascension ».
 - **Étoiles** (3 par monde selon les vies restantes), **12 succès**, cadeau quotidien avec série.
 - Bruitages et petite musique générés en code (bouton ♪ pour couper).
 
@@ -44,6 +45,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, gardien).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
+- `ascension.js` : design du niveau 5 (Ascension) des tours de base : runes, ailes, couronne et cortège propre à chaque tour.
 - `scenery.js`, `worlds.js`, `mondes2.js` : décors animés des 10 mondes ; `chateaux.js` : un château dessiné par monde ; `bestiary2.js` : créatures des 5 nouveaux mondes.
 - `ui.js` : interface, écrans, saisie souris et tactile.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.

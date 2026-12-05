@@ -256,12 +256,14 @@ function showInfo(t) {
   if (st.crit) chips.push(['Critique', Math.round(st.crit * 100) + ' %']);
   if (st.dps) chips.push(['Poison', Math.round(st.dps) + '/s']);
   if (st.freeze) chips.push(['Fige', st.freeze + ' s']);
+  if (st.freezeChance) chips.push(['Gel', Math.round(st.freezeChance * 100) + ' %']);
   infoChips(chips);
   infoIcon((c, s) => drawTower(c, t.type, t.level, s / 2, s / 2, s * 1.04, -Math.PI / 4, 0.4, 0, false));
   let hint = t.level < CONFIG.maxLevel
     ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
-    : 'Niveau maximum atteint.';
+    : 'Ascension : niveau maximum atteint.';
   if (t.hybrid) hint = def.description;
+  else if (t.level === 4) hint += ' Une autre tour niveau 4 identique la fait passer à 5 étoiles (Ascension).';
   else if (t.level === 3) hint += ' Ou sur une autre tour de niveau 3 pour tenter une fusion hybride (voir Recettes).';
   $('info-hint').textContent = hint;
   $('btn-sell').innerHTML = 'Vendre <i class="coin"></i>+' + sellValue(t);
