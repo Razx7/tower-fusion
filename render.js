@@ -256,6 +256,7 @@ const LEVEL_TRIM = ['#5b6275', '#dfe6f3', '#ffcb3d'];
 // Dessine une tour centrée en (x, y) ; s = taille d'une case en pixels
 function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
   if (type === 'rapide') return drawGatling(c, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
+  if (TOWER_HEADS[type]) return drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   const col = towerDef(type).color;
   const hyb = !CONFIG.towers[type];
   const grow = 1 + (level - 1) * 0.07;
