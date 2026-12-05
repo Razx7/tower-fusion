@@ -10,14 +10,6 @@ const HERO_ART = {};
 
 function hgPath(c, fn, fill, lw) {
   c.beginPath(); fn(); c.fillStyle = fill; c.fill();
-  if (!lw || lw >= 0.02) {   // ombre portée « cel » en bas à droite, découpée dans la forme
-    c.save(); c.clip();
-    c.beginPath(); c.rect(-1, -1, 2, 2); c.translate(-0.028, -0.036); fn();
-    c.setTransform(c.getTransform().translate(0.028, 0.036));
-    c.fillStyle = 'rgba(30,10,60,0.2)'; c.fill('evenodd');
-    c.restore();
-    c.beginPath(); fn();
-  }
   c.lineWidth = lw || 0.028; c.strokeStyle = HG_INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
 }
 function hgVol(c, x, y, r, col, hi) {
@@ -32,36 +24,23 @@ function hgLine(c, x1, y1, x2, y2, w, col) {
   c.lineCap = 'round'; c.strokeStyle = HG_INK; c.lineWidth = w + 0.05; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
   c.strokeStyle = col; c.lineWidth = w; c.stroke();
 }
-function hgBall(c, x, y, r, col, fill) {
-  hgPath(c, () => c.arc(x, y, r, 0, 6.283), fill || hgVol(c, x, y, r, col));
-  if (r > 0.028) { c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.14, -0.6, 0, 6.283); c.fill(); }
-}
-// opts : iris (couleur des yeux), brow ('dur' | 'doux' | 'calme' | 'malin'), smirk
-function hgFace(c, o, y, skin, opts) {
-  opts = opts || {};
-  const k = Math.sin(o.time * 1.3) > 0.985 ? 0.12 : 1;   // clignement
+function hgBall(c, x, y, r, col, fill) { hgPath(c, () => c.arc(x, y, r, 0, 6.283), fill || hgVol(c, x, y, r, col)); }
+function hgFace(c, o, y, skin, cheek) {
+  const k = Math.sin(o.time * 1.3) > 0.985 ? 0.15 : 1;   // clignement
   hgBall(c, 0, y, 0.165, skin);
-  c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(-0.06, y - 0.1, 0.05, 0.022, -0.5, 0, 6.283); c.fill();
   for (const sx of [-1, 1]) {
-    c.fillStyle = 'rgba(255,100,120,0.32)'; c.beginPath(); c.ellipse(sx * 0.105, y + 0.055, 0.028, 0.017, 0, 0, 6.283); c.fill();
-    const ex = sx * 0.058, ey = y + 0.008;
-    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, ey, 0.033, 0.044 * k, 0, 0, 6.283); c.fill();
+    c.fillStyle = 'rgba(255,110,120,0.35)'; c.beginPath(); c.ellipse(sx * 0.1, y + 0.05, 0.03, 0.018, 0, 0, 6.283); c.fill();
+    const ex = sx * 0.062, ey = y + 0.005;
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(ex, ey, 0.044, 0.056 * k, 0, 0, 6.283); c.fill();
+    c.lineWidth = 0.015; c.strokeStyle = HG_INK; c.stroke();
     if (k > 0.5) {
-      const px = ex + o.ax * 0.01, py = ey + o.ay * 0.014;
-      c.fillStyle = opts.iris || '#3a5aa0'; c.beginPath(); c.ellipse(px, py, 0.026, 0.034, 0, 0, 6.283); c.fill();
-      c.fillStyle = '#14101e'; circle(c, px, py, 0.014); c.fill();
-      c.fillStyle = '#fff'; circle(c, px - 0.009, py - 0.014, 0.0085); c.fill(); circle(c, px + 0.008, py + 0.012, 0.004); c.fill();
+      c.fillStyle = cheek || '#2a2040'; c.beginPath(); c.ellipse(ex + o.ax * 0.014, ey + o.ay * 0.016, 0.028, 0.036, 0, 0, 6.283); c.fill();
+      c.fillStyle = '#fff'; circle(c, ex + o.ax * 0.014 - 0.01, ey + o.ay * 0.016 - 0.014, 0.01); c.fill();
     }
-    c.lineWidth = 0.016; c.strokeStyle = HG_INK; c.lineCap = 'round'; c.beginPath(); c.ellipse(ex, ey, 0.033, 0.044 * k, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();   // paupière
-    // sourcil
-    const by = y - 0.058, tilt = ({ dur: 0.35, doux: -0.12, calme: 0.0, malin: 0.45 })[opts.brow || 'doux'] * sx;
-    c.lineWidth = 0.02; c.beginPath(); c.moveTo(ex - 0.03, by - tilt * 0.06); c.lineTo(ex + 0.03, by + tilt * 0.06); c.stroke();
   }
-  c.strokeStyle = 'rgba(80,30,20,0.5)'; c.lineWidth = 0.012; c.beginPath(); c.arc(0, y + 0.04, 0.012, 0.3, 2.8); c.stroke();   // nez
-  c.strokeStyle = HG_INK; c.lineWidth = 0.014; c.beginPath();
-  if (o.hot) { c.fillStyle = '#7a1a2a'; c.ellipse(0, y + 0.092, 0.026, 0.019, 0, 0, 6.283); c.fill(); c.stroke(); }
-  else if (opts.smirk) { c.moveTo(-0.025, y + 0.088); c.quadraticCurveTo(0.01, y + 0.1, 0.04, y + 0.075); c.stroke(); }
-  else { c.arc(0, y + 0.078, 0.026, 0.25, 2.9); c.stroke(); }
+  c.strokeStyle = HG_INK; c.lineWidth = 0.014; c.lineCap = 'round'; c.beginPath();
+  if (o.hot) { c.fillStyle = '#7a1a2a'; c.ellipse(0, y + 0.085, 0.028, 0.02, 0, 0, 6.283); c.fill(); c.stroke(); }
+  else { c.arc(0, y + 0.07, 0.03, 0.2, 2.94); c.stroke(); }
 }
 function hgSparks(c, o, col, n, spread, rise) {
   for (let i = 0; i < n; i++) {
@@ -114,14 +93,14 @@ HERO_ART.knight = (c, o) => {
   c.fillStyle = '#ffcb3d'; c.fillRect(shx - 0.014, shy - 0.1, 0.028, 0.26); c.fillRect(shx - 0.08, shy - 0.03, 0.16, 0.028);
   if (L >= 3) hgBall(c, shx, shy - 0.01, 0.025, '#7affb0');
   // tête et casque
-  hgFace(c, o, -0.17, '#ffd9b0', { iris: '#3a7ad8', brow: 'dur' });
+  hgFace(c, o, -0.17, '#ffd9b0');
   hgPath(c, () => { c.arc(0, -0.19, 0.18, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(0.17, -0.2); c.lineTo(-0.17, -0.2); c.closePath(); }, hgLin(c, -0.17, -0.37, 0.17, -0.19, '#f6f8ff', '#8a96b4'));
   hgPath(c, () => { c.rect(-0.18, -0.215, 0.36, 0.035); }, '#ffcb3d', 0.02);
   for (const sx of [-1, 1]) hgPath(c, () => { c.moveTo(sx * 0.17, -0.2); c.lineTo(sx * 0.19, -0.08); c.lineTo(sx * 0.13, -0.1); c.lineTo(sx * 0.14, -0.2); c.closePath(); }, '#aab4cc', 0.02);
   const pl = Math.sin(t * 5) * 0.02, ps = 0.1 + L * 0.02;
-  hgPath(c, () => { c.moveTo(0.03, -0.37); c.quadraticCurveTo(0.16, -0.37 - ps + pl, 0.26 + pl * 2, -0.24 - ps * 0.3); c.quadraticCurveTo(0.14, -0.3, 0.03, -0.32); c.closePath(); }, hgLin(c, 0, -0.5, 0.2, -0.3, '#ff5a70', '#b01c3a'));
-  if (L >= 4) for (const sx of [-1, 1]) { hgPath(c, () => { c.moveTo(sx * 0.16, -0.27); c.quadraticCurveTo(sx * 0.3, -0.47, sx * 0.4, -0.42); c.quadraticCurveTo(sx * 0.34, -0.36, sx * 0.3, -0.33); c.quadraticCurveTo(sx * 0.3, -0.27, sx * 0.24, -0.25); c.quadraticCurveTo(sx * 0.24, -0.22, sx * 0.17, -0.2); c.closePath(); }, hgLin(c, 0, -0.45, 0, -0.2, '#ffffff', '#c8d6f0'), 0.018); }
-  if (L >= 5) { hgPath(c, () => { c.moveTo(-0.13, -0.335); for (let i = 0; i < 5; i++) { c.lineTo(-0.13 + i * 0.05, -0.335 - (i & 1 ? 0 : 0.06)); c.lineTo(-0.105 + i * 0.05, -0.335); } c.closePath(); }, '#ffd24a', 0.018); hgGlow(c, 0, -0.4, 0.2, '#fff2a0', 0.5 + Math.sin(t * 4) * 0.2); }
+  hgPath(c, () => { c.moveTo(0, -0.37); c.quadraticCurveTo(0.12, -0.37 - ps + pl, 0.2 + pl * 2, -0.26 - ps * 0.3); c.quadraticCurveTo(0.1, -0.3, 0, -0.32); c.closePath(); }, hgLin(c, 0, -0.5, 0.2, -0.3, '#ff5a70', '#b01c3a'));
+  if (L >= 4) for (const sx of [-1, 1]) hgPath(c, () => { c.moveTo(sx * 0.17, -0.25); c.quadraticCurveTo(sx * 0.34, -0.36, sx * 0.3, -0.18); c.quadraticCurveTo(sx * 0.24, -0.24, sx * 0.17, -0.2); c.closePath(); }, '#ffffff', 0.02);
+  if (L >= 5) { hgPath(c, () => { c.moveTo(-0.12, -0.34); for (let i = 0; i < 5; i++) { c.lineTo(-0.12 + i * 0.06, -0.34 - (i & 1 ? 0 : 0.07)); c.lineTo(-0.09 + i * 0.06, -0.34); } c.closePath(); }, '#ffd24a', 0.02); hgGlow(c, 0, -0.4, 0.2, '#fff2a0', 0.5 + Math.sin(t * 4) * 0.2); }
   // bras + épée
   const hx = 0.16 + o.ax * 0.1, hy = 0.07 + o.ay * 0.1;
   hgLine(c, 0.14, 0.03, hx, hy, 0.05, '#c3cce0');
@@ -155,7 +134,7 @@ HERO_ART.archer = (c, o) => {
   // tête : cheveux + capuche
   const braid = Math.sin(t * 3 + 1) * 0.03;
   hgPath(c, () => { c.moveTo(-0.1, -0.12); c.quadraticCurveTo(-0.26 + braid, -0.02, -0.2 + braid * 2, 0.12); c.quadraticCurveTo(-0.14, 0.02, -0.1, -0.12); }, '#c9631f', 0.018);   // natte
-  hgFace(c, o, -0.17, '#ffd9b0', { iris: '#2fa04a', brow: 'doux' });
+  hgFace(c, o, -0.17, '#ffd9b0', '#2d5a2a');
   hgPath(c, () => { c.moveTo(-0.2, -0.1); c.quadraticCurveTo(-0.24, -0.42, 0, -0.42); c.quadraticCurveTo(0.24, -0.42, 0.2, -0.1); c.quadraticCurveTo(0.13, -0.2, 0.1, -0.27); c.quadraticCurveTo(0, -0.31, -0.1, -0.27); c.quadraticCurveTo(-0.13, -0.2, -0.2, -0.1); c.closePath(); }, hgLin(c, 0, -0.42, 0, -0.1, '#59b86a', '#2a6a38'));
   hgPath(c, () => { c.moveTo(0.02, -0.41); c.quadraticCurveTo(0.2, -0.46, 0.26 + sw, -0.36); c.quadraticCurveTo(0.16, -0.36, 0.02, -0.34); c.closePath(); }, '#ff6a4a', 0.014);   // plume
   if (L >= 4) { c.fillStyle = '#ffd24a'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.ellipse(i * 0.05, -0.31 + Math.abs(i) * 0.012, 0.018, 0.03, i * 0.3, 0, 6.283); c.fill(); c.strokeStyle = HG_INK; c.lineWidth = 0.01; c.stroke(); } }
@@ -190,7 +169,7 @@ HERO_ART.mage = (c, o) => {
   if (L >= 4) hgPath(c, () => { c.moveTo(-0.14, -0.03); c.quadraticCurveTo(-0.34 + sw, 0.1, -0.3 + sw * 2, 0.32); c.lineTo(-0.24, 0.3); c.quadraticCurveTo(-0.26, 0.1, -0.14, 0.0); c.closePath(); }, 'rgba(60,30,130,0.9)', 0.016);
   // tête
   hgPath(c, () => { c.moveTo(-0.14, -0.17); c.quadraticCurveTo(-0.2, 0.0 + sw, -0.12, 0.06); c.lineTo(0.12, 0.06); c.quadraticCurveTo(0.2, 0.0 - sw, 0.14, -0.17); c.closePath(); }, '#f2eaff', 0.016);   // cheveux argentés
-  hgFace(c, o, -0.17, '#ffe2c8', { iris: '#8a5af0', brow: 'calme' });
+  hgFace(c, o, -0.17, '#ffd9b0', '#3a2a80');
   // chapeau
   hgPath(c, () => { c.ellipse(0, -0.27, 0.25, 0.06, -0.06, 0, 6.283); }, hgLin(c, -0.25, -0.3, 0.25, -0.24, '#7a4ad8', '#3a1f80'));
   const bend = Math.sin(t * 2) * 0.03;
@@ -230,7 +209,7 @@ HERO_ART.engineer = (c, o) => {
   for (let i = -1; i <= 1; i++) { c.fillStyle = '#c8d0e0'; c.fillRect(i * 0.08 - 0.012, 0.185, 0.024, 0.05); }
   // tête
   hgPath(c, () => { c.moveTo(-0.15, -0.17); c.quadraticCurveTo(-0.16, -0.02, -0.04, -0.03); c.lineTo(0.04, -0.03); c.quadraticCurveTo(0.16, -0.02, 0.15, -0.17); c.closePath(); }, '#7a3a1a', 0.016);   // cheveux
-  hgFace(c, o, -0.17, '#f0c090', { iris: '#7a4a20', brow: 'doux', smirk: true });
+  hgFace(c, o, -0.17, '#ffd9b0', '#3a2a1a');
   // lunettes relevées + casque
   hgPath(c, () => { c.arc(0, -0.2, 0.18, Math.PI * 1.03, Math.PI * 1.97); c.closePath(); }, hgLin(c, 0, -0.38, 0, -0.2, '#ffe060', '#e0a010'));
   hgPath(c, () => c.rect(-0.2, -0.225, 0.4, 0.035), '#c9801a', 0.016);
@@ -268,7 +247,7 @@ HERO_ART.pyro = (c, o) => {
   hgPath(c, () => { c.moveTo(-0.12, -0.04); c.lineTo(0.12, -0.04); c.lineTo(0.14, 0.01); c.lineTo(-0.14, 0.01); c.closePath(); }, '#ffcb3d', 0.016);
   hgPath(c, () => { c.moveTo(0.08, 0); c.quadraticCurveTo(0.22, 0.04 + sc, 0.3, -0.04 + sc * 2); c.lineTo(0.28, 0.04 + sc * 2); c.quadraticCurveTo(0.2, 0.1, 0.1, 0.05); c.closePath(); }, '#ff8a2a', 0.016);
   // tête
-  hgFace(c, o, -0.17, '#ffd0a0', { iris: '#e08a20', brow: 'malin', smirk: true });
+  hgFace(c, o, -0.17, '#ffd9b0', '#4a1a10');
   c.lineWidth = 0.014;
   // cheveux de feu
   const fl = (i) => Math.sin(t * 9 + i * 1.7) * 0.025;
