@@ -36,7 +36,8 @@ function prairieGround(c, r) {
   for (let i = 0; i < 30; i++) {                                // grandes taches douces
     const x = r() * W, y = r() * H, rr = 50 + r() * 90, light = r() < 0.5;
     const rg = c.createRadialGradient(x, y, 0, x, y, rr);
-    rg.addColorStop(0, light ? 'rgba(220,255,150,0.2)' : 'rgba(30,110,60,0.17)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    const col = light ? 'rgba(220,255,150,0.2)' : 'rgba(30,110,60,0.17)';
+    rg.addColorStop(0, col); rg.addColorStop(1, transp(col));
     c.fillStyle = rg; c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
   }
   // Cases constructibles : très léger pavé pour guider le joueur
@@ -116,7 +117,7 @@ function prairieLight(c) {
   g.addColorStop(0, 'rgba(255,244,190,0.3)'); g.addColorStop(1, 'rgba(255,244,190,0)');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   const vg = c.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,50,40,0.34)');
+  vg.addColorStop(0, 'rgba(10,50,40,0)'); vg.addColorStop(1, 'rgba(10,50,40,0.34)');
   c.fillStyle = vg; c.fillRect(0, 0, W, H);
 }
 
