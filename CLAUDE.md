@@ -24,6 +24,8 @@ Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas d
 
 ## Points d'attention
 
+- **Grille adaptative** : la carte de base fait 10×8 cases (`BASE_COLS`, `BASE_ROWS`) ; `COLS`, `ROWS`, `W`, `H`, `PADX`, `PADY` sont des variables. `computeLayout()` / `applyLayout()` (render.js) ajoutent des cases d'herbe autour pour remplir l'écran ; `setWorld` décale chemin et obstacles et prolonge le chemin jusqu'aux bords. La grille est fixée au lancement d'une partie (pas de changement en cours de partie). Ne pas coder en dur 10 ou 8.
+- **Graphismes** : `gfx.js` (contour `INK`, ombres douces, réglages `FX` effets réduits / secousses), `models.js` (Gatling, Gelée, mascottes du menu), `scenery.js` (décor animé de la Prairie). Les autres tours/ennemis/mondes sont encore dans l'ancien style (dans `render.js`).
 - **Carte en portrait** : la carte est tournée d'un quart de tour (`ROT`). La logique reste en coordonnées de carte ; seuls le dessin et le toucher sont convertis. Tout ce qui doit rester « debout » à l'écran (tours, ennemis, textes) se dessine entre `upright(...)` et `restore()`.
 - **Ajouter un monde** : une entrée dans `CONFIG.worlds` (`path` avec une case de départ à `x = -1` et une d'arrivée à `x = 10`, `blocks`, `roster`, `theme`), un thème dans `THEMES` (`render.js`) et un décor dans `drawProp`. Les segments du chemin sont horizontaux ou verticaux, sans croisement.
 - **Ajouter une tour** : stats dans `CONFIG.towers` (4 niveaux), tir dans `fire()` / `hit()` (`game.js`), dessin dans `drawTower()` (`render.js`), vitesse de projectile dans `PROJ_SPEED`.

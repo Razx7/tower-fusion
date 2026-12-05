@@ -173,9 +173,6 @@ function buildBackground() {
   c.fillStyle = vg; c.fillRect(0, 0, W, H);
   }
 
-  // Le fond flouté remplit tout l'écran autour de la carte
-  const sbg = document.getElementById('stage-bg');
-  try { if (sbg) sbg.style.backgroundImage = 'url(' + bgCanvas.toDataURL('image/jpeg', 0.5) + ')'; } catch (e) { /* pas grave */ }
 
   // Particules d'ambiance
   AMB = [];
@@ -981,26 +978,56 @@ function drawAmbient(time, dt) {
 /* =====================================================================
    TAILLE / ROTATION DE L'ÉCRAN
    ===================================================================== */
+// Le plateau de base est tourné en portrait si cela l'agrandit
+function calcRot() {
+  const stage = document.getElementById('stage');
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (sw < 10 || sh < 10) return ROT;
+  const bw = BASE_COLS * TILE, bh = BASE_ROWS * TILE;
+  return Math.min(sw / bh, sh / bw) > Math.min(sw / bw, sh / bh) * 1.05;
+}
+// Nombre de cases pour que la carte remplisse tout l'écran (cases d'herbe en plus autour)
+function computeLayout() {
+  const stage = document.getElementById('stage');
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (sw < 10 || sh < 10) return { cols: BASE_COLS, rows: BASE_ROWS };
+  const ratio = calcRot() ? sh / sw : sw / sh;                 // colonnes / lignes souhaitées
+  let cols = BASE_COLS, rows = BASE_ROWS;
+  if (ratio > BASE_COLS / BASE_ROWS) cols = clamp(Math.round(BASE_ROWS * ratio), BASE_COLS, BASE_COLS + 8);
+  else rows = clamp(Math.round(BASE_COLS / ratio), BASE_ROWS, BASE_ROWS + 6);
+  return { cols, rows };
+}
+function applyLayout(L) {
+  COLS = L.cols; ROWS = L.rows; W = COLS * TILE; H = ROWS * TILE;
+  PADX = Math.floor((COLS - BASE_COLS) / 2); PADY = Math.floor((ROWS - BASE_ROWS) / 2);
+}
+
 function resize() {
   const stage = document.getElementById('stage');
   const sw = stage.clientWidth, sh = stage.clientHeight;
   if (sw < 10 || sh < 10) return;
-  const fitFlat = Math.min(sw / W, sh / H), fitRot = Math.min(sw / H, sh / W);
-  const rot = fitRot > fitFlat * 1.05;
-  if (rot !== ROT || !bgCanvas) {
+  const rot = calcRot();
+  let relayout = false;
+  if (!S || S.demo) {                                          // en partie, la grille ne change plus
+    const L = computeLayout();
+    if (L.cols !== COLS || L.rows !== ROWS) { applyLayout(L); if (S) newGame(WORLD_IDX, true); relayout = true; }
+  }
+  if (rot !== ROT || relayout || !bgCanvas || VW !== (rot ? H : W)) {
     ROT = rot;
     VW = ROT ? H : W; VH = ROT ? W : H;
     drag = null;
     buildBackground();
   }
-  const scale = Math.max(0.1, Math.min(sw / VW, sh / VH));
-  const cssW = Math.floor(VW * scale), cssH = Math.floor(VH * scale);
+  // La carte remplit tout l'espace : un léger étirement (≤ 10 %) évite les bandes vides
+  const fx = sw / VW, fy = sh / VH;
+  const uni = Math.min(fx, fy), sx = Math.max(fx, fy) / uni <= 1.1 ? fx : uni, sy = Math.max(fx, fy) / uni <= 1.1 ? fy : uni;
+  const cssW = Math.floor(VW * sx), cssH = Math.floor(VH * sy);
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   canvas.style.width = cssW + 'px';
   canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
-  const k = canvas.width / VW;
-  if (ROT) ctx.setTransform(0, k, -k, 0, H * k, 0);
-  else ctx.setTransform(k, 0, 0, k, 0, 0);
+  const kx = canvas.width / VW, ky = canvas.height / VH;
+  if (ROT) ctx.setTransform(0, ky, -kx, 0, H * kx, 0);
+  else ctx.setTransform(kx, 0, 0, ky, 0, 0);
 }

@@ -35,6 +35,8 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Hybride** : glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent (case violette).
 - Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `H` le gardien, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
 - Bouton **Auto** : enchaîne les vagues tout seul.
+- Le plateau s'adapte à l'écran (cases d'herbe en plus sur les écrans larges) ; bouton **⛶** pour le plein écran.
+- **Effets réduits** et **Secousses** (menu / pause) pour les téléphones lents.
 
 ## Modifier le jeu
 

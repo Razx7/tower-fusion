@@ -4,8 +4,10 @@
    DONNÉES DU JEU — tours, ennemis, mondes, sorts, améliorations, succès.
    Distances en cases. Cadence = secondes entre deux tirs.
    ===================================================================== */
-const TILE = 64, COLS = 10, ROWS = 8;
-const W = COLS * TILE, H = ROWS * TILE;
+// La carte de base fait 10×8 cases ; sur un écran plus large (ou plus haut) la grille s'agrandit
+// avec des cases d'herbe constructibles autour, et le chemin est prolongé jusqu'au bord (voir applyLayout).
+const TILE = 64, BASE_COLS = 10, BASE_ROWS = 8;
+let COLS = BASE_COLS, ROWS = BASE_ROWS, W = COLS * TILE, H = ROWS * TILE, PADX = 0, PADY = 0;
 
 const CONFIG = {
   startGold: 150,

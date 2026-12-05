@@ -9,14 +9,17 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 // ---- Monde courant et chemin ----
 let WORLD = CONFIG.worlds[0], WORLD_IDX = 0;
-let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0;
+let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0, PATH_NODES = [];
 let PATH_TILES = new Set(), BLOCKS = new Set();
 let FLY = { ax: 0, ay: 0, bx: 0, by: 0, len: 1 };
 
 function setWorld(i) {
   WORLD_IDX = i;
   WORLD = CONFIG.worlds[i];
-  PATH_PTS = WORLD.path.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+  // Chemin décalé par les cases ajoutées autour de la carte ; départ et arrivée collés aux bords
+  PATH_NODES = WORLD.path.map(([x, y]) => [x + PADX, y + PADY]);
+  PATH_NODES[0][0] = -1; PATH_NODES[PATH_NODES.length - 1][0] = COLS;
+  PATH_PTS = PATH_NODES.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
   PATH_SEGS = []; PATH_LEN = 0;
   for (let k = 0; k < PATH_PTS.length - 1; k++) {
     const a = PATH_PTS[k], b = PATH_PTS[k + 1];
@@ -25,9 +28,9 @@ function setWorld(i) {
     PATH_LEN += len;
   }
   PATH_TILES = new Set();
-  for (let k = 0; k < WORLD.path.length - 1; k++) {
-    let [x, y] = WORLD.path[k];
-    const [x2, y2] = WORLD.path[k + 1];
+  for (let k = 0; k < PATH_NODES.length - 1; k++) {
+    let [x, y] = PATH_NODES[k];
+    const [x2, y2] = PATH_NODES[k + 1];
     const dx = Math.sign(x2 - x), dy = Math.sign(y2 - y);
     while (true) {
       if (inGrid(x, y)) PATH_TILES.add(x + ',' + y);
@@ -35,7 +38,7 @@ function setWorld(i) {
       x += dx; y += dy;
     }
   }
-  BLOCKS = new Set(WORLD.blocks.map(([x, y]) => x + ',' + y));
+  BLOCKS = new Set(WORLD.blocks.map(([x, y]) => (x + PADX) + ',' + (y + PADY)));
   const a = PATH_PTS[0], b = PATH_PTS[PATH_PTS.length - 1];
   FLY = { ax: a.x, ay: a.y, bx: b.x, by: b.y, len: Math.hypot(b.x - a.x, b.y - a.y) };
 }
@@ -62,6 +65,7 @@ let drag = null;
 
 function newGame(worldIdx, demo, opts) {
   opts = opts || {};
+  applyLayout(computeLayout());
   setWorld(worldIdx);
   const rules = opts.daily ? opts.daily.rule : {};
   const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1)));

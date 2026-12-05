@@ -378,15 +378,15 @@ function refreshSoundLabels() { $('btn-sound3').textContent = SOUND_LABEL[SAVE.s
 const THUMBS = [];
 function makeThumb(i) {
   if (THUMBS[i]) return THUMBS[i];
-  const prevRot = ROT, prevIdx = WORLD_IDX;
-  ROT = false;
+  const prevRot = ROT, prevIdx = WORLD_IDX, prevL = { cols: COLS, rows: ROWS };
+  ROT = false; applyLayout({ cols: BASE_COLS, rows: BASE_ROWS });   // les vignettes montrent la carte de base
   setWorld(i); buildBackground();
   const cv = document.createElement('canvas');
   cv.width = 360; cv.height = 288;
   const c = cv.getContext('2d');
   c.drawImage(bgCanvas, 0, 0, cv.width, cv.height);
   drawCastleThumb(c, i);
-  ROT = prevRot; setWorld(prevIdx); buildBackground();
+  ROT = prevRot; applyLayout(prevL); setWorld(prevIdx); buildBackground();
   THUMBS[i] = cv;
   return cv;
 }
@@ -596,7 +596,7 @@ function startRun(i, daily, forceTuto) {
   hideScreens();
   $('app').classList.remove('in-menu');
   newGame(i, false, daily ? { daily, seed: daily.seed } : null);
-  buildBackground();
+  resize(); buildBackground();
   applyMusic();
   if (!daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow))) startTuto();
   else if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
@@ -606,7 +606,7 @@ function toMenu() {
   S && (S.paused = false);
   const idx = S ? WORLD_IDX : 0;
   newGame(Math.min(idx, 3), true);
-  buildBackground();
+  resize(); buildBackground();
   $('app').classList.add('in-menu');
   applyMusic();
   show('menu');
