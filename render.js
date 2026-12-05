@@ -242,6 +242,15 @@ function render() {
       circle(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE, TILE * (0.9 - t.mergeFx * 0.4)); ctx.fill();
     }
     upright(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE);
+    {   // animation : respiration, recul au tir, rebond à la pose/fusion, tremblement si étourdie
+      const la = localAngle(t.angle), rk = clamp(t.flash / 0.1, 0, 1);
+      const pop = t.mergeFx > 0 ? 1 + 0.16 * Math.min(1, t.mergeFx) * Math.sin(t.mergeFx * 16) : 1;
+      const br = 1 + Math.sin(time * 2 + t.id) * 0.012;
+      ctx.translate(-Math.cos(la) * TILE * 0.05 * rk, -Math.sin(la) * TILE * 0.05 * rk + TILE * 0.2);
+      if (t.stun > S.time) ctx.rotate(Math.sin(time * 40) * 0.05);
+      ctx.scale(pop * br * (1 + 0.05 * rk), pop * (2 - br) * (1 - 0.05 * rk));
+      ctx.translate(0, -TILE * 0.2);
+    }
     drawTower(ctx, t.type, t.level, 0, 0, TILE, localAngle(t.angle), time, t.flash, t.stun > S.time, t.mergeFx, t.id);
     ctx.restore();
   }
