@@ -745,6 +745,8 @@ function frame(now) {
   try { step(now); } catch (e) {
     frameErrors++;
     if (frameErrors <= 3) { console.error(e); showError(e); }
+    // L'image a pu s'arrêter entre save() et restore() : on remet le canvas à zéro (échelle comprise)
+    try { canvas.width = canvas.width; resize(); } catch (e2) { /* rien */ }
   }
 }
 function step(now) {
