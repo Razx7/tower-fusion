@@ -53,6 +53,15 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 
 Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
 
+### Outils de travail (`tools/`, nécessitent Node et Playwright)
+
+- `node tools/check.js [--shots DOSSIER]` : charge le jeu (bureau et mobile), joue 20 s, signale les erreurs, captures en option.
+- `node tools/bot.js` : un bot joue chaque monde pour juger la difficulté.
+- `tools/map.sh [fichier.js]` : liste les fonctions et objets avec leur numéro de ligne ; `tools/map.sh -g MOT` : où un symbole est utilisé.
+- `tools/bump-version.sh` : met à jour le numéro `?v=` des fichiers dans `index.html` (à faire après chaque modification de `.js`/`.css`).
+
+Le dossier `.claude/` contient la configuration pour Claude Code : des « Skills » par domaine (gameplay, graphismes, interface, vérification) chargées seulement quand elles servent, et un garde-fou qui empêche de charger un gros fichier en entier.
+
 ## Publier sur GitHub Pages (facultatif)
 
 1. Sur GitHub, ouvre le dépôt `tower-fusion`, puis **Settings → Pages**.
