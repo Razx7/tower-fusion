@@ -92,7 +92,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
-- `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 5 premiers héros.
+- `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 14 héros.
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
 - `ascension.js` : design du niveau 5 (Ascension) des tours de base : runes, ailes, couronne et cortège propre à chaque tour.
