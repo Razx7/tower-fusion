@@ -60,7 +60,8 @@ const isBlocked = (x, y) => BLOCKS.has(x + ',' + y);
 let S = null;
 let drag = null;
 
-function newGame(worldIdx, demo) {
+function newGame(worldIdx, demo, opts) {
+  opts = opts || {};
   setWorld(worldIdx);
   const lives = CONFIG.startLives + upBonus('lives');
   S = {
@@ -68,6 +69,7 @@ function newGame(worldIdx, demo) {
     gold: CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0),
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
     time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
+    seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
     hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
     enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
     nextId: 1, speed: 1, paused: false, auto: false,
@@ -76,6 +78,7 @@ function newGame(worldIdx, demo) {
     goldRainUntil: 0, dmgMul: 1 + upBonus('power'), rangeMul: 1 + upBonus('vision'),
     shake: 0, flash: 0, flashColor: '#fff', gemsRun: 0, killsRun: 0, mergesRun: 0, demoTimer: 0,
   };
+  S.cardRng = rng(S.seed + 17);
   drag = null;
   if (demo) placeDemoTowers();
   else { SAVE.stats.games++; saveSoon(); }
@@ -104,12 +107,20 @@ function placeDemoTowers() {
 // Stats de base d'un type de tour à un niveau (les hybrides n'ont qu'une puissance)
 function baseStats(type, level) { const d = towerDef(type); return d.stats || d.levels[level - 1]; }
 
+const mod = (key) => (S.mods && S.mods[key]) || 0;
 function refreshTowerStats(t) {
   const base = baseStats(t.type, t.level);
+  // une tour hybride profite des bonus de ses deux tours d'origine
+  const keys = t.hybrid ? [CONFIG.hybrids[t.type].a, CONFIG.hybrids[t.type].b] : [t.type];
+  const mul = (suffix) => keys.reduce((a, key) => a * (1 + mod(key + '.' + suffix)), 1);
   const st = Object.assign({}, base);
-  st.range = base.range * S.rangeMul;
-  if (base.damage) st.damage = base.damage * S.dmgMul;
-  if (base.dps) st.dps = base.dps * S.dmgMul;
+  st.range = base.range * S.rangeMul * (1 + mod('range')) * mul('range');
+  if (base.damage) st.damage = base.damage * S.dmgMul * (1 + mod('dmg')) * mul('dmg');
+  if (base.dps) st.dps = base.dps * S.dmgMul * (1 + mod('dmg')) * mul('dps');
+  st.rate = base.rate / ((1 + mod('rate')) * mul('rate'));
+  if (base.splash) st.splash = base.splash * mul('splash');
+  if (base.slowTime) st.slowTime = base.slowTime * mul('time');
+  if (base.chain) st.chain = base.chain + keys.reduce((a, key) => a + mod(key + '.chain'), 0);
   t.st = st;
 }
 
@@ -186,7 +197,12 @@ function endWave() {
   if (S.wave >= totalWaves()) { endGame(true); return; }
   S.mode = 'build';
   S.autoTimer = 2.2;
+  if (mod('regen') && S.lives < S.maxLives) S.lives = Math.min(S.maxLives, S.lives + mod('regen'));
   toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or');
+  if (S.wave % CONFIG.cardEvery === 0 && !S.demo) {
+    const run = S;
+    setTimeout(() => { if (S === run && S.mode === 'build' && !S.paused) openCardChoice(); }, 1100);
+  }
   updateHud(); refreshShop();
 }
 
@@ -543,7 +559,7 @@ function kill(e) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4) });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
+  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
   if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));
@@ -702,12 +718,72 @@ function hybridMerge(target, src, id) {
 }
 
 /* =====================================================================
+   CARTES BONUS
+   ===================================================================== */
+const cardById = (id) => CONFIG.cards.find((c) => c.id === id);
+const cardCount = (id) => S.cards.filter((c) => c === id).length;
+const tagCount = (tag) => S.cards.filter((id) => cardById(id).tag === tag).length;
+
+// Combos actifs : palier le plus haut atteint pour chaque famille
+function activeSynergies(cards) {
+  const counts = {};
+  for (const id of cards) { const t = cardById(id).tag; counts[t] = (counts[t] || 0) + 1; }
+  const out = [];
+  for (const tag of Object.keys(CONFIG.synergies)) {
+    const tiers = CONFIG.synergies[tag].filter((t) => (counts[tag] || 0) >= t.n);
+    if (tiers.length) out.push({ tag, count: counts[tag], tier: tiers[tiers.length - 1] });
+  }
+  return out;
+}
+function recomputeMods() {
+  const m = {};
+  const add = (src) => { for (const k in src) m[k] = (m[k] || 0) + src[k]; };
+  for (const id of S.cards) { const c = cardById(id); if (c.mods) add(c.mods); }
+  for (const s of activeSynergies(S.cards)) add(s.tier.mods);
+  S.mods = m;
+  for (const t of S.towers) refreshTowerStats(t);
+  if (S.hero) refreshHeroStats(S.hero);
+}
+
+// Propose 3 cartes différentes ; les familles déjà possédées sont favorisées (pour réussir des combos)
+function offerCards() {
+  const rnd = S.cardRng, pool = CONFIG.cards.filter((c) => cardCount(c.id) < CONFIG.rarities[c.rarity].max);
+  const weight = (c) => {
+    let w = CONFIG.rarities[c.rarity].weight;
+    if (tagCount(c.tag) > 0) w *= 1.8;
+    if (c.tag === 'heros' && !S.hero) w *= 0.25;
+    return w;
+  };
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    const total = pool.reduce((a, c) => a + weight(c), 0);
+    let x = rnd() * total, idx = 0;
+    for (; idx < pool.length - 1; idx++) { x -= weight(pool[idx]); if (x <= 0) break; }
+    picks.push(pool.splice(idx, 1)[0].id);
+  }
+  return picks;
+}
+function pickCard(id) {
+  const c = cardById(id), before = activeSynergies(S.cards).map((s) => s.tag + s.tier.n);
+  S.cards.push(id);
+  if (c.instant && c.instant.gold) S.gold += c.instant.gold;
+  if (c.instant && c.instant.lives) S.lives += c.instant.lives;
+  recomputeMods();
+  const fresh = activeSynergies(S.cards).filter((s) => !before.includes(s.tag + s.tier.n));
+  SFX.play(c.rarity === 'epique' ? 'merge4' : 'merge');
+  toast('Bonus : ' + c.name, 'merge');
+  fresh.forEach((s, i) => setTimeout(() => toast('COMBO ' + CONFIG.tags[s.tag].name + ' ! ' + s.tier.desc, 'gem'), 1400 + i * 1900));
+  updateHud(); refreshShop();
+}
+
+/* =====================================================================
    HÉROS : le gardien
    ===================================================================== */
 const heroStats = (h) => CONFIG.hero.levels[h.level - 1];
 function refreshHeroStats(h) {
   const b = heroStats(h);
-  h.st = { range: b.range * S.rangeMul, damage: b.damage * S.dmgMul, rate: b.rate, abDamage: b.abDamage * S.dmgMul, abRadius: b.abRadius, abCd: b.abCd, abFreeze: b.abFreeze };
+  const hm = 1 + mod('hero');
+  h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abFreeze: b.abFreeze };
 }
 function placeHero(x, y) {
   const h = { isHero: true, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };
@@ -721,7 +797,7 @@ function placeHero(x, y) {
 function heroXp(n) {
   const h = S.hero;
   if (!h || h.level >= CONFIG.hero.maxLevel) return;
-  h.xp += n;
+  h.xp += n * (1 + mod('heroXp'));
   while (h.level < CONFIG.hero.maxLevel && h.xp >= CONFIG.hero.xpToLevel[h.level - 1]) {
     h.level++; h.lvFx = 1;
     refreshHeroStats(h);

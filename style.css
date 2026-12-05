@@ -248,3 +248,21 @@ button.ghost { background: transparent; border-color: var(--line); }
 .hero-card .card-cost { color: var(--green); }
 .spell.hero { border-color: #c9891a; }
 .spell.hero .n { color: var(--gold); }
+
+/* ---------- Cartes bonus ---------- */
+.cards-sheet { max-width: 760px; }
+#card-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.bcard { --rc: #b9c2d6; flex: 1 1 190px; max-width: 230px; min-height: 170px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center; border: 2px solid var(--rc); border-radius: 14px; background: linear-gradient(180deg, #2a2450, #1b1738); color: #fff; cursor: pointer; box-shadow: 0 0 14px color-mix(in srgb, var(--rc) 40%, transparent); }
+.bcard:hover, .bcard:focus-visible { transform: translateY(-3px); }
+.bcard .rar { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--rc); font-weight: 700; }
+.bcard .glyph { font-size: 2rem; line-height: 1.1; color: var(--rc); }
+.bcard strong { font-size: 1.05rem; }
+.bcard .fam { font-size: .75rem; opacity: .7; }
+.bcard .desc { font-size: .88rem; }
+.bcard .own { font-size: .72rem; color: #ffd24a; }
+.bcard.epique { background: linear-gradient(180deg, #3b2468, #1b1738); }
+.cards-foot { text-align: center; margin-bottom: 8px; }
+#card-owned { font-size: .85rem; opacity: .9; }
+#card-owned ul { margin: 4px 0 0; padding-left: 18px; }
+#card-owned li.soft { opacity: .6; }
+@media (max-width: 640px) { #card-choices { flex-direction: column; align-items: stretch; } .bcard { max-width: none; min-height: 0; flex-basis: auto; } }

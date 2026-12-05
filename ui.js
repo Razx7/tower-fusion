@@ -227,7 +227,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'how', 'pause', 'end'];
 let currentScreen = 'menu';
 function show(name) {
   currentScreen = name;
@@ -238,6 +238,44 @@ function show(name) {
   if (name === 'shop') renderShop();
   if (name === 'ach') renderAch();
   if (name === 'recipes') renderRecipes();
+}
+/* ---------- Cartes bonus ---------- */
+function openCardChoice() {
+  if (!S || S.demo || S.cardOffer) return;
+  S.cardOffer = offerCards();
+  S.rerolled = false;
+  S.paused = true; drag = null; updateHud();
+  SFX.play('gem');
+  show('cards'); renderCards();
+}
+function renderCards() {
+  const box = $('card-choices');
+  box.innerHTML = '';
+  for (const id of S.cardOffer) {
+    const c = cardById(id), r = CONFIG.rarities[c.rarity], tg = CONFIG.tags[c.tag];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'bcard ' + c.rarity;
+    b.style.setProperty('--rc', r.color);
+    const own = cardCount(id);
+    b.innerHTML = '<span class="rar">' + r.name + '</span><span class="glyph">' + tg.glyph + '</span><strong>' + c.name + '</strong><span class="fam">' + tg.name + '</span><span class="desc">' + c.desc + '</span>' + (own ? '<span class="own">Déjà ×' + own + '</span>' : '');
+    b.addEventListener('click', () => {
+      S.cardOffer = null; hideScreens(); S.paused = false;
+      pickCard(id); updateHud();
+    });
+    box.appendChild(b);
+  }
+  const rr = $('btn-reroll');
+  rr.textContent = S.rerolled ? 'Déjà relancé' : 'Relancer (' + CONFIG.rerollCost + ' gemmes)';
+  rr.disabled = S.rerolled || SAVE.gems < CONFIG.rerollCost;
+  const owned = $('card-owned');
+  const syn = activeSynergies(S.cards).map((s) => '<li><b>' + CONFIG.tags[s.tag].glyph + ' ' + CONFIG.tags[s.tag].name + '</b> : ' + s.tier.desc + '</li>').join('');
+  const hints = Object.keys(CONFIG.synergies).filter((t) => tagCount(t) > 0).map((t) => {
+    const nxt = CONFIG.synergies[t].find((x) => tagCount(t) < x.n);
+    return nxt ? '<li class="soft">' + CONFIG.tags[t].name + ' ' + tagCount(t) + '/' + nxt.n + ' → ' + nxt.desc + '</li>' : '';
+  }).join('');
+  owned.innerHTML = S.cards.length
+    ? '<p>Tes bonus : ' + S.cards.map((id) => cardById(id).name).join(', ') + '</p><ul>' + syn + hints + '</ul>'
+    : '<p>Les bonus durent jusqu\'à la fin de la partie. Prends deux cartes de la même famille pour déclencher un combo !</p>';
 }
 function hideScreens() {
   currentScreen = null;
@@ -634,7 +672,14 @@ function init() {
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); startWave(); });
   $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });
-  $('btn-pause').addEventListener('click', () => { SFX.play('click'); if (S && S.paused && currentScreen === 'pause') closePause(); else openPause(); });
+  $('btn-pause').addEventListener('click', () => { if (S && S.cardOffer) return; SFX.play('click'); if (S && S.paused && currentScreen === 'pause') closePause(); else openPause(); });
+  $('btn-reroll').addEventListener('click', () => {
+    if (!S || !S.cardOffer || S.rerolled || SAVE.gems < CONFIG.rerollCost) return;
+    SAVE.gems -= CONFIG.rerollCost; saveSoon();
+    S.rerolled = true; S.cardOffer = offerCards();
+    document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+    SFX.play('click'); renderCards(); updateHud();
+  });
   $('btn-resume').addEventListener('click', () => { SFX.play('click'); closePause(); });
   $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX); });
   $('btn-quit').addEventListener('click', () => {

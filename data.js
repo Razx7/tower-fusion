@@ -179,6 +179,62 @@ const CONFIG = {
     gems:   { name: 'Chasseur de gemmes', desc: '+15 % de gemmes trouvées', per: 0.15, max: 5, costs: [12, 20, 32, 46, 66] },
   },
 
+  // ---- Cartes bonus : toutes les 3 vagues, on en choisit 1 parmi 3 (valables pour la partie en cours) ----
+  // mods : 'dmg' 'range' 'rate' 'loot' 'hero' 'heroCd' 'heroXp' 'regen' valent pour tout le monde ;
+  //        'type.dmg' 'type.range' 'type.rate' 'type.splash' 'type.time' 'type.dps' 'type.chain' visent une tour.
+  // tag : famille de la carte (deux cartes d'une même famille déclenchent un combo, voir synergies).
+  // instant : effet immédiat ('gold', 'lives'). max : nombre de fois que la carte peut être prise.
+  rarities: {
+    commune: { name: 'Commune', weight: 60, color: '#b9c2d6', max: 3 },
+    rare:    { name: 'Rare',    weight: 30, color: '#5aa9ff', max: 2 },
+    epique:  { name: 'Épique',  weight: 10, color: '#d68cff', max: 1 },
+  },
+  tags: {
+    arme:   { name: 'Arsenal',  glyph: '⚔' }, vue:    { name: 'Longue vue', glyph: '◎' }, or:     { name: 'Fortune', glyph: '$' },
+    feu:    { name: 'Brasier',  glyph: '✹' }, froid:  { name: 'Hiver',     glyph: '❄' }, poison: { name: 'Fléau',   glyph: '☠' },
+    foudre: { name: 'Orage',    glyph: 'ϟ' }, heros:  { name: 'Légende',   glyph: '♛' }, soin:   { name: 'Refuge',  glyph: '♥' },
+  },
+  cards: [
+    { id: 'aff',   rarity: 'commune', tag: 'arme',   name: 'Affûtage',          desc: '+8 % de dégâts',                         mods: { dmg: 0.08 } },
+    { id: 'gach',  rarity: 'commune', tag: 'arme',   name: 'Gâchette facile',   desc: '+8 % de cadence de tir',                 mods: { rate: 0.08 } },
+    { id: 'vue',   rarity: 'commune', tag: 'vue',    name: 'Jumelles',          desc: '+6 % de portée',                         mods: { range: 0.06 } },
+    { id: 'bourse',rarity: 'commune', tag: 'or',     name: 'Bourse pleine',     desc: '+70 or tout de suite',                   instant: { gold: 70 } },
+    { id: 'pill',  rarity: 'commune', tag: 'or',     name: 'Pillards',          desc: '+12 % d\'or par ennemi',                mods: { loot: 0.12 } },
+    { id: 'rep',   rarity: 'commune', tag: 'soin',   name: 'Réparations',       desc: '+3 vies tout de suite',                  instant: { lives: 3 } },
+    { id: 'obus',  rarity: 'commune', tag: 'feu',    name: 'Obus renforcés',    desc: 'Mortiers : +15 % de dégâts',             mods: { 'explosive.dmg': 0.15 } },
+    { id: 'glace', rarity: 'commune', tag: 'froid',  name: 'Cristaux polis',    desc: 'Glace : ralentissement +20 % plus long', mods: { 'ralentissante.time': 0.2 } },
+    { id: 'fiole', rarity: 'commune', tag: 'poison', name: 'Grande fiole',      desc: 'Venin : +20 % de poison',                mods: { 'poison.dps': 0.2 } },
+    { id: 'fil',   rarity: 'commune', tag: 'foudre', name: 'Câbles de cuivre',  desc: 'Foudre : +15 % de dégâts',               mods: { 'foudre.dmg': 0.15 } },
+    { id: 'med',   rarity: 'commune', tag: 'heros',  name: 'Médaille',          desc: 'Gardien : +15 % de dégâts',              mods: { hero: 0.15 } },
+    { id: 'pyro',  rarity: 'rare',    tag: 'feu',    name: 'Pyromane',          desc: 'Mortiers : +30 % de dégâts, +12 % de zone', mods: { 'explosive.dmg': 0.3, 'explosive.splash': 0.12 } },
+    { id: 'givre', rarity: 'rare',    tag: 'froid',  name: 'Givre profond',     desc: 'Glace : ralentissement +45 % plus long', mods: { 'ralentissante.time': 0.45 } },
+    { id: 'alamb', rarity: 'rare',    tag: 'poison', name: 'Alambic',           desc: 'Venin : +40 % de poison',                mods: { 'poison.dps': 0.4 } },
+    { id: 'para',  rarity: 'rare',    tag: 'foudre', name: 'Paratonnerre',      desc: 'Foudre : +2 rebonds',                    mods: { 'foudre.chain': 2 } },
+    { id: 'entr',  rarity: 'rare',    tag: 'heros',  name: 'Entraînement',      desc: 'Gardien : +35 % de dégâts, capacité −15 % de recharge', mods: { hero: 0.35, heroCd: 0.15 } },
+    { id: 'oeil',  rarity: 'rare',    tag: 'vue',    name: 'Visée parfaite',    desc: 'Sniper : +35 % de dégâts, +10 % de portée', mods: { 'sniper.dmg': 0.35, 'sniper.range': 0.1 } },
+    { id: 'baril', rarity: 'rare',    tag: 'arme',   name: 'Barillet rotatif',  desc: 'Gatling : +40 % de cadence',             mods: { 'rapide.rate': 0.4 } },
+    { id: 'fren',  rarity: 'epique',  tag: 'arme',   name: 'Frénésie',          desc: '+18 % de cadence et +10 % de dégâts',    mods: { rate: 0.18, dmg: 0.1 } },
+    { id: 'midas', rarity: 'epique',  tag: 'or',     name: 'Roi Midas',         desc: '+30 % d\'or par ennemi et +120 or',     mods: { loot: 0.3 }, instant: { gold: 120 } },
+    { id: 'leg',   rarity: 'epique',  tag: 'heros',  name: 'Légende vivante',   desc: 'Gardien : +80 % de dégâts, expérience ×2', mods: { hero: 0.8, heroXp: 1 } },
+    { id: 'arsenal',rarity: 'epique', tag: 'arme',   name: 'Arsenal complet',   desc: '+15 % de dégâts et +10 % de portée',     mods: { dmg: 0.15, range: 0.1 } },
+    { id: 'sanct', rarity: 'epique',  tag: 'soin',   name: 'Sanctuaire',        desc: '+1 vie à la fin de chaque vague',        mods: { regen: 1 } },
+    { id: 'elem',  rarity: 'epique',  tag: 'foudre', name: 'Maître des éléments', desc: 'Foudre : +3 rebonds. Glace : +60 % de durée', mods: { 'foudre.chain': 3, 'ralentissante.time': 0.6 } },
+  ],
+  // Combos : n cartes de la même famille activent un bonus de plus
+  synergies: {
+    arme:   [{ n: 2, desc: '+10 % de dégâts', mods: { dmg: 0.1 } }, { n: 3, desc: '+20 % de dégâts et +10 % de cadence', mods: { dmg: 0.2, rate: 0.1 } }],
+    vue:    [{ n: 2, desc: '+8 % de portée', mods: { range: 0.08 } }],
+    or:     [{ n: 2, desc: '+15 % d\'or', mods: { loot: 0.15 } }, { n: 3, desc: '+35 % d\'or', mods: { loot: 0.35 } }],
+    feu:    [{ n: 2, desc: 'Mortiers : +25 % de dégâts', mods: { 'explosive.dmg': 0.25 } }],
+    froid:  [{ n: 2, desc: 'Glace : +30 % de durée, +10 % de portée', mods: { 'ralentissante.time': 0.3, 'ralentissante.range': 0.1 } }],
+    poison: [{ n: 2, desc: 'Venin : +30 % de poison, +10 % de zone', mods: { 'poison.dps': 0.3, 'poison.splash': 0.1 } }],
+    foudre: [{ n: 2, desc: 'Foudre : +1 rebond, +20 % de dégâts', mods: { 'foudre.chain': 1, 'foudre.dmg': 0.2 } }, { n: 3, desc: 'Foudre : +2 rebonds', mods: { 'foudre.chain': 2 } }],
+    heros:  [{ n: 2, desc: 'Gardien : +25 % de dégâts, −15 % de recharge', mods: { hero: 0.25, heroCd: 0.15 } }, { n: 3, desc: 'Gardien : expérience ×2', mods: { heroXp: 1 } }],
+    soin:   [{ n: 2, desc: '+1 vie à la fin de chaque vague', mods: { regen: 1 } }],
+  },
+  cardEvery: 3,          // une carte à choisir toutes les N vagues
+  rerollCost: 2,         // gemmes pour relancer les 3 propositions (une fois par choix)
+
   // Héros : un gardien déplaçable qui gagne de l'expérience pendant la partie (niveau 1 à 5)
   hero: {
     name: 'Gardien', color: '#ffd24a', maxLevel: 5, xpToLevel: [10, 30, 60, 110],
