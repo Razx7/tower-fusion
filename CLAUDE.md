@@ -17,6 +17,7 @@ Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas d
 2. `save.js` — `SAVE` dans `localStorage` (clé `towerFusion.save.v2`), succès, cadeau quotidien, état du défi du jour (`dailyState`), coffre. Toute nouvelle clé de sauvegarde doit avoir une valeur par défaut dans `defaultSave()` (fusion superficielle : les anciennes sauvegardes restent valides).
 3. `audio.js` — `SFX` : sons et musique générés avec Web Audio.
 4. `game.js` — logique : état `S`, monde courant (`setWorld`), vagues, ennemis, tirs, boss, fusion, vente, sorts, fin de partie.
+4b. `scenery.js`, `worlds.js` — décors des mondes.
 5. `render.js` — tout le dessin sur `<canvas>` (fond mis en cache dans `bgCanvas`, tours, ennemis, effets).
 6. `ui.js` — HUD, écrans, boutique, saisie souris/tactile, boucle principale, `init()`.
 
@@ -25,10 +26,11 @@ Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas d
 ## Points d'attention
 
 - **Grille adaptative** : la carte de base fait 10×8 cases (`BASE_COLS`, `BASE_ROWS`) ; `COLS`, `ROWS`, `W`, `H`, `PADX`, `PADY` sont des variables. `computeLayout()` / `applyLayout()` (render.js) ajoutent des cases d'herbe autour pour remplir l'écran ; `setWorld` décale chemin et obstacles et prolonge le chemin jusqu'aux bords. La grille est fixée au lancement d'une partie (pas de changement en cours de partie). Ne pas coder en dur 10 ou 8.
-- **Graphismes** : `gfx.js` (contour `INK`, ombres douces, réglages `FX` effets réduits / secousses), `models.js` (Gatling, Gelée, mascottes du menu), `scenery.js` (décor animé de la Prairie). Les autres tours/ennemis/mondes sont encore dans l'ancien style (dans `render.js`).
+- **Graphismes** : `gfx.js` (contour `INK`, ombres douces, réglages `FX` effets réduits / secousses), `models.js` (les 6 tours de base — Gatling + `drawModelTower` et `TOWER_HEADS` pour les autres, qui partagent le socle —, Gelée, mascottes du menu), `scenery.js` (décor animé de la Prairie), `worlds.js` (décors des 4 autres mondes, registre `SCENES`, entrée et château). Les hybrides et les ennemis autres que la Gelée sont encore dans l'ancien style (dans `render.js`).
+- **Interface** (`style.css`) : même langage cartoon que le jeu. Variables `--ink` (contour), `--bevel` (reflet), `--lift` (ombre dure sous les boutons), `--well` (fonds creusés), `--stroke-text` (titres cerclés d'encre). Boutons : bleu par défaut, `.big` doré, `.play`/`.good` vert, `.danger` rouge, `.ghost`. Le panneau d'une tour se remplit avec `infoTitle` (étoiles de niveau), `infoChips` (pastilles de stats) et `infoIcon` (portrait) dans `ui.js`.
 - **Carte en portrait** : la carte est tournée d'un quart de tour (`ROT`). La logique reste en coordonnées de carte ; seuls le dessin et le toucher sont convertis. Tout ce qui doit rester « debout » à l'écran (tours, ennemis, textes) se dessine entre `upright(...)` et `restore()`.
-- **Ajouter un monde** : une entrée dans `CONFIG.worlds` (`path` avec une case de départ à `x = -1` et une d'arrivée à `x = 10`, `blocks`, `roster`, `theme`), un thème dans `THEMES` (`render.js`) et un décor dans `drawProp`. Les segments du chemin sont horizontaux ou verticaux, sans croisement.
-- **Ajouter une tour** : stats dans `CONFIG.towers` (4 niveaux), tir dans `fire()` / `hit()` (`game.js`), dessin dans `drawTower()` (`render.js`), vitesse de projectile dans `PROJ_SPEED`.
+- **Ajouter un monde** : une entrée dans `CONFIG.worlds` (`path` avec une case de départ à `x = -1` et une d'arrivée à `x = 10`, `blocks`, `roster`, `theme`), un thème dans `THEMES` (`render.js`) et une scène dans `SCENES` (`worlds.js` : `init`, `ground`, `path`, `shadows`, `light`, `low`, `high`). Les segments du chemin sont horizontaux ou verticaux, sans croisement.
+- **Ajouter une tour** : stats dans `CONFIG.towers` (4 niveaux), tir dans `fire()` / `hit()` (`game.js`), dessin : une « tête » dans `TOWER_HEADS` (`models.js`), vitesse de projectile dans `PROJ_SPEED`.
 - **Ajouter un ennemi** : stats dans `CONFIG.enemies`, couleur dans `enemyColor()`, dessin dans `drawEnemy()`. Un boss a `boss: true` et une `ability` gérée dans `bossAbility()`.
 - **Hybrides** : recettes dans `CONFIG.hybrids` (`a`, `b`, stats), tir dans `fireHybrid()`, dessin dans `drawTower()`. `findRecipe()` trouve la recette d'un couple de types.
 - **Gardien** : `S.hero` (placement, déplacement, XP, capacité dans `updateHero` / `castHero`). C'est une tour avec `isHero: true` : ne pas le traiter comme une tour normale (vente, fusion).

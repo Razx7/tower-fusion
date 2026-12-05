@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#120f26">
   <title>Tower Fusion</title>
-  <link rel="stylesheet" href="style.css?v=202612051856">
+  <link rel="stylesheet" href="style.css?v=202612052145">
 </head>
 <body>
   <div id="app" class="in-menu">
@@ -34,9 +34,10 @@
       </div>
 
       <div id="tower-info" hidden>
+        <canvas id="info-icon" aria-hidden="true"></canvas>
         <div class="info-text">
           <strong id="info-title">Tour</strong>
-          <span id="info-stats"></span>
+          <span id="info-stats" class="chips"></span>
           <span id="info-hint"></span>
         </div>
         <div class="info-buttons">
@@ -159,7 +160,7 @@
           <button id="btn-full3" type="button">Plein écran</button>
           <button id="btn-fx3" type="button">Effets : complets</button>
           <button id="btn-shake3" type="button">Secousses : oui</button>
-          <button id="btn-quit" type="button">Quitter la partie</button>
+          <button id="btn-quit" class="danger" type="button">Quitter la partie</button>
         </div>
       </div>
     </section>
@@ -185,15 +186,16 @@
     </section>
   </div>
 
-  <script src="errors.js?v=202612051856"></script>
-  <script src="data.js?v=202612051856"></script>
-  <script src="save.js?v=202612051856"></script>
-  <script src="audio.js?v=202612051856"></script>
-  <script src="gfx.js?v=202612051856"></script>
-  <script src="game.js?v=202612051856"></script>
-  <script src="models.js?v=202612051856"></script>
-  <script src="scenery.js?v=202612051856"></script>
-  <script src="render.js?v=202612051856"></script>
-  <script src="ui.js?v=202612051856"></script>
+  <script src="errors.js?v=202612052145"></script>
+  <script src="data.js?v=202612052145"></script>
+  <script src="save.js?v=202612052145"></script>
+  <script src="audio.js?v=202612052145"></script>
+  <script src="gfx.js?v=202612052145"></script>
+  <script src="game.js?v=202612052145"></script>
+  <script src="models.js?v=202612052145"></script>
+  <script src="scenery.js?v=202612052145"></script>
+  <script src="worlds.js?v=202612052145"></script>
+  <script src="render.js?v=202612052145"></script>
+  <script src="ui.js?v=202612052145"></script>
 </body>
 </html>

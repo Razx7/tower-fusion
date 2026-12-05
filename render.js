@@ -12,7 +12,6 @@ let ROT = false;
 let VW = W, VH = H;
 let bgCanvas = null;
 let AMB = [];            // particules d'ambiance (feuilles, neige, braises…)
-let SPOTS = [];          // points lumineux animés (lave, cristaux)
 const localAngle = (a) => (ROT ? a + Math.PI / 2 : a);
 const toLocalDir = (dx, dy) => (ROT ? [-dy, dx] : [dx, dy]);
 function upright(c, x, y) { c.save(); c.translate(x, y); if (ROT) c.rotate(-Math.PI / 2); }
@@ -89,164 +88,22 @@ function buildBackground() {
   const c = bgCanvas.getContext('2d');
   c.scale(k, k);
   const r = rng(WORLD.seed * 13 + 5);
-  SPOTS = [];
 
-  // Sol : damier doux avec léger dégradé par case (la Prairie a son propre décor, voir scenery.js)
-  if (id === 'grass') { prairieInit(r); prairieGround(c, r); }
-  else for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    const g = c.createLinearGradient(x * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE);
-    const base = (x + y) % 2 ? th.a : th.b;
-    g.addColorStop(0, shade(base, 0.05)); g.addColorStop(1, shade(base, -0.05));
-    c.fillStyle = g;
-    c.fillRect(x * TILE, y * TILE, TILE, TILE);
-  }
-  // Petits détails de sol
-  for (let i = 0; i < (id === 'grass' ? 0 : 170); i++) {
-    const x = r() * W, y = r() * H;
-    if (isPath(Math.floor(x / TILE), Math.floor(y / TILE))) continue;
-    const q = r();
-    upright(c, x, y);
-    if (id === 'grass') {
-      if (q < 0.65) { c.strokeStyle = 'rgba(40,90,35,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-3, 0); c.lineTo(-4, -6); c.moveTo(0, 0); c.lineTo(0, -8); c.moveTo(3, 0); c.lineTo(5, -5); c.stroke(); }
-      else if (q < 0.9) { c.fillStyle = ['#fff6d5', '#ffd6e8', '#fce38a', '#d6e8ff'][Math.floor(r() * 4)]; for (let j = 0; j < 5; j++) { const a = (j / 5) * 6.283; circle(c, Math.cos(a) * 2.5, Math.sin(a) * 2.5, 2); c.fill(); } c.fillStyle = '#e8a33d'; circle(c, 0, 0, 1.6); c.fill(); }
-      else { c.fillStyle = '#8a9099'; c.beginPath(); c.ellipse(0, 0, 5, 3.5, 0, 0, 6.283); c.fill(); c.fillStyle = '#a9b0ba'; c.beginPath(); c.ellipse(-1, -1, 3, 2, 0, 0, 6.283); c.fill(); }
-    } else if (id === 'sand') {
-      if (q < 0.6) { c.strokeStyle = 'rgba(150,100,40,0.35)'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, 7, 0.3, 2.4); c.stroke(); }
-      else if (q < 0.85) { c.fillStyle = 'rgba(120,80,30,0.35)'; circle(c, 0, 0, 1.8); c.fill(); }
-      else { c.strokeStyle = '#6c8f3a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -7); c.moveTo(0, -3); c.lineTo(3, -6); c.moveTo(0, -4); c.lineTo(-3, -7); c.stroke(); }
-    } else if (id === 'ice') {
-      if (q < 0.55) { c.strokeStyle = 'rgba(120,180,220,0.5)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-6, 0); c.lineTo(0, -3); c.lineTo(5, 2); c.lineTo(9, -2); c.stroke(); }
-      else { c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(0, 0, 6, 3, 0, 0, 6.283); c.fill(); }
-    } else if (id === 'lava') {
-      if (q < 0.5) { c.strokeStyle = 'rgba(255,100,30,0.55)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-6, 0); c.lineTo(-1, -3); c.lineTo(2, 2); c.lineTo(8, -1); c.stroke(); }
-      else { c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(0, 0, 5, 3, 0, 0, 6.283); c.fill(); }
-    } else {
-      c.fillStyle = 'rgba(190,150,255,' + (0.25 + r() * 0.5) + ')'; polygon(c, 0, 0, 1.5 + r() * 1.5, 4, r()); c.fill();
-    }
-    c.restore();
-  }
-
-  // Chemin : bordure, matière, motif
-  const pts = PATH_PTS.map((p) => [p.x * TILE, p.y * TILE]);
-  const stroke = (w, col) => {
-    c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt';
-    c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.stroke();
-  };
-  if (id === 'grass') prairiePath(c, pts, r);
-  else {
-  if (id === 'lava') { stroke(TILE * 1.12, 'rgba(255,90,20,0.35)'); stroke(TILE * 1.02, 'rgba(255,120,30,0.55)'); }
-  if (id === 'void') { stroke(TILE * 1.12, 'rgba(150,100,255,0.28)'); }
-  stroke(TILE * 0.94, th.edge);
-  stroke(TILE * 0.82, th.p1);
-  stroke(TILE * 0.54, th.p2);
-  for (let i = 0; i < 90; i++) {
-    const d = r() * PATH_LEN, p = pathPos(d), off = (r() - 0.5) * 0.62;
-    const px = (p.x - p.dy * off) * TILE, py = (p.y + p.dx * off) * TILE;
-    c.fillStyle = id === 'ice' ? 'rgba(255,255,255,0.55)' : id === 'void' ? 'rgba(200,170,255,0.4)' : 'rgba(0,0,0,0.18)';
-    c.beginPath(); c.arc(px, py, 1.3 + r() * 2.2, 0, 6.283); c.fill();
-  }
-  }
-
-  // Obstacles (cases non constructibles)
-  if (id === 'grass') prairieShadows(c);
-  else for (const key of BLOCKS) {
-    const [bx, by] = key.split(',').map(Number);
-    upright(c, (bx + 0.5) * TILE, (by + 0.5) * TILE);
-    drawProp(c, id, r);
-    c.restore();
-    if (id === 'lava' || id === 'void') SPOTS.push({ x: bx + 0.5, y: by + 0.5, ph: r() * 6, kind: id });
-  }
-
-  // Grotte d'entrée
-  const s = PATH_PTS[0], dirV = PATH_PTS[1].y !== s.y;
-  upright(c, 0, s.y * TILE);
-  c.fillStyle = shade(th.cave, 0.25);
-  c.beginPath(); c.arc(4, 0, TILE * 0.56, -Math.PI / 2, Math.PI / 2); c.fill();
-  c.fillStyle = th.cave; c.beginPath(); c.arc(2, 0, TILE * 0.46, -Math.PI / 2, Math.PI / 2); c.fill();
-  const cg = c.createRadialGradient(-6, 0, 2, -6, 0, TILE * 0.4);
-  cg.addColorStop(0, '#000'); cg.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = cg; c.beginPath(); c.arc(-4, 0, TILE * 0.4, -Math.PI / 2, Math.PI / 2); c.fill();
-  c.restore();
-  void dirV;
-
-  // Vignette douce
-  if (id === 'grass') prairieLight(c);
-  else {
-  const vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, id === 'ice' ? 'rgba(20,50,90,0.28)' : 'rgba(0,0,0,0.38)');
-  c.fillStyle = vg; c.fillRect(0, 0, W, H);
-  }
-
+  // Décor du monde (worlds.js) : sol, chemin, ombres des obstacles, entrée, éclairage
+  const SC = SCENES[id];
+  SC.init(r);
+  SC.ground(c, r);
+  SC.path(c, PATH_PTS.map((p) => [p.x * TILE, p.y * TILE]), r);
+  SC.shadows(c);
+  drawEntrance(c, th, id);
+  SC.light(c);
 
   // Particules d'ambiance
   AMB = [];
   for (let i = 0; i < 34; i++) AMB.push({ x: Math.random() * COLS, y: Math.random() * ROWS, s: 0.5 + Math.random(), ph: Math.random() * 6 });
 }
 
-// Obstacle dessiné « debout », centré sur la case
-function drawProp(c, id, r) {
-  const sh = () => { c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(0, 18, 22, 8, 0, 0, 6.283); c.fill(); };
-  sh();
-  if (id === 'grass') {
-    c.fillStyle = '#5a3d24'; c.fillRect(-4, 4, 8, 16);
-    for (const [ox, oy, rr, col] of [[0, -6, 22, '#2f7a3a'], [-12, 2, 15, '#3a8c44'], [12, 2, 15, '#3a8c44'], [-3, -12, 14, '#47a352']]) {
-      c.fillStyle = radial(c, ox, oy, rr, shade(col, 0.2), col, -3, -4); circle(c, ox, oy, rr); c.fill();
-    }
-  } else if (id === 'sand') {
-    if (r() < 0.5) { // cactus
-      c.fillStyle = '#4f8f3c'; roundRect(c, -6, -18, 12, 38, 6); c.fill();
-      roundRect(c, -18, -6, 8, 18, 4); c.fill(); roundRect(c, -18, 4, 14, 7, 3); c.fill();
-      roundRect(c, 10, -12, 8, 18, 4); c.fill(); roundRect(c, 4, -2, 14, 7, 3); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(-3, -16, 2, 30);
-    } else { // rocher
-      c.fillStyle = radial(c, 0, 0, 24, '#c9a87a', '#8a6a40', -6, -6); c.beginPath(); c.moveTo(-22, 16); c.lineTo(-14, -12); c.lineTo(2, -20); c.lineTo(18, -8); c.lineTo(24, 16); c.closePath(); c.fill();
-    }
-  } else if (id === 'ice') {
-    for (const [ox, h, w] of [[-10, 26, 9], [4, 36, 11], [16, 20, 8]]) {
-      const g = c.createLinearGradient(ox - w, 0, ox + w, 0); g.addColorStop(0, '#bfe6ff'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#79b9e8');
-      c.fillStyle = g; c.beginPath(); c.moveTo(ox - w, 16); c.lineTo(ox, 16 - h); c.lineTo(ox + w, 16); c.closePath(); c.fill();
-    }
-  } else if (id === 'lava') {
-    c.fillStyle = radial(c, 0, 0, 24, '#6b5a60', '#1f1518', -6, -8);
-    c.beginPath(); c.moveTo(-22, 16); c.lineTo(-12, -14); c.lineTo(6, -22); c.lineTo(20, -6); c.lineTo(24, 16); c.closePath(); c.fill();
-    c.strokeStyle = '#ff6a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -14); c.lineTo(-2, -4); c.lineTo(-8, 6); c.moveTo(8, -10); c.lineTo(10, 4); c.stroke();
-  } else {
-    for (const [ox, h, w, col] of [[-10, 24, 8, '#b58cff'], [3, 38, 11, '#d9a8ff'], [15, 22, 8, '#8a6cff']]) {
-      c.fillStyle = col; c.beginPath(); c.moveTo(ox - w, 16); c.lineTo(ox - w * 0.4, 16 - h * 0.8); c.lineTo(ox, 16 - h); c.lineTo(ox + w * 0.5, 16 - h * 0.7); c.lineTo(ox + w, 16); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(ox - w * 0.4, 16 - h * 0.8); c.lineTo(ox, 16 - h); c.lineTo(ox, 10); c.closePath(); c.fill();
-    }
-  }
-}
 
-/* =====================================================================
-   CHÂTEAU
-   ===================================================================== */
-function drawCastle(c, time) {
-  const e = PATH_PTS[PATH_PTS.length - 1], th = theme(), [c1, c2, flag] = th.castle;
-  upright(c, W - TILE * 0.5, e.y * TILE);
-  c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(2, 24, 32, 9, 0, 0, 6.283); c.fill();
-  // Corps
-  const g = c.createLinearGradient(-24, 0, 24, 0); g.addColorStop(0, shade(c1, 0.15)); g.addColorStop(1, shade(c1, -0.2));
-  c.fillStyle = g; c.fillRect(-24, -24, 48, 46);
-  c.fillStyle = c2;
-  for (let i = 0; i < 4; i++) c.fillRect(-24 + i * 13, -33, 9, 10);
-  // Tours latérales
-  for (const sx of [-24, 24]) {
-    c.fillStyle = shade(c1, -0.1); c.fillRect(sx - 6, -34, 12, 56);
-    c.fillStyle = c2; for (let i = 0; i < 2; i++) c.fillRect(sx - 6 + i * 8, -40, 5, 7);
-  }
-  // Porte
-  c.fillStyle = '#4a2f1b'; roundRect(c, -9, -2, 18, 24, 8); c.fill();
-  c.fillStyle = '#e8b04a'; circle(c, 4, 12, 1.5); c.fill();
-  // Fenêtres
-  c.fillStyle = id2(WORLD.theme) ? '#ffd78a' : '#2b3040'; roundRect(c, -4, -16, 8, 9, 4); c.fill();
-  // Drapeau
-  c.fillStyle = '#6b4a2b'; c.fillRect(-1, -58, 2, 26);
-  const w = Math.sin(time * 4) * 2;
-  c.fillStyle = flag; c.beginPath(); c.moveTo(1, -58); c.quadraticCurveTo(10, -58 + w, 18, -52); c.quadraticCurveTo(10, -48 - w, 1, -46); c.fill();
-  c.restore();
-}
-const id2 = (t) => t === 'lava' || t === 'void' || t === 'ice';
 
 /* =====================================================================
    TOURS
@@ -256,6 +113,7 @@ const LEVEL_TRIM = ['#5b6275', '#dfe6f3', '#ffcb3d'];
 // Dessine une tour centrée en (x, y) ; s = taille d'une case en pixels
 function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
   if (type === 'rapide') return drawGatling(c, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
+  if (TOWER_HEADS[type]) return drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   const col = towerDef(type).color;
   const hyb = !CONFIG.towers[type];
   const grow = 1 + (level - 1) * 0.07;
@@ -695,9 +553,9 @@ function render() {
   ctx.save();
   if (S && S.shake > 0 && FX.shake) { const m = S.shake * 5; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
   ctx.drawImage(bgCanvas, -8, -8, W + 16, H + 16);
-  drawSpots(time);
+  if (WORLD.theme === 'void') drawVoidPortal(time);
   drawCastle(ctx, time);
-  if (WORLD.theme === 'grass') drawPrairieLow(time);
+  SCENES[WORLD.theme].low(time);
   if (!S) { ctx.restore(); return; }
 
   // Aides visuelles pendant un glisser
@@ -832,8 +690,8 @@ function render() {
   }
   ctx.globalAlpha = 1;
 
-  drawAmbient(time, rdt);
-  if (WORLD.theme === 'grass') drawPrairieHigh(time, rdt);
+  if (SCENES[WORLD.theme].ambient) drawAmbient(time, rdt);
+  SCENES[WORLD.theme].high(time, rdt);
 
   // Textes flottants
   ctx.font = 'bold 17px ' + FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -941,17 +799,6 @@ function drawProjectile(p, time) {
   } else if (p.kind === 'poison') {
     ctx.fillStyle = 'rgba(120,230,80,0.35)'; circle(ctx, x, y, 8 + p.level); ctx.fill();
     ctx.fillStyle = '#b6ff8a'; circle(ctx, x, y, 4 + p.level * 0.5); ctx.fill();
-  }
-}
-
-// Points lumineux animés (lave, cristaux)
-function drawSpots(time) {
-  for (const s of SPOTS) {
-    const a = 0.5 + Math.sin(time * 2 + s.ph) * 0.3;
-    const col = s.kind === 'lava' ? '255,110,30' : '190,130,255';
-    const g = ctx.createRadialGradient(s.x * TILE, s.y * TILE, 4, s.x * TILE, s.y * TILE, TILE * 0.8);
-    g.addColorStop(0, 'rgba(' + col + ',' + a * 0.5 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
-    ctx.fillStyle = g; ctx.fillRect((s.x - 0.8) * TILE, (s.y - 0.8) * TILE, TILE * 1.6, TILE * 1.6);
   }
 }
 
