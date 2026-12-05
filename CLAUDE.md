@@ -13,8 +13,8 @@ Jeu de tower defense 2D en HTML/CSS/JavaScript pur, sans bibliothèque ni outil 
 
 Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas de modules) :
 
-1. `data.js` — constantes (`TILE`, `COLS`, `ROWS`), `CONFIG` (tours, ennemis, boss, mondes, sorts, améliorations), `ACHIEVEMENTS`, générateur de vagues `genWave()`.
-2. `save.js` — `SAVE` dans `localStorage` (clé `towerFusion.save.v2`), succès, cadeau quotidien, coffre.
+1. `data.js` — constantes (`TILE`, `COLS`, `ROWS`), `CONFIG` (tours, `hybrids`, ennemis, boss, mondes, sorts, améliorations, `hero`, `cards`/`synergies`/`rarities`, `risk`), `ACHIEVEMENTS`, générateur de vagues `genWave()`, défi du jour (`DAILY_RULES`, `dailyChallenge()`).
+2. `save.js` — `SAVE` dans `localStorage` (clé `towerFusion.save.v2`), succès, cadeau quotidien, état du défi du jour (`dailyState`), coffre. Toute nouvelle clé de sauvegarde doit avoir une valeur par défaut dans `defaultSave()` (fusion superficielle : les anciennes sauvegardes restent valides).
 3. `audio.js` — `SFX` : sons et musique générés avec Web Audio.
 4. `game.js` — logique : état `S`, monde courant (`setWorld`), vagues, ennemis, tirs, boss, fusion, vente, sorts, fin de partie.
 5. `render.js` — tout le dessin sur `<canvas>` (fond mis en cache dans `bgCanvas`, tours, ennemis, effets).
@@ -28,6 +28,12 @@ Scripts classiques chargés dans cet ordre (ils partagent le scope global, pas d
 - **Ajouter un monde** : une entrée dans `CONFIG.worlds` (`path` avec une case de départ à `x = -1` et une d'arrivée à `x = 10`, `blocks`, `roster`, `theme`), un thème dans `THEMES` (`render.js`) et un décor dans `drawProp`. Les segments du chemin sont horizontaux ou verticaux, sans croisement.
 - **Ajouter une tour** : stats dans `CONFIG.towers` (4 niveaux), tir dans `fire()` / `hit()` (`game.js`), dessin dans `drawTower()` (`render.js`), vitesse de projectile dans `PROJ_SPEED`.
 - **Ajouter un ennemi** : stats dans `CONFIG.enemies`, couleur dans `enemyColor()`, dessin dans `drawEnemy()`. Un boss a `boss: true` et une `ability` gérée dans `bossAbility()`.
+- **Hybrides** : recettes dans `CONFIG.hybrids` (`a`, `b`, stats), tir dans `fireHybrid()`, dessin dans `drawTower()`. `findRecipe()` trouve la recette d'un couple de types.
+- **Gardien** : `S.hero` (placement, déplacement, XP, capacité dans `updateHero` / `castHero`). C'est une tour avec `isHero: true` : ne pas le traiter comme une tour normale (vente, fusion).
+- **Cartes bonus** : chaque carte a `mods` (clés globales `dmg`, `range`, `rate`, `loot`, `hero`, `heroCd`, `heroXp`, `regen`, ou `type.dmg|range|rate|splash|time|dps|chain`) ou `instant`. `recomputeMods()` additionne cartes et paliers de `synergies` dans `S.mods`, lus par `refreshTowerStats` / `refreshHeroStats` / `kill`. Le tirage utilise `S.cardRng` (graine de la partie).
+- **Vague risquée** : `riskAvailable(n)` et `CONFIG.risk` ; `requestWave()` (ui.js) ouvre le choix, `startWave(true)` applique les effets, `endWave` verse la récompense.
+- **Défi du jour** : `newGame(i, false, { daily, seed })` ; règles dans `S.rules` (`ban`, `goldMul`, `hpMul`, `livesMul`, `speedMul`). `endDaily()` remplace `endGame` : pas d'étoiles ni de record de monde.
+- **Tutoriel** : `S.tuto` (étapes 0 à 4) piloté par `tickTuto()` dans la boucle de `ui.js` ; le bandeau est `#coach`, la case visée est dessinée dans `render()`.
 - Les vagues sont générées par formule (`genWave`), pas écrites à la main : régler `diff`, `hpGrowth` et `bonusGold` par monde plutôt que les listes.
 - `S.demo` est le mode « menu animé » : aucun gain d'or, de score ni de gemmes.
 - Garder des couleurs en hexadécimal à 6 chiffres : `drawRange` leur ajoute un suffixe d'opacité.
