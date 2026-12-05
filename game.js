@@ -225,8 +225,8 @@ function endWave() {
   if (mod('regen') && S.lives < S.maxLives) S.lives = Math.min(S.maxLives, S.lives + mod('regen'));
   toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or' + riskText, riskText ? 'gem' : '');
   if (S.wave % CONFIG.cardEvery === 0 && !S.demo) {
-    const run = S;
-    setTimeout(() => { if (S === run && S.mode === 'build' && !S.paused) openCardChoice(); }, 1100);
+    // Offre de cartes en attente : ouverte par la boucle de ui.js dès que possible (jamais perdue si on met en pause)
+    S.cardAt = performance.now() + 1100;
   }
   updateHud(); refreshShop();
 }
@@ -427,7 +427,7 @@ function bossAbility(e, dt) {
   } else if (ab === 'blink') {
     e.abCd = 8;
     S.rings.push({ x: e.x, y: e.y, r: 1, life: 0.5, max: 0.5, color: '#b58cff' });
-    e.dist = Math.min(PATH_LEN - 0.5, e.dist + 1.6);
+    e.dist = Math.max(e.dist, Math.min(PATH_LEN - 0.5, e.dist + 1.6));   // ne recule jamais
     placeEnemy(e);
     S.rings.push({ x: e.x, y: e.y, r: 1, life: 0.5, max: 0.5, color: '#b58cff' });
     burst(e.x, e.y, '#b58cff', 16, 2.5, 0.6);

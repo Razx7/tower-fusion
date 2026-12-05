@@ -318,6 +318,7 @@ function tickTuto() {
 /* ---------- Choix de chemin (vague risquée) ---------- */
 function requestWave() {
   if (!S || S.mode !== 'build' || S.paused) return;
+  if (S.cardAt) { S.cardAt = 0; openCardChoice(); return; }   // choisir sa carte avant de relancer
   const n = S.wave + 1;
   if (!riskAvailable(n)) { startWave(); return; }
   const r = CONFIG.risk, rg = r.gold + r.goldPerWave * n;
@@ -327,6 +328,11 @@ function requestWave() {
 function chooseWave(risky) { S.paused = false; hideScreens(); startWave(risky); }
 
 /* ---------- Cartes bonus ---------- */
+function tickCardOffer() {
+  if (!S.cardAt || S.mode !== 'build' || S.paused || currentScreen || performance.now() < S.cardAt) return;
+  S.cardAt = 0;
+  openCardChoice();
+}
 function openCardChoice() {
   if (!S || S.demo || S.cardOffer) return;
   S.cardOffer = offerCards();
@@ -619,6 +625,7 @@ function toMenu() {
 
 function openPause() {
   if (!S || S.demo || (S.mode !== 'build' && S.mode !== 'wave')) return;
+  if (currentScreen && currentScreen !== 'pause') return;     // un autre écran (aide, vague risquée…) est déjà ouvert
   S.paused = true; drag = null; updateHud(); show('pause'); refreshSoundLabels();
 }
 function closePause() { if (S) S.paused = false; hideScreens(); updateHud(); }
@@ -638,7 +645,7 @@ function toLogical(clientX, clientY, lift = 0) {
 }
 
 function onShopDown(e, type) {
-  if (!canPlay()) return;
+  if (!canPlay() || (drag && drag.moved)) return;     // un autre doigt glisse déjà quelque chose
   e.preventDefault();
   hideInfo(); S.casting = null; refreshSpells();
   SFX.play('click');
@@ -646,7 +653,7 @@ function onShopDown(e, type) {
 }
 
 function onCanvasDown(e) {
-  if (!canPlay()) return;
+  if (!canPlay() || (drag && drag.moved)) return;
   e.preventDefault();
   const p = toLogical(e.clientX, e.clientY);
   if (S.casting) {
@@ -751,7 +758,7 @@ function step(now) {
   }
   render();
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
-  if (S && !S.demo) { tickSpells(); tickTuto(); }
+  if (S && !S.demo) { tickSpells(); tickTuto(); tickCardOffer(); }
   watchPerf(dt);
 }
 
