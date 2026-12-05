@@ -26,8 +26,51 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Tutoriel jouable** : à la première partie, 4 étapes guident la pose de deux tours et la première fusion. On peut le refaire depuis **Aide**.
 - **Ascension (5 étoiles)** : deux tours de base niveau 4 identiques fusionnent en niveau 5 (≈ ×2,3 de dégâts, portée accrue, nouveau design ; chaque tour a un effet propre : Gatling = rafale sur 3 ennemis tous les 8 tirs, Mortier = seconde déflagration, Glace = 18 % de gel, Foudre = chaque ennemi touché est paralysé 0,5 s, Sniper = le tir traverse les ennemis alignés, Venin = le poison se propage à la mort). Les hybrides passent aussi au niveau 5 en fusionnant deux hybrides identiques : Tempête = tonnerre sur tous les ennemis à portée tous les 5 tirs, Peste = le nuage toxique se reforme, Rail = trois rayons en éventail, Tesla toxique = le poison se propage à la mort. Sept succès liés au niveau 5 : Ascension, Ascensionniste (5), Panthéon (25), Maîtres des armes (6 tours de base), Alchimiste ultime (4 hybrides), Armée d'élite (3 en même temps), Ascension express (avant la vague 9) et Ascension cauchemardesque.
 - **Difficultés** : chaque monde (hors Vide) se rejoue en **Difficile** (ennemis ×1,45 PV, ×1,25 en nombre, 80 % des vies, gemmes ×1,6) puis **Cauchemar** (×2,2 PV, ×1,6 en nombre, 50 % des vies, gemmes ×3). Difficile s'ouvre en finissant le mode Normal du monde, Cauchemar en finissant Difficile ; grosse prime de gemmes à la première victoire. Réglages dans `CONFIG.tiers`. Succès « Dur à cuire » et « Cauchemar ».
-- **Étoiles** (3 par monde selon les vies restantes), **12 succès**, cadeau quotidien avec série.
+- **Étoiles** (3 par monde selon les vies restantes), **24 succès** (liste plus bas), cadeau quotidien avec série.
 - Bruitages et petite musique générés en code (bouton ♪ pour couper).
+
+## Succès (24, 700 gemmes en tout)
+
+Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
+
+**Combats**
+
+| Succès | Condition | Gemmes |
+|---|---|---|
+| Chasseur | Vaincre 100 ennemis | 5 |
+| Exterminateur | Vaincre 1 000 ennemis | 15 |
+| Fléau des monstres | Vaincre 5 000 ennemis | 40 |
+| Tueur de boss | Vaincre 3 boss | 15 |
+| Habitué | Lancer 10 parties | 5 |
+
+**Fusions et tours**
+
+| Succès | Condition | Gemmes |
+|---|---|---|
+| Alchimiste | Réaliser 10 fusions | 5 |
+| Maître fusionneur | Réaliser 60 fusions | 15 |
+| Tour légendaire | Créer une tour niveau 4 | 10 |
+| Ascension | Créer une tour 5 étoiles | 25 |
+| Ascensionniste | Créer 5 tours niveau 5 | 30 |
+| Panthéon | Créer 25 tours niveau 5 | 80 |
+| Maîtres des armes | Amener chaque tour de base au niveau 5 | 40 |
+| Alchimiste ultime | Amener chaque hybride au niveau 5 | 40 |
+| Armée d'élite | 3 tours niveau 5 en même temps | 35 |
+| Ascension express | Créer une tour niveau 5 avant la vague 9 | 40 |
+| Ascension cauchemardesque | Créer une tour niveau 5 en mode Cauchemar | 60 |
+| Grand alchimiste | Découvrir les 4 recettes hybrides | 20 |
+| Gardien légendaire | Amener le gardien au niveau 5 | 15 |
+
+**Mondes et difficulté**
+
+| Succès | Condition | Gemmes |
+|---|---|---|
+| Première victoire | Gagner un monde | 10 |
+| Conquérant | Terminer les 9 mondes | 60 |
+| Étoilé | Obtenir 24 étoiles | 30 |
+| Survivant du Vide | Atteindre la vague 15 dans le Vide | 25 |
+| Dur à cuire | Finir 3 mondes en Difficile | 30 |
+| Cauchemar | Finir un monde en Cauchemar | 50 |
 
 ## Commandes
 
