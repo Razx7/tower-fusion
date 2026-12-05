@@ -58,12 +58,12 @@ function updateHud() {
 
 /* ---------- Boutique de tours ---------- */
 const cards = {};
-function drawIcon(cv, type, size) {
+function drawIcon(cv, type, size, level) {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = size * dpr; cv.height = size * dpr;
   const c = cv.getContext('2d');
   c.scale(dpr, dpr);
-  drawTower(c, type, 1, size / 2, size / 2, size * 1.04, -Math.PI / 4, 0.4, 0, false);
+  drawTower(c, type, level || 1, size / 2, size / 2, size * 1.04, -Math.PI / 4, 0.4, 0, false);
 }
 function buildShop() {
   const wrap = $('shop-cards');
@@ -148,8 +148,8 @@ function onSpell(id) {
 const MODE_LABEL = { first: 'première', strong: 'plus solide', close: 'plus proche' };
 function showInfo(t) {
   S.selected = t;
-  const def = CONFIG.towers[t.type], st = t.st;
-  $('info-title').textContent = def.name + ' — niveau ' + t.level + (t.level >= CONFIG.maxLevel ? ' (MAX)' : '');
+  const def = towerDef(t.type), st = t.st;
+  $('info-title').textContent = t.hybrid ? def.name + ' — hybride' : def.name + ' — niveau ' + t.level + (t.level >= CONFIG.maxLevel ? ' (MAX)' : '');
   let stats = '';
   if (st.damage) stats += 'Dégâts ' + Math.round(st.damage);
   stats += ' · ' + (1 / st.rate).toFixed(1) + ' tirs/s · Portée ' + st.range.toFixed(1);
@@ -158,10 +158,14 @@ function showInfo(t) {
   if (st.chain) stats += ' · Chaîne ' + st.chain;
   if (st.crit) stats += ' · Critique ' + Math.round(st.crit * 100) + ' %';
   if (st.dps) stats += ' · Poison ' + Math.round(st.dps) + '/s';
+  if (st.freeze) stats += ' · Fige ' + st.freeze + ' s';
   $('info-stats').textContent = stats;
-  $('info-hint').textContent = t.level < CONFIG.maxLevel
+  let hint = t.level < CONFIG.maxLevel
     ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
     : 'Niveau maximum atteint.';
+  if (t.hybrid) hint = def.description;
+  else if (t.level === 3) hint += ' Ou sur une autre tour de niveau 3 pour tenter une fusion hybride (voir Recettes).';
+  $('info-hint').textContent = hint;
   $('btn-sell').textContent = 'Vendre +' + sellValue(t);
   $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
   $('tower-info').hidden = false;
@@ -174,7 +178,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'how', 'pause', 'end'];
 let currentScreen = 'menu';
 function show(name) {
   currentScreen = name;
@@ -184,6 +188,7 @@ function show(name) {
   if (name === 'worlds') renderWorlds();
   if (name === 'shop') renderShop();
   if (name === 'ach') renderAch();
+  if (name === 'recipes') renderRecipes();
 }
 function hideScreens() {
   currentScreen = null;
@@ -345,6 +350,30 @@ function renderAch() {
     row.querySelector('p').textContent = a.desc + ' (' + cur + '/' + a.goal + ')';
     row.querySelector('.bar i').style.width = (cur / a.goal * 100) + '%';
     row.querySelector('.buy').innerHTML = '+' + a.gems + ' ' + GEM;
+    list.appendChild(row);
+  }
+}
+
+/* ---------- Livre des recettes ---------- */
+function renderRecipes() {
+  const list = $('recipe-list');
+  list.innerHTML = '';
+  const ids = Object.keys(CONFIG.hybrids);
+  const known = ids.filter((id) => SAVE.recipes[id]).length;
+  $('recipe-count').textContent = known + '/' + ids.length + ' découvertes';
+  for (const id of ids) {
+    const h = CONFIG.hybrids[id], seen = !!SAVE.recipes[id];
+    const A = CONFIG.towers[h.a], B = CONFIG.towers[h.b];
+    const row = document.createElement('div'); row.className = 'row recipe' + (seen ? ' done' : '');
+    row.innerHTML = '<div class="r-ico"><canvas></canvas></div><span class="op">+</span><div class="r-ico"><canvas></canvas></div><span class="op">=</span><div class="r-ico res"><canvas></canvas></div><div class="r-main"><h4></h4><p></p></div>';
+    const cvs = row.querySelectorAll('canvas');
+    drawIcon(cvs[0], h.a, 46, 3); drawIcon(cvs[1], h.b, 46, 3);
+    if (seen) drawIcon(cvs[2], id, 46, 4);
+    else { cvs[2].width = cvs[2].height = 46; const c = cvs[2].getContext('2d'); c.fillStyle = '#7d72b8'; c.font = 'bold 30px ' + FONT; c.textAlign = 'center'; c.fillText('?', 23, 34); }
+    row.querySelector('h4').textContent = seen ? h.name : '???';
+    row.querySelector('p').textContent = seen
+      ? h.description
+      : A.name + ' niv. 3 + ' + B.name + ' niv. 3. Fais la fusion pour découvrir la tour.';
     list.appendChild(row);
   }
 }
@@ -527,6 +556,7 @@ function init() {
   $('btn-go').addEventListener('click', () => { SFX.play('click'); show('worlds'); });
   $('btn-open-shop').addEventListener('click', () => { SFX.play('click'); show('shop'); });
   $('btn-open-ach').addEventListener('click', () => { SFX.play('click'); show('ach'); });
+  $('btn-open-recipes').addEventListener('click', () => { SFX.play('click'); show('recipes'); });
   $('btn-open-how').addEventListener('click', () => { SFX.play('click'); show('how'); });
   $('btn-how-ok').addEventListener('click', () => {
     SAVE.seenHow = true; saveSoon(); SFX.play('click');

@@ -234,3 +234,11 @@ button.ghost { background: transparent; border-color: var(--line); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Recettes ---------- */
+.hint { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+.recipe { flex-wrap: wrap; }
+.recipe .op { font-weight: 900; font-size: 1.3rem; color: var(--gold); }
+.recipe .r-ico.res { border: 2px dashed var(--line); }
+.recipe.done .r-ico.res { border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255,203,61,.4); }
+.recipe .r-main { flex: 1 1 200px; }

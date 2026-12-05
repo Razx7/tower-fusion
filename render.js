@@ -240,7 +240,8 @@ const LEVEL_TRIM = ['#5b6275', '#dfe6f3', '#ffcb3d'];
 
 // Dessine une tour centrée en (x, y) ; s = taille d'une case en pixels
 function drawTower(c, type, level, x, y, s, angle, time, flash, stunned) {
-  const col = CONFIG.towers[type].color;
+  const col = towerDef(type).color;
+  const hyb = !CONFIG.towers[type];
   const grow = 1 + (level - 1) * 0.07;
   const b = s * 0.8;
   // Aura niveau max
@@ -365,6 +366,60 @@ function drawTower(c, type, level, x, y, s, angle, time, flash, stunned) {
       circle(c, Math.sin(i * 2.3 + time) * bw * 0.4, s * 0.12 - ph * s * 0.45, s * 0.03 + (i % 2) * s * 0.01); c.fill();
     }
     if (flash > 0) { c.fillStyle = 'rgba(160,255,120,0.7)'; circle(c, 0, -s * 0.34, s * 0.12); c.fill(); }
+  } else if (type === 'tempete') {
+    // Vortex de glace et d'éclairs
+    c.fillStyle = 'rgba(127,208,255,0.22)'; circle(c, 0, 0, s * 0.36); c.fill();
+    for (let i = 0; i < 3; i++) {
+      const a = time * 2.2 + (i / 3) * 6.283;
+      c.strokeStyle = i % 2 ? 'rgba(220,240,255,0.9)' : 'rgba(150,210,255,0.9)'; c.lineWidth = s * 0.05; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, s * (0.2 + i * 0.05), a, a + 1.9); c.stroke();
+    }
+    for (let i = 0; i < 4; i++) { const a = -time * 1.4 + i * 1.571; c.fillStyle = '#e8fbff'; polygon(c, Math.cos(a) * s * 0.33, Math.sin(a) * s * 0.33, s * 0.05, 4, a); c.fill(); }
+    c.fillStyle = radial(c, 0, 0, s * 0.16, '#ffffff', '#6ab8ff'); circle(c, 0, 0, s * 0.15 * (flash > 0 ? 1.3 : 1)); c.fill();
+    c.strokeStyle = 'rgba(210,190,255,0.95)'; c.lineWidth = s * 0.025;
+    for (let i = 0; i < 3; i++) { const a = time * 9 + i * 2.1 + Math.floor(time * 7 + i) * 1.3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * s * 0.2, Math.sin(a) * s * 0.2); c.lineTo(Math.cos(a + 0.5) * s * 0.34, Math.sin(a + 0.5) * s * 0.3); c.stroke(); }
+  } else if (type === 'peste') {
+    // Mortier toxique
+    c.rotate(angle);
+    const recoil = flash > 0 ? -s * 0.05 : 0, L = s * 0.5, Wd = s * 0.19;
+    const g = c.createLinearGradient(0, -Wd, 0, Wd); g.addColorStop(0, '#6a8a44'); g.addColorStop(0.5, '#34502a'); g.addColorStop(1, '#16240f');
+    c.fillStyle = g; c.beginPath(); c.moveTo(recoil, -Wd * 0.85); c.lineTo(L + recoil, -Wd * 1.15); c.lineTo(L + recoil, Wd * 1.15); c.lineTo(recoil, Wd * 0.85); c.closePath(); c.fill();
+    c.fillStyle = '#b6ff6a'; for (let i = 0; i < 3; i++) c.fillRect(s * (0.1 + i * 0.1) + recoil, -Wd, s * 0.035, Wd * 2);
+    c.fillStyle = 'rgba(150,255,90,0.55)'; circle(c, L + s * 0.03 + recoil, 0, s * (flash > 0 ? 0.16 : 0.09)); c.fill();
+    c.fillStyle = radial(c, 0, 0, s * 0.27, '#d6ff9a', '#2f6a1a', -s * 0.06, -s * 0.06); polygon(c, 0, 0, s * 0.27, 8, Math.PI / 8); c.fill();
+    c.strokeStyle = '#13300a'; c.lineWidth = s * 0.025; c.stroke();
+    for (let i = 0; i < 4; i++) { const ph = (time * 0.9 + i * 0.27) % 1; c.fillStyle = 'rgba(230,255,190,' + (1 - ph) + ')'; circle(c, Math.sin(i * 2.1 + time) * s * 0.1, -ph * s * 0.28, s * 0.03); c.fill(); }
+  } else if (type === 'rail') {
+    // Canon à rails
+    c.rotate(angle);
+    const recoil = flash > 0 ? -s * 0.06 : 0, L = s * 0.66;
+    for (const sd of [-1, 1]) {
+      const g = c.createLinearGradient(0, sd * s * 0.1 - s * 0.03, 0, sd * s * 0.1 + s * 0.03); g.addColorStop(0, '#7a8296'); g.addColorStop(1, '#262c3a');
+      c.fillStyle = g; c.fillRect(recoil, sd * s * 0.1 - s * 0.035, L, s * 0.07);
+    }
+    for (let i = 0; i < 4; i++) {
+      const gl = 0.5 + 0.5 * Math.sin(time * 6 - i), x = s * (0.12 + i * 0.13) + recoil;
+      c.fillStyle = 'rgba(255,' + Math.round(110 + gl * 80) + ',60,' + (0.6 + gl * 0.4) + ')'; c.fillRect(x, -s * 0.15, s * 0.045, s * 0.3);
+    }
+    c.fillStyle = 'rgba(255,170,100,' + (flash > 0 ? 0.9 : 0.3 + 0.2 * Math.sin(time * 8)) + ')'; circle(c, L + recoil, 0, s * (flash > 0 ? 0.16 : 0.07)); c.fill();
+    c.fillStyle = radial(c, 0, 0, s * 0.22, '#ffd0a8', '#a8401a', -s * 0.05, -s * 0.05); circle(c, 0, 0, s * 0.21); c.fill();
+    c.strokeStyle = '#3a1608'; c.lineWidth = s * 0.02; c.stroke();
+    c.fillStyle = '#1b1b24'; circle(c, 0, 0, s * 0.06); c.fill();
+  } else if (type === 'tesla') {
+    // Bobine toxique
+    for (let i = 0; i < 4; i++) {
+      const w = s * (0.27 - i * 0.04), yy = s * (0.18 - i * 0.1);
+      const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#4a6a2a'); g.addColorStop(0.5, '#d6ff8a'); g.addColorStop(1, '#2f4a1a');
+      c.fillStyle = g; c.beginPath(); c.ellipse(0, yy, w, w * 0.4, 0, 0, 6.283); c.fill();
+    }
+    const ty = -s * 0.28;
+    c.strokeStyle = '#7f9a4a'; c.lineWidth = s * 0.05; c.beginPath(); c.moveTo(0, s * 0.1); c.lineTo(0, ty); c.stroke();
+    const glow = flash > 0 ? 1 : 0.55 + Math.sin(time * 8) * 0.2;
+    c.fillStyle = 'rgba(190,255,90,' + 0.35 * glow + ')'; circle(c, 0, ty, s * 0.25); c.fill();
+    c.fillStyle = radial(c, 0, ty, s * 0.13, '#ffffff', '#9be05a'); circle(c, 0, ty, s * 0.12); c.fill();
+    c.strokeStyle = 'rgba(225,255,150,0.9)'; c.lineWidth = s * 0.022;
+    for (let i = 0; i < 4; i++) { const a = time * 8 + i * 1.6 + Math.floor(time * 6 + i) * 1.9; c.beginPath(); c.moveTo(0, ty); c.lineTo(Math.cos(a) * s * 0.2, ty + Math.sin(a) * s * 0.2); c.lineTo(Math.cos(a + 0.4) * s * 0.32, ty + Math.sin(a + 0.4) * s * 0.28); c.stroke(); }
+    for (let i = 0; i < 3; i++) { const ph = (time * 0.7 + i * 0.33) % 1; c.fillStyle = 'rgba(200,255,140,' + (1 - ph) + ')'; circle(c, Math.sin(i * 2.4 + time) * s * 0.18, s * 0.2 - ph * s * 0.4, s * 0.025); c.fill(); }
   }
   c.restore();
 
@@ -372,6 +427,12 @@ function drawTower(c, type, level, x, y, s, angle, time, flash, stunned) {
     c.fillStyle = 'rgba(255,100,30,0.35)'; roundRect(c, x - b / 2, y - b / 2, b, b, s * 0.17); c.fill();
     c.font = 'bold ' + Math.round(s * 0.3) + 'px ' + FONT; c.textAlign = 'center'; c.fillStyle = '#fff';
     c.fillText('✖', x, y + s * 0.1);
+  }
+  if (hyb) {
+    c.fillStyle = 'hsl(' + ((time * 120) % 360) + ',100%,68%)'; c.strokeStyle = '#3a1450'; c.lineWidth = s * 0.02;
+    const py = y + b / 2 - s * 0.01;
+    c.beginPath(); c.moveTo(x, py - s * 0.1); c.lineTo(x + s * 0.09, py); c.lineTo(x, py + s * 0.1); c.lineTo(x - s * 0.09, py); c.closePath(); c.fill(); c.stroke();
+    return;
   }
   // Étoiles de niveau
   for (let i = 0; i < level; i++) {
@@ -585,6 +646,10 @@ function render() {
         const pulse = 0.55 + Math.sin(time * 7) * 0.3;
         ctx.strokeStyle = 'rgba(255,215,80,' + pulse + ')'; ctx.lineWidth = 4;
         roundRect(ctx, x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6, 12); ctx.stroke();
+      } else if (r.ok && r.action === 'hybrid') {
+        const pulse = 0.55 + Math.sin(time * 7) * 0.3;
+        ctx.strokeStyle = 'rgba(214,140,255,' + pulse + ')'; ctx.lineWidth = 4;
+        roundRect(ctx, x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6, 12); ctx.stroke();
       } else if (r.ok) {
         ctx.fillStyle = 'rgba(255,255,255,0.1)';
         roundRect(ctx, x * TILE + 4, y * TILE + 4, TILE - 8, TILE - 8, 10); ctx.fill();
@@ -695,21 +760,21 @@ function render() {
     const { tx, ty } = drag;
     const r = evaluateDrop(drag, tx, ty);
     if (inGrid(tx, ty)) {
-      ctx.fillStyle = r.ok ? (r.action === 'merge' ? 'rgba(255,215,80,0.35)' : 'rgba(95,209,160,0.35)') : 'rgba(255,90,106,0.35)';
+      ctx.fillStyle = r.ok ? (r.action === 'merge' ? 'rgba(255,215,80,0.35)' : r.action === 'hybrid' ? 'rgba(214,140,255,0.38)' : 'rgba(95,209,160,0.35)') : 'rgba(255,90,106,0.35)';
       ctx.fillRect(tx * TILE, ty * TILE, TILE, TILE);
       const lv = Math.min(level + (r.action === 'merge' ? 1 : 0), CONFIG.maxLevel);
-      const st = CONFIG.towers[type].levels[lv - 1];
-      if (r.ok) drawRange(tx + 0.5, ty + 0.5, st.range * S.rangeMul, r.action === 'merge' ? '#ffd750' : '#ffffff');
+      const st = r.action === 'hybrid' ? baseStats(r.recipe, 4) : baseStats(type, lv);
+      if (r.ok) drawRange(tx + 0.5, ty + 0.5, st.range * S.rangeMul, r.action === 'merge' ? '#ffd750' : r.action === 'hybrid' ? '#d68cff' : '#ffffff');
     }
     ctx.globalAlpha = 0.88;
     upright(ctx, drag.gx * TILE, drag.gy * TILE);
     drawTower(ctx, type, level, 0, 0, TILE, -Math.PI / 2, time, 0, false);
     ctx.restore();
     ctx.globalAlpha = 1;
-    if (r.ok && r.action === 'merge') {
+    if (r.ok && (r.action === 'merge' || r.action === 'hybrid')) {
       ctx.font = 'bold 16px ' + FONT; ctx.textAlign = 'center';
       upright(ctx, (tx + 0.5) * TILE, (ty + 0.5) * TILE);
-      const label = 'Fusion → niv. ' + (r.target.level + 1);
+      const label = r.action === 'hybrid' ? 'Hybride → ' + (SAVE.recipes[r.recipe] ? CONFIG.hybrids[r.recipe].name : '???') : 'Fusion → niv. ' + (r.target.level + 1);
       ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = 4; ctx.strokeText(label, 0, -TILE / 2 - 6);
       ctx.fillStyle = '#ffe27a'; ctx.fillText(label, 0, -TILE / 2 - 6);
       ctx.restore();
@@ -736,7 +801,7 @@ function render() {
 function drawProjectile(p, time) {
   const x = p.x * TILE, y = p.y * TILE;
   // traînée
-  if (p.trail.length > 2 && p.kind !== 'explosive') {
+  if (p.trail.length > 2 && p.kind !== 'explosive' && p.kind !== 'plague') {
     const col = p.kind === 'rapide' ? '255,255,255' : p.kind === 'poison' ? '140,240,100' : '160,250,240';
     ctx.lineCap = 'round';
     for (let i = 2; i < p.trail.length; i += 2) {
@@ -757,6 +822,13 @@ function drawProjectile(p, time) {
   } else if (p.kind === 'ralentissante') {
     ctx.fillStyle = 'rgba(160,250,240,0.35)'; circle(ctx, x, y, 9 + p.level); ctx.fill();
     ctx.fillStyle = '#e8fffd'; polygon(ctx, x, y, 5 + p.level, 4, p.age * 10); ctx.fill();
+  } else if (p.kind === 'plague') {
+    const lift = Math.sin(Math.min(1, p.age * 2) * Math.PI) * 12;
+    upright(ctx, x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 4, 6, 3, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(150,255,90,0.35)'; circle(ctx, 0, -lift, 12); ctx.fill();
+    ctx.fillStyle = radial(ctx, 0, -lift, 8, '#e0ffb0', '#3f8a1f', -2, -2); circle(ctx, 0, -lift, 7); ctx.fill();
+    ctx.restore();
   } else if (p.kind === 'poison') {
     ctx.fillStyle = 'rgba(120,230,80,0.35)'; circle(ctx, x, y, 8 + p.level); ctx.fill();
     ctx.fillStyle = '#b6ff8a'; circle(ctx, x, y, 4 + p.level * 0.5); ctx.fill();

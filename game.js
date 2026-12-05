@@ -101,8 +101,11 @@ function placeDemoTowers() {
   }
 }
 
+// Stats de base d'un type de tour à un niveau (les hybrides n'ont qu'une puissance)
+function baseStats(type, level) { const d = towerDef(type); return d.stats || d.levels[level - 1]; }
+
 function refreshTowerStats(t) {
-  const base = CONFIG.towers[t.type].levels[t.level - 1];
+  const base = baseStats(t.type, t.level);
   const st = Object.assign({}, base);
   st.range = base.range * S.rangeMul;
   if (base.damage) st.damage = base.damage * S.dmgMul;
@@ -384,6 +387,7 @@ const PROJ_SPEED = { rapide: 14, explosive: 6.5, ralentissante: 9, poison: 8 };
 function fire(t, target, st) {
   const cx = t.x + 0.5 + Math.cos(t.angle) * 0.3, cy = t.y + 0.5 + Math.sin(t.angle) * 0.3;
   const type = t.type;
+  if (t.hybrid) return fireHybrid(t, target, st, cx, cy);
   if (type === 'foudre') return fireLightning(t, target, st, cx, cy);
   if (type === 'sniper') return fireSniper(t, target, st, cx, cy);
   S.projectiles.push({ kind: type, level: t.level, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: PROJ_SPEED[type], st, age: 0, trail: [] });
@@ -391,11 +395,12 @@ function fire(t, target, st) {
   if (type === 'explosive') burst(cx, cy, '#999', 4, 1, 0.4);
 }
 
-function fireLightning(t, target, st, cx, cy) {
+function fireLightning(t, target, st, cx, cy, onHit, color) {
   const hitSet = [target];
   let cur = target, dmg = st.damage;
   const pts = [cx, cy, target.x, target.y];
   hurt(target, dmg);
+  if (onHit) onHit(target);
   for (let i = 1; i < st.chain; i++) {
     let next = null, bd = st.chainRange * st.chainRange;
     for (const e of S.enemies) {
@@ -407,11 +412,49 @@ function fireLightning(t, target, st, cx, cy) {
     dmg *= 0.85;
     pts.push(next.x, next.y);
     hurt(next, dmg);
+    if (onHit) onHit(next);
     hitSet.push(next); cur = next;
   }
-  S.bolts.push({ pts, life: 0.22, max: 0.22, color: '#d9c2ff', w: 3 + t.level * 0.6 });
-  for (const e of hitSet) burst(e.x, e.y, '#d9c2ff', 4, 1.6, 0.25);
+  color = color || '#d9c2ff';
+  S.bolts.push({ pts, life: 0.22, max: 0.22, color, w: 3 + t.level * 0.6 });
+  for (const e of hitSet) burst(e.x, e.y, color, 4, 1.6, 0.25);
   SFX.play('zap');
+}
+
+// Poison : garde le plus fort des deux
+function poison(e, dps, time) {
+  if (e.dead) return;
+  e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, dps);
+  e.poisonUntil = Math.max(e.poisonUntil, S.time + time);
+}
+function freezeEnemy(e, secs) { e.frozenUntil = Math.max(e.frozenUntil, S.time + secs * (e.def.boss ? 0.4 : 1)); }
+
+// Tours hybrides : chaque recette a son propre tir
+function fireHybrid(t, target, st, cx, cy) {
+  const shoot = CONFIG.hybrids[t.type].shoot;
+  if (shoot === 'storm') {
+    fireLightning(t, target, st, cx, cy, (e) => { freezeEnemy(e, st.freeze); burst(e.x, e.y, '#bff7ff', 5, 1.6, 0.4); }, '#9fe6ff');
+  } else if (shoot === 'tesla') {
+    fireLightning(t, target, st, cx, cy, (e) => poison(e, st.dps, st.dotTime), '#c8ff7a');
+  } else if (shoot === 'plague') {
+    S.projectiles.push({ kind: 'plague', level: 4, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: 6.5, st, age: 0, trail: [] });
+    SFX.play('boom');
+  } else if (shoot === 'rail') {
+    const dx = Math.cos(t.angle), dy = Math.sin(t.angle), ox = t.x + 0.5, oy = t.y + 0.5;
+    const crit = Math.random() < st.crit, dmg = st.damage * (crit ? 2.5 : 1);
+    for (const e of S.enemies) {
+      if (e.dead) continue;
+      const rx = e.x - ox, ry = e.y - oy;
+      const along = rx * dx + ry * dy, perp = Math.abs(-rx * dy + ry * dx);
+      if (along > 0 && along <= st.range + 0.4 && perp <= st.width + e.def.radius) {
+        hurt(e, dmg, { pierce: true }); burst(e.x, e.y, '#ffb48a', 5, 2, 0.3);
+      }
+    }
+    S.beams.push({ x1: cx, y1: cy, x2: ox + dx * st.range, y2: oy + dy * st.range, life: 0.28, max: 0.28, color: '#ff8a5a' });
+    if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
+    S.shake = Math.max(S.shake, 0.1);
+    SFX.play('snipe');
+  }
 }
 
 function fireSniper(t, target, st, cx, cy) {
@@ -452,6 +495,12 @@ function hit(p) {
       if (e.slowUntil <= S.time || st.slow >= e.slowAmt) { e.slowAmt = st.slow; e.slowUntil = S.time + st.slowTime; }
     }
     burst(p.x, p.y, '#aef7f0', 6, 2, 0.3);
+  } else if (p.kind === 'plague') {
+    const r2 = st.splash * st.splash;
+    for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) { hurt(e, st.damage); poison(e, st.dps, st.dotTime); }
+    burst(p.x, p.y, '#9be05a', 22, 2.6, 0.7); burst(p.x, p.y, '#d6ff9a', 10, 1.6, 0.9);
+    S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.5, max: 0.5, color: '#9be05a' });
+    S.shake = Math.max(S.shake, 0.12);
   } else if (p.kind === 'poison') {
     const targets = [];
     if (st.splash) {
@@ -541,7 +590,11 @@ function evaluateDrop(src, x, y) {
   const t = src.tower;
   if (there === t) return { ok: false, same: true };
   if (!there) return { ok: true, action: 'move' };
-  if (there.type !== t.type) return { ok: false, reason: 'Fusion : il faut deux tours identiques' };
+  if (there.type !== t.type) {
+    const rid = findRecipe(t.type, there.type);
+    if (rid && t.level === 3 && there.level === 3) return { ok: true, action: 'hybrid', target: there, recipe: rid };
+    return { ok: false, reason: rid ? 'Hybride : il faut deux tours de niveau 3' : 'Fusion : il faut deux tours identiques' };
+  }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
   if (there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
   return { ok: true, action: 'merge', target: there };
@@ -572,7 +625,8 @@ function applyDrop(src, x, y) {
       S.grid[t.y][t.x] = null;
       S.towers = S.towers.filter((o) => o !== t);
       if (S.selected === t) hideInfo();
-      mergeInto(r.target, t.spent);
+      if (r.action === 'hybrid') hybridMerge(r.target, t, r.recipe);
+      else mergeInto(r.target, t.spent);
     }
   }
   updateHud(); refreshShop();
@@ -600,6 +654,31 @@ function mergeInto(target, addedValue) {
   if (S.selected === target) showInfo(target);
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1200 + i * 1900));
+}
+
+// Fusion hybride : la tour visée devient la tour spéciale, l'autre disparaît
+function hybridMerge(target, src, id) {
+  const def = CONFIG.hybrids[id];
+  target.type = id; target.hybrid = true; target.level = CONFIG.maxLevel;
+  target.spent += src.spent; target.mergeFx = 1; target.cd = 0.2; target.mode = 'first';
+  refreshTowerStats(target);
+  const cx = target.x + 0.5, cy = target.y + 0.5;
+  burst(cx, cy, '#ffffff', 30, 4, 0.8); burst(cx, cy, def.color, 30, 3, 0.9);
+  S.rings.push({ x: cx, y: cy, r: 1.4, life: 0.6, max: 0.6, color: def.color });
+  S.rings.push({ x: cx, y: cy, r: 2.4, life: 1.0, max: 1.0, color: '#ff9bf5' });
+  S.shake = Math.max(S.shake, 0.5); S.flash = 0.4; S.flashColor = def.color;
+  SAVE.stats.merges++; S.mergesRun++;
+  SFX.play('merge4');
+  toast('FUSION HYBRIDE ! ' + def.name, 'merge');
+  if (!SAVE.recipes[id]) {
+    SAVE.recipes[id] = true; addGems(CONFIG.recipeGems);
+    setTimeout(() => toast('Nouvelle recette : ' + def.name + ' (+' + CONFIG.recipeGems + ' gemmes)', 'gem'), 1500);
+  }
+  saveSoon();
+  if (S.selected === target) showInfo(target);
+  const fresh = checkAchievements();
+  fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 3200 + i * 1900));
+  updateHud();
 }
 
 const sellValue = (t) => Math.floor(t.spent * (CONFIG.sellRefund + upBonus('sell')));

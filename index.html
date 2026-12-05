@@ -60,6 +60,7 @@
         <button id="btn-go" class="big" type="button">Jouer</button>
         <div class="menu-row">
           <button id="btn-open-shop" type="button">Boutique <b id="shop-badge" class="badge" hidden>!</b></button>
+          <button id="btn-open-recipes" type="button">Recettes</button>
           <button id="btn-open-ach" type="button">Succès</button>
           <button id="btn-open-how" type="button">Aide</button>
         </div>
@@ -94,6 +95,14 @@
       </div>
     </section>
 
+    <section id="screen-recipes" class="screen" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Livre des recettes</h2><span class="stat" id="recipe-count">0/4</span></div>
+        <p class="hint">Glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent pour créer une tour hybride.</p>
+        <div id="recipe-list"></div>
+      </div>
+    </section>
+
     <section id="screen-how" class="screen" hidden>
       <div class="panel">
         <h2>Comment jouer</h2>
@@ -101,6 +110,7 @@
           <li><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</li>
           <li><b>Fusion :</b> glisse une tour sur une tour <b>identique</b> de même niveau. Elles deviennent une tour plus forte, jusqu'au <b>niveau 4</b>.</li>
           <li><b>Touche</b> une tour pour changer sa cible ou la vendre.</li>
+          <li><b>Hybride :</b> deux tours différentes de niveau 3 peuvent donner une tour spéciale (voir <b>Recettes</b>).</li>
           <li>Les <b>gemmes</b> tombent des ennemis et des boss. Dépense-les dans la <b>boutique</b> : améliorations permanentes, nouvelles tours, sorts.</li>
           <li>Les <b>sorts</b> (Météore, Gel, Pluie d'or, Réparation) sont dans la barre du bas.</li>
           <li>Fais-toi <b>3 étoiles</b> en perdant très peu de vies.</li>

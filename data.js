@@ -80,6 +80,31 @@ const CONFIG = {
     },
   },
 
+  // Tours hybrides : deux tours DIFFÉRENTES de niveau 3 (a + b) se fusionnent en une tour spéciale.
+  // Une seule puissance (équivalente à un niveau 4+). shoot : comportement de tir géré dans game.js.
+  hybrids: {
+    tempete: {
+      name: 'Tempête', a: 'ralentissante', b: 'foudre', color: '#7fd0ff', shoot: 'storm',
+      description: 'Éclairs en chaîne qui figent chaque ennemi touché.',
+      stats: { damage: 120, rate: 0.7, range: 3.5, chain: 6, chainRange: 1.7, freeze: 1.0 },
+    },
+    peste: {
+      name: 'Peste', a: 'explosive', b: 'poison', color: '#9be05a', shoot: 'plague',
+      description: 'Obus qui explosent en nuage toxique : zone + poison puissant.',
+      stats: { damage: 190, rate: 1.1, range: 3.5, splash: 1.5, dps: 60, dotTime: 5 },
+    },
+    rail: {
+      name: 'Rail', a: 'rapide', b: 'sniper', color: '#ff8a5a', shoot: 'rail',
+      description: 'Rayon perforant qui traverse tous les ennemis alignés.',
+      stats: { damage: 480, rate: 1.3, range: 6.2, width: 0.32, crit: 0.2 },
+    },
+    tesla: {
+      name: 'Tesla toxique', a: 'foudre', b: 'poison', color: '#c8ff7a', shoot: 'tesla',
+      description: 'Chaîne de 7 éclairs qui empoisonnent chaque cible.',
+      stats: { damage: 85, rate: 0.6, range: 3.5, chain: 7, chainRange: 1.8, dps: 45, dotTime: 4 },
+    },
+  },
+
   // cost = « poids » dans le budget d'une vague
   enemies: {
     normal:    { name: 'Gelée',        hp: 45,  speed: 1.3, armor: 0, gold: 4,  score: 10, livesCost: 1, radius: 0.27, slowResist: 0,   gem: 0.02, cost: 1 },
@@ -155,6 +180,7 @@ const CONFIG = {
   },
 
   chest: { cost: 25 },
+  recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
 };
 
 /* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
@@ -170,6 +196,7 @@ const ACHIEVEMENTS = [
   { id: 'b3',    name: 'Tueur de boss',   desc: 'Vaincre 3 boss',           goal: 3,    gems: 15, prog: (s) => s.stats.bosses },
   { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => totalStars(s) },
   { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
+  { id: 'rec4',   name: 'Grand alchimiste', desc: 'Découvrir les 4 recettes hybrides', goal: 4, gems: 20, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => s.recipes && s.recipes[k]).length },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];
 
@@ -178,6 +205,15 @@ const ACHIEVEMENTS = [
    ===================================================================== */
 function rng(seed) {
   return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+}
+// Définition d'une tour (normale ou hybride)
+const towerDef = (type) => CONFIG.towers[type] || CONFIG.hybrids[type];
+// Recette de fusion pour deux types de tours différents (ou undefined)
+function findRecipe(a, b) {
+  for (const id of Object.keys(CONFIG.hybrids)) {
+    const h = CONFIG.hybrids[id];
+    if ((h.a === a && h.b === b) || (h.a === b && h.b === a)) return id;
+  }
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
