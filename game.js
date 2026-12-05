@@ -186,7 +186,7 @@ function spawnEnemy(type, opts) {
     slowAmt: 0, slowUntil: 0, frozenUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
-  e.maxShield = e.shield;
+  e.maxShield = e.shield; e.born = S.time;
   placeEnemy(e);
   S.enemies.push(e);
   return e;
@@ -656,6 +656,7 @@ function kill(e) {
   e.dead = true;
   const boss = !!e.def.boss;
   if (e.type === 'normal') S.ghosts.push({ x: e.x, y: e.y, r: e.def.radius * TILE, color: enemyColor(e.type), life: 0.5, max: 0.5 });
+  else { const ge = Object.assign({}, e, { hitFlash: 0.08 }); const L = boss ? 0.8 : 0.4; S.ghosts.push({ x: e.x, y: e.y, e: ge, life: L, max: L }); }
   burst(e.x, e.y, enemyColor(e.type), boss ? 50 : e.type === 'normal' ? 4 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
   SFX.play('pop');

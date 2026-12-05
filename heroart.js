@@ -61,13 +61,22 @@ function hgBoots(c, a, b) {
 
 /* ----- cadre commun : ombre, aura, niveau ----- */
 function hgFrame(c, x, y, s, level, angle, time, flash, lvFx, d, art) {
-  const bob = Math.sin(time * 3) * 0.012;
-  softShadow(c, x, y + s * 0.33, s * 0.3, s * 0.1, 0.55);
+  // Animation : respiration, élan à l'attaque, saut du lancer de capacité et du passage de niveau
+  const atk = flash > 0 && flash <= 0.18 ? flash / 0.18 : (flash > 0.18 ? 1 : 0), cast = flash > 0.18 ? (flash - 0.18) / 0.22 : 0;
+  const breath = Math.sin(time * 2.2) * 0.014;
+  const jump = (cast > 0 ? Math.sin((1 - cast) * Math.PI) * 0.12 : 0) + (lvFx > 0 ? Math.sin((1 - lvFx) * Math.PI) * 0.18 : 0);
+  const bob = Math.sin(time * 3) * 0.012 - jump;
+  softShadow(c, x, y + s * 0.33, s * 0.3 * (1 - jump * 1.2), s * 0.1 * (1 - jump * 1.2), 0.55 * (1 - jump * 2));
   hgGlow(c, x, y + s * 0.05, s * (0.5 + level * 0.06), d.color, 0.16 + level * 0.04 + Math.sin(time * 3) * 0.03);
   if (lvFx > 0) { c.strokeStyle = 'rgba(255,240,150,' + lvFx + ')'; c.lineWidth = 3; circle(c, x, y, s * (0.9 - lvFx * 0.35)); c.stroke(); }
   c.save(); c.translate(x, y + bob * s); c.scale(s, s);
+  c.translate(0, 0.33);
+  c.rotate((Math.cos(angle) * 0.07) * atk + (lvFx > 0 ? Math.sin((1 - lvFx) * 6.283) * 0.18 : 0));
+  c.scale(1 - breath * 0.6 + 0.05 * atk + 0.04 * cast, 1 + breath - 0.04 * atk + 0.05 * cast);
+  c.translate(Math.cos(angle) * 0.04 * atk, -0.33 + Math.sin(angle) * 0.025 * atk);
   art(c, { level, time, angle, ax: Math.cos(angle), ay: Math.sin(angle), hot: flash > 0, flash, col: d.color, sway: Math.sin(time * 3.2) });
   c.restore();
+  if (cast > 0) { c.strokeStyle = 'rgba(' + hexRgb(d.color) + ',' + cast + ')'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y + s * 0.3, s * (0.9 - cast * 0.55), s * (0.9 - cast * 0.55) * 0.35, 0, 0, 6.283); c.stroke(); }
   if (level >= 3) { c.save(); for (let i = 0; i < level - 2; i++) { const a = time * 1.6 + i * 3.14; c.globalAlpha = 0.7; c.fillStyle = d.color; circle(c, x + Math.cos(a) * s * 0.42, y - s * 0.05 + Math.sin(a) * s * 0.17, s * 0.035); c.fill(); } c.restore(); }
   for (let i = 0; i < level; i++) {
     c.fillStyle = '#ffcb3d'; c.strokeStyle = '#5a4008'; c.lineWidth = s * 0.015;

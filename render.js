@@ -131,7 +131,7 @@ function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) { drawHeroFig
 /* =====================================================================
    ENNEMIS
    ===================================================================== */
-function drawEnemy(c, e, time) {
+function drawEnemy(c, e, time, dying) {
   bzBusy = S.enemies.length > 30;
   const r = e.def.radius * TILE;
   const col = enemyColor(e.type);
@@ -144,6 +144,10 @@ function drawEnemy(c, e, time) {
   if (t !== 'normal') softShadow(c, 0, r * 0.85, r * (e.flying ? 0.75 : 1.05), r * 0.36, e.flying ? 0.2 : 0.32);
   c.save();
   c.translate(0, -lift);
+  // apparition (rebond) et mort (gonfle puis s'évanouit en tournant)
+  const age = S.time - (e.born || 0);
+  if (!dying && age < 0.4 && e.born !== undefined) { const q = age / 0.4, b = 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2); c.globalAlpha = Math.min(1, q * 2.5); c.translate(0, r * 0.5 * (1 - q)); c.scale(Math.max(0.05, b), Math.max(0.05, b)); }
+  if (dying) { const k = dying; c.globalAlpha = 1 - k * k; const sc = k < 0.25 ? 1 + k * 1.2 : Math.max(0.05, 1.3 - (k - 0.25) * 1.7); c.rotate(k * (e.id % 2 ? 0.9 : -0.9)); c.translate(0, -r * 0.7 * k); c.scale(sc, sc); }
   if (hit > 0 && t !== 'normal') c.scale(1 + 0.12 * hit, 1 - 0.12 * hit);   // petit écrasement quand il est touché
   if (t === 'normal') {
     drawSlime(c, { r, time, color: col, dist: e.dist, wobble: e.wobble, dx, dy, hit, frozen });
@@ -173,7 +177,7 @@ function drawEnemy(c, e, time) {
   }
   c.restore();
   // Barre de vie
-  if (e.hp < e.maxHp || e.shield > 0) drawHpBar(c, e, r, -r - (e.def.boss ? 26 : 16) - lift);
+  if (!dying && (e.hp < e.maxHp || e.shield > 0)) drawHpBar(c, e, r, -r - (e.def.boss ? 26 : 16) - lift);
   c.restore();
 }
 
@@ -261,6 +265,7 @@ function render() {
 
   // Morts en cours (gelées qui éclatent)
   for (const g of S.ghosts) {
+    if (g.e) { drawEnemy(ctx, g.e, time, 1 - g.life / g.max); continue; }
     upright(ctx, g.x * TILE, g.y * TILE);
     drawSlimeDeath(ctx, { r: g.r, color: g.color, t: 1 - g.life / g.max, drops: FX.reduced ? 4 : 8 });
     ctx.restore();
