@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#1b2130">
+  <meta name="theme-color" content="#120f26">
   <title>Tower Fusion</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app">
+  <div id="app" class="in-menu">
     <header id="hud">
-      <div class="stat" title="Or"><span class="ico coin"></span><span id="gold">0</span></div>
-      <div class="stat" title="Vies"><span class="ico heart">♥</span><span id="lives">0</span></div>
-      <div class="stat" title="Vague"><span class="label">Vague</span><span id="wave">0/10</span></div>
-      <div class="stat" title="Score"><span class="label">Score</span><span id="score">0</span></div>
+      <div class="stat" title="Or"><i class="coin"></i><span id="gold">0</span></div>
+      <div class="stat" title="Vies"><i class="heart">♥</i><span id="lives">0</span></div>
+      <div class="stat" title="Vague"><span class="lbl">Vague</span><span id="wave">0/10</span></div>
+      <div class="stat" title="Gemmes"><i class="gem"></i><span id="gems">0</span></div>
+      <div class="stat hide-sm" title="Score"><span class="lbl">Score</span><span id="score">0</span></div>
       <div class="hud-buttons">
+        <button id="btn-auto" class="small" type="button" aria-label="Vagues automatiques" aria-pressed="false">Auto</button>
         <button id="btn-speed" class="small" type="button" aria-label="Changer la vitesse">×1</button>
+        <button id="btn-sound" class="small" type="button" aria-label="Son">♪</button>
         <button id="btn-pause" class="small" type="button" aria-label="Pause">❚❚</button>
       </div>
     </header>
 
     <main id="stage">
       <canvas id="game" aria-label="Plateau de jeu"></canvas>
-
       <div id="toast" aria-live="polite"></div>
 
       <div id="tower-info" hidden>
@@ -32,42 +34,119 @@
           <span id="info-hint"></span>
         </div>
         <div class="info-buttons">
+          <button id="btn-mode" class="ghost" type="button">Cible : première</button>
           <button id="btn-sell" type="button">Vendre</button>
           <button id="btn-close-info" class="ghost" type="button" aria-label="Fermer">✕</button>
         </div>
       </div>
-
-      <section id="screen-start" class="overlay">
-        <div class="panel">
-          <h1>Tower <span>Fusion</span></h1>
-          <p class="tagline">Défends ton château pendant 10 vagues.</p>
-          <ul class="howto">
-            <li><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</li>
-            <li><b>Glisse</b> une tour sur une tour <b>identique</b> de même niveau pour les <b>fusionner</b> (jusqu'au niveau 3).</li>
-            <li><b>Touche</b> une tour pour voir ses infos ou la vendre.</li>
-          </ul>
-          <p class="best">Meilleur score : <b id="best-start">0</b></p>
-          <button id="btn-play" class="big" type="button">Jouer</button>
-        </div>
-      </section>
-
-      <section id="screen-end" class="overlay" hidden>
-        <div class="panel">
-          <h1 id="end-title">Victoire !</h1>
-          <p id="end-text"></p>
-          <p class="final-score">Score : <b id="end-score">0</b></p>
-          <p class="best">Meilleur score : <b id="best-end">0</b> <span id="new-record" hidden>Nouveau record !</span></p>
-          <button id="btn-replay" class="big" type="button">Rejouer</button>
-        </div>
-      </section>
     </main>
 
     <footer id="shop">
       <div id="shop-cards"></div>
-      <button id="btn-wave" class="wave-btn" type="button">Lancer la vague 1</button>
+      <div id="shop-side">
+        <div id="spells"></div>
+        <div id="wave-box">
+          <span id="next-wave"></span>
+          <button id="btn-wave" class="wave-btn" type="button">Lancer la vague 1</button>
+        </div>
+      </div>
     </footer>
+
+    <!-- ============ Écrans plein écran ============ -->
+    <section id="screen-menu" class="screen">
+      <div class="menu-card">
+        <h1 class="logo"><span>Tower</span><span>Fusion</span></h1>
+        <p class="tag">Fusionne tes tours. Défends le royaume.</p>
+        <button id="btn-go" class="big" type="button">Jouer</button>
+        <div class="menu-row">
+          <button id="btn-open-shop" type="button">Boutique <b id="shop-badge" class="badge" hidden>!</b></button>
+          <button id="btn-open-ach" type="button">Succès</button>
+          <button id="btn-open-how" type="button">Aide</button>
+        </div>
+        <button id="btn-daily" class="daily" type="button" hidden>Cadeau du jour à récupérer !</button>
+        <div class="menu-foot"><span class="stat"><i class="gem"></i><b id="menu-gems">0</b></span><button id="btn-sound2" class="small" type="button">Son : tout</button></div>
+      </div>
+    </section>
+
+    <section id="screen-worlds" class="screen" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Choisis un monde</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div id="world-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-shop" class="screen" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Boutique</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="tabs" role="tablist">
+          <button class="tab on" type="button" data-tab="up">Améliorations</button>
+          <button class="tab" type="button" data-tab="arsenal">Arsenal</button>
+          <button class="tab" type="button" data-tab="chest">Coffre</button>
+        </div>
+        <div id="shop-body"></div>
+      </div>
+    </section>
+
+    <section id="screen-ach" class="screen" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Succès</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div id="ach-list"></div>
+      </div>
+    </section>
+
+    <section id="screen-how" class="screen" hidden>
+      <div class="panel">
+        <h2>Comment jouer</h2>
+        <ul class="howto">
+          <li><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</li>
+          <li><b>Fusion :</b> glisse une tour sur une tour <b>identique</b> de même niveau. Elles deviennent une tour plus forte, jusqu'au <b>niveau 4</b>.</li>
+          <li><b>Touche</b> une tour pour changer sa cible ou la vendre.</li>
+          <li>Les <b>gemmes</b> tombent des ennemis et des boss. Dépense-les dans la <b>boutique</b> : améliorations permanentes, nouvelles tours, sorts.</li>
+          <li>Les <b>sorts</b> (Météore, Gel, Pluie d'or, Réparation) sont dans la barre du bas.</li>
+          <li>Fais-toi <b>3 étoiles</b> en perdant très peu de vies.</li>
+        </ul>
+        <button id="btn-how-ok" class="big" type="button">Compris</button>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen" hidden>
+      <div class="panel">
+        <h2>Pause</h2>
+        <button id="btn-resume" class="big" type="button">Reprendre</button>
+        <div class="stack">
+          <button id="btn-restart" type="button">Recommencer</button>
+          <button id="btn-sound3" type="button">Son : tout</button>
+          <button id="btn-quit" type="button">Quitter la partie</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-end" class="screen" hidden>
+      <div class="panel end">
+        <h1 id="end-title">Victoire !</h1>
+        <div id="end-stars" class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p id="end-text"></p>
+        <ul class="end-stats">
+          <li>Score <b id="end-score">0</b></li>
+          <li>Gemmes trouvées <b id="end-gems">0</b></li>
+          <li id="end-bonus-li">Bonus d'étoiles <b id="end-bonus">0</b></li>
+        </ul>
+        <p class="best">Meilleur : <b id="best-end">0</b> <span id="new-record" hidden>Nouveau record !</span></p>
+        <div class="stack">
+          <button id="btn-next" class="big" type="button" hidden>Monde suivant</button>
+          <button id="btn-replay" type="button">Rejouer</button>
+          <button id="btn-end-shop" type="button">Boutique</button>
+          <button id="btn-end-menu" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <script src="data.js"></script>
+  <script src="save.js"></script>
+  <script src="audio.js"></script>
   <script src="game.js"></script>
+  <script src="render.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

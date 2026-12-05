@@ -1,0 +1,216 @@
+'use strict';
+
+/* =====================================================================
+   DONNÉES DU JEU — tours, ennemis, mondes, sorts, améliorations, succès.
+   Distances en cases. Cadence = secondes entre deux tirs.
+   ===================================================================== */
+const TILE = 64, COLS = 10, ROWS = 8;
+const W = COLS * TILE, H = ROWS * TILE;
+
+const CONFIG = {
+  startGold: 150,
+  startLives: 20,
+  sellRefund: 0.6,
+  maxLevel: 4,
+  waveBonusGold: 15,
+  waveBonusGoldPerWave: 5,
+  scorePerWave: 100,
+  scorePerLifeAtVictory: 50,
+
+  towers: {
+    rapide: {
+      name: 'Gatling', cost: 50, color: '#3fa7ff', unlock: 0,
+      description: 'Tire très vite sur une cible.',
+      levels: [
+        { damage: 5,  rate: 0.30, range: 2.4 },
+        { damage: 11, rate: 0.25, range: 2.7 },
+        { damage: 24, rate: 0.20, range: 3.0 },
+        { damage: 52, rate: 0.14, range: 3.3 },
+      ],
+    },
+    explosive: {
+      name: 'Mortier', cost: 70, color: '#ff7a2f', unlock: 0,
+      description: 'Obus qui touchent tous les ennemis proches.',
+      levels: [
+        { damage: 28,  rate: 1.4,  range: 2.6, splash: 0.9 },
+        { damage: 70,  rate: 1.25, range: 2.9, splash: 1.1 },
+        { damage: 160, rate: 1.1,  range: 3.2, splash: 1.35 },
+        { damage: 360, rate: 0.95, range: 3.5, splash: 1.65 },
+      ],
+    },
+    ralentissante: {
+      name: 'Glace', cost: 60, color: '#6fe3d8', unlock: 0,
+      description: 'Ralentit les ennemis touchés.',
+      levels: [
+        { damage: 3,  rate: 0.9, range: 2.3, slow: 0.35, slowTime: 1.5 },
+        { damage: 8,  rate: 0.8, range: 2.6, slow: 0.50, slowTime: 2.0 },
+        { damage: 18, rate: 0.7, range: 2.9, slow: 0.65, slowTime: 2.5, slowSplash: 0.9 },
+        { damage: 40, rate: 0.6, range: 3.2, slow: 0.78, slowTime: 3.0, slowSplash: 1.3 },
+      ],
+    },
+    foudre: {
+      name: 'Foudre', cost: 90, color: '#b58cff', unlock: 30,
+      description: 'Éclair qui saute d\'un ennemi à l\'autre.',
+      levels: [
+        { damage: 16,  rate: 0.9, range: 2.5, chain: 3, chainRange: 1.4 },
+        { damage: 36,  rate: 0.8, range: 2.8, chain: 4, chainRange: 1.5 },
+        { damage: 80,  rate: 0.7, range: 3.1, chain: 5, chainRange: 1.6 },
+        { damage: 170, rate: 0.6, range: 3.4, chain: 8, chainRange: 1.8 },
+      ],
+    },
+    sniper: {
+      name: 'Sniper', cost: 100, color: '#ffd24a', unlock: 50,
+      description: 'Portée immense, perce l\'armure, coups critiques.',
+      levels: [
+        { damage: 70,  rate: 2.2, range: 4.6, crit: 0.10 },
+        { damage: 160, rate: 2.0, range: 5.2, crit: 0.15 },
+        { damage: 360, rate: 1.8, range: 5.9, crit: 0.22 },
+        { damage: 820, rate: 1.5, range: 7.0, crit: 0.32 },
+      ],
+    },
+    poison: {
+      name: 'Venin', cost: 80, color: '#7fe05a', unlock: 30,
+      description: 'Poison qui ronge la vie, même à travers l\'armure.',
+      levels: [
+        { damage: 4, dps: 7,  rate: 1.0, range: 2.4, dotTime: 3.0 },
+        { damage: 8, dps: 16, rate: 0.9, range: 2.6, dotTime: 3.5, splash: 0.7 },
+        { damage: 14, dps: 34, rate: 0.8, range: 2.9, dotTime: 4.0, splash: 0.95 },
+        { damage: 28, dps: 72, rate: 0.7, range: 3.2, dotTime: 5.0, splash: 1.3 },
+      ],
+    },
+  },
+
+  // cost = « poids » dans le budget d'une vague
+  enemies: {
+    normal:    { name: 'Gelée',        hp: 45,  speed: 1.3, armor: 0, gold: 4,  score: 10, livesCost: 1, radius: 0.27, slowResist: 0,   gem: 0.02, cost: 1 },
+    rapide:    { name: 'Éclaireur',    hp: 30,  speed: 2.3, armor: 0, gold: 4,  score: 15, livesCost: 1, radius: 0.22, slowResist: 0,   gem: 0.02, cost: 1.2 },
+    resistant: { name: 'Golem',        hp: 140, speed: 0.85, armor: 5, gold: 9, score: 25, livesCost: 2, radius: 0.32, slowResist: 0.2, gem: 0.05, cost: 3 },
+    volant:    { name: 'Chauve-souris', hp: 55, speed: 1.6, armor: 0, gold: 6,  score: 20, livesCost: 1, radius: 0.24, slowResist: 0,   gem: 0.04, cost: 2, flying: true },
+    regen:     { name: 'Troll',        hp: 120, speed: 1.0, armor: 2, gold: 8,  score: 30, livesCost: 2, radius: 0.31, slowResist: 0.1, gem: 0.05, cost: 3, regen: 0.04 },
+    bouclier:  { name: 'Garde',        hp: 70,  speed: 1.1, armor: 1, gold: 9,  score: 35, livesCost: 2, radius: 0.3,  slowResist: 0.1, gem: 0.06, cost: 4, shield: 0.9 },
+    diviseur:  { name: 'Mitose',       hp: 90,  speed: 1.1, armor: 0, gold: 7,  score: 30, livesCost: 2, radius: 0.31, slowResist: 0,   gem: 0.05, cost: 4, splits: 'essaim' },
+    essaim:    { name: 'Moucheron',    hp: 16,  speed: 2.0, armor: 0, gold: 1,  score: 3,  livesCost: 1, radius: 0.15, slowResist: 0,   gem: 0.004, cost: 0.5 },
+
+    // Boss (un par monde) — ability : pouvoir spécial
+    roi:    { name: 'Roi Gelée',       boss: true, hp: 9000,  speed: 0.5,  armor: 12, gold: 150, score: 1000, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'summon' },
+    scarab: { name: 'Scarabée royal',  boss: true, hp: 15000, speed: 0.55, armor: 16, gold: 220, score: 1500, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'carapace' },
+    yeti:   { name: 'Yéti ancestral',  boss: true, hp: 22000, speed: 0.5,  armor: 18, gold: 300, score: 2000, livesCost: 18, radius: 0.54, slowResist: 0.7, ability: 'rage' },
+    dragon: { name: 'Dragon de lave',  boss: true, hp: 32000, speed: 0.55, armor: 22, gold: 420, score: 3000, livesCost: 20, radius: 0.58, slowResist: 0.6, ability: 'flame' },
+    voidlord: { name: 'Seigneur du Vide', boss: true, hp: 30000, speed: 0.55, armor: 20, gold: 400, score: 3000, livesCost: 20, radius: 0.55, slowResist: 0.6, ability: 'blink' },
+  },
+
+  worlds: [
+    {
+      id: 'prairie', name: 'Prairie', theme: 'grass', waves: 10, hpGrowth: 0.33, diff: 0.8, boss: 'roi', seed: 1, gemsStar: 6,
+      blurb: 'Le royaume est calme… pour l\'instant.',
+      path: [[-1, 1], [2, 1], [2, 5], [5, 5], [5, 2], [8, 2], [8, 6], [10, 6]],
+      blocks: [[0, 6], [1, 3], [4, 0], [4, 7], [7, 4], [9, 0], [6, 7]],
+      roster: [['normal', 1], ['rapide', 2], ['resistant', 4], ['essaim', 6], ['volant', 7]],
+    },
+    {
+      id: 'desert', name: 'Désert', bonusGold: 40, theme: 'sand', waves: 12, hpGrowth: 0.36, diff: 0.9, boss: 'scarab', seed: 2, gemsStar: 9,
+      blurb: 'Sable brûlant, ruines et créatures du soleil.',
+      path: [[-1, 6], [1, 6], [1, 1], [4, 1], [4, 5], [7, 5], [7, 2], [10, 2]],
+      blocks: [[3, 3], [6, 0], [9, 5], [0, 3], [3, 7], [8, 0], [6, 3]],
+      roster: [['normal', 1], ['rapide', 1], ['volant', 3], ['resistant', 4], ['regen', 6], ['diviseur', 8]],
+    },
+    {
+      id: 'glacier', name: 'Glacier', bonusGold: 80, theme: 'ice', waves: 12, hpGrowth: 0.38, diff: 0.93, boss: 'yeti', seed: 3, gemsStar: 12,
+      blurb: 'Un long chemin gelé, gardé par des boucliers vivants.',
+      path: [[-1, 3], [1, 3], [1, 6], [3, 6], [3, 1], [6, 1], [6, 6], [8, 6], [8, 3], [10, 3]],
+      blocks: [[4, 4], [0, 0], [9, 0], [7, 2], [2, 2], [5, 7], [9, 7]],
+      roster: [['normal', 1], ['resistant', 2], ['rapide', 3], ['bouclier', 5], ['regen', 6], ['volant', 7], ['diviseur', 9]],
+    },
+    {
+      id: 'volcan', name: 'Volcan', bonusGold: 120, theme: 'lava', waves: 15, hpGrowth: 0.4, diff: 1.25, boss: 'dragon', seed: 4, gemsStar: 16,
+      blurb: 'La lave gronde. Le dragon dort mal.',
+      path: [[-1, 4], [2, 4], [2, 1], [5, 1], [5, 6], [8, 6], [8, 1], [10, 1]],
+      blocks: [[0, 0], [3, 3], [7, 3], [4, 5], [9, 3], [0, 7], [6, 0]],
+      roster: [['normal', 1], ['rapide', 1], ['bouclier', 2], ['resistant', 3], ['volant', 4], ['regen', 5], ['diviseur', 6]],
+    },
+    {
+      id: 'vide', name: 'Le Vide', bonusGold: 120, theme: 'void', waves: Infinity, hpGrowth: 0.28, diff: 1.15, boss: 'voidlord', seed: 5, gemsStar: 0,
+      blurb: 'Mode infini : tiens le plus longtemps possible.',
+      path: [[-1, 2], [2, 2], [2, 6], [4, 6], [4, 1], [6, 1], [6, 6], [8, 6], [8, 3], [10, 3]],
+      blocks: [[0, 5], [3, 3], [5, 4], [7, 2], [9, 6], [1, 0]],
+      roster: [['normal', 1], ['rapide', 1], ['resistant', 2], ['volant', 3], ['bouclier', 4], ['regen', 5], ['diviseur', 6], ['essaim', 6]],
+    },
+  ],
+
+  spells: {
+    meteor:   { name: 'Météore',     desc: 'Frappe une zone : 450 dégâts.',               cost: 8,  cd: 25, target: true },
+    freeze:   { name: 'Gel total',   desc: 'Fige tous les ennemis pendant 4 s.',          cost: 8,  cd: 40 },
+    goldrain: { name: 'Pluie d\'or', desc: 'Or des ennemis ×2 pendant 12 s.',             cost: 10, cd: 45 },
+    heal:     { name: 'Réparation',  desc: 'Rend 4 vies au château.',                     cost: 14, cd: 60 },
+  },
+
+  upgrades: {
+    gold:   { name: 'Trésor de départ', desc: '+25 or au départ',        per: 25,   max: 5, costs: [8, 14, 22, 34, 50] },
+    lives:  { name: 'Remparts',         desc: '+2 vies au départ',       per: 2,    max: 5, costs: [10, 16, 24, 36, 52] },
+    power:  { name: 'Puissance',        desc: '+6 % de dégâts',          per: 0.06, max: 5, costs: [12, 20, 30, 44, 64] },
+    vision: { name: 'Longue-vue',       desc: '+4 % de portée',          per: 0.04, max: 5, costs: [10, 18, 28, 40, 58] },
+    loot:   { name: 'Pillage',          desc: '+8 % d\'or par ennemi',   per: 0.08, max: 5, costs: [10, 18, 28, 40, 58] },
+    sell:   { name: 'Négoce',           desc: '+5 % de revente',         per: 0.05, max: 5, costs: [6, 10, 16, 24, 34] },
+    gems:   { name: 'Chasseur de gemmes', desc: '+15 % de gemmes trouvées', per: 0.15, max: 5, costs: [12, 20, 32, 46, 66] },
+  },
+
+  chest: { cost: 25 },
+};
+
+/* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
+const ACHIEVEMENTS = [
+  { id: 'k100',  name: 'Chasseur',        desc: 'Vaincre 100 ennemis',      goal: 100,  gems: 5,  prog: (s) => s.stats.kills },
+  { id: 'k1000', name: 'Exterminateur',   desc: 'Vaincre 1 000 ennemis',    goal: 1000, gems: 15, prog: (s) => s.stats.kills },
+  { id: 'k5000', name: 'Fléau des monstres', desc: 'Vaincre 5 000 ennemis', goal: 5000, gems: 40, prog: (s) => s.stats.kills },
+  { id: 'm10',   name: 'Alchimiste',      desc: 'Réaliser 10 fusions',      goal: 10,   gems: 5,  prog: (s) => s.stats.merges },
+  { id: 'm60',   name: 'Maître fusionneur', desc: 'Réaliser 60 fusions',    goal: 60,   gems: 15, prog: (s) => s.stats.merges },
+  { id: 'l4',    name: 'Tour légendaire', desc: 'Créer une tour niveau 4',  goal: 1,    gems: 10, prog: (s) => s.stats.lvl4 },
+  { id: 'w1',    name: 'Première victoire', desc: 'Gagner un monde',        goal: 1,    gems: 10, prog: (s) => s.stats.wins },
+  { id: 'w4',    name: 'Conquérant',      desc: 'Terminer les 4 mondes',    goal: 4,    gems: 40, prog: (s) => CONFIG.worlds.slice(0, 4).filter((w) => (s.worlds[w.id] || {}).stars > 0).length },
+  { id: 'b3',    name: 'Tueur de boss',   desc: 'Vaincre 3 boss',           goal: 3,    gems: 15, prog: (s) => s.stats.bosses },
+  { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => CONFIG.worlds.reduce((a, w) => a + ((s.worlds[w.id] || {}).stars || 0), 0) },
+  { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
+  { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
+];
+
+/* =====================================================================
+   GÉNÉRATION DES VAGUES (une formule pour tous les mondes)
+   ===================================================================== */
+function rng(seed) {
+  return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function isBossWave(wd, n) {
+  return wd.waves === Infinity ? n % 10 === 0 : n === wd.waves;
+}
+
+// Renvoie la liste de groupes { type, count, interval, delay } de la vague n (1, 2, 3…)
+function genWave(wd, n) {
+  const rnd = rng(wd.seed * 977 + n * 31);
+  const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
+  const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * (n <= 3 ? 0.8 : 1);
+  const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : 3);
+  const picks = [];
+  if (fresh.length && n > 1) picks.push(fresh[0]);
+  while (picks.length < kinds) {
+    const t = pool[Math.floor(rnd() * pool.length)];
+    if (!picks.includes(t)) picks.push(t);
+  }
+  const groups = [];
+  const shares = picks.length === 1 ? [1] : picks.length === 2 ? [0.55, 0.45] : [0.4, 0.32, 0.28];
+  picks.forEach((t, i) => {
+    const def = CONFIG.enemies[t];
+    const count = Math.max(2, Math.round((budget * shares[i]) / def.cost));
+    const interval = clamp(def.cost * 0.3 + 0.28 - n * 0.01, 0.22, 1.5);
+    groups.push({ type: t, count, interval, delay: i ? 1.5 : 0 });
+  });
+  if (isBossWave(wd, n)) groups.push({ type: wd.boss, count: 1, interval: 1, delay: 3 });
+  return groups;
+}
+
+// Résumé lisible d'une vague : « 8 Gelée · 4 Éclaireur »
+function waveSummary(wd, n) {
+  return genWave(wd, n).map((g) => g.count + ' ' + CONFIG.enemies[g.type].name).join(' · ');
+}
