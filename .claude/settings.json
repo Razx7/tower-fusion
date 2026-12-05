@@ -82,7 +82,6 @@
     "pdf": "off",
     "xlsx": "off",
     "mcp-builder": "off",
-    "token-reducer": "off",
     "session-start-hook": "off",
     "dataviz": "off"
   },
@@ -93,6 +92,5 @@
     "website-design@anthropic-plugin-directory": false,
     "superdesign@anthropic-plugin-directory": false,
     "motion-reel@anthropic-plugin-directory": false
-  },
-  "disableClaudeAiConnectors": true
+  }
 }

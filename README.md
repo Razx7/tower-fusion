@@ -57,7 +57,7 @@ Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
 
 - `node tools/check.js [--shots DOSSIER]` : charge le jeu (bureau et mobile), joue 20 s, signale les erreurs, captures en option.
 - `node tools/bot.js` : un bot joue chaque monde pour juger la difficulté.
-- `node tools/sheet.js ennemis|boss|tours [--etats] [--zoom N] -o fichier.png` : planche des modèles pour vérifier un dessin.
+- `node tools/sheet.js ennemis|boss|tours|TYPE,TYPE [--etats] [--zoom N] [-o fichier.png]` : planche des modèles pour vérifier un dessin (sans `-o`, image dans le dossier temporaire du système ; type inconnu = erreur).
 - `tools/map.sh [fichier.js]` : liste les fonctions et objets avec leur numéro de ligne ; `tools/map.sh -g MOT [fichier.js]` : où un symbole est défini puis utilisé (30 lignes max).
 - `tools/bump-version.sh` : met à jour le numéro `?v=` des fichiers dans `index.html` (à faire après chaque modification de `.js`/`.css`).
 

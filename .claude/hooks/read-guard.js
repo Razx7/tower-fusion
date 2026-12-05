@@ -20,7 +20,8 @@ process.stdin.on('end', () => {
     const inp = ev.tool_input || {};
     const root = process.env.CLAUDE_PROJECT_DIR || ev.cwd || process.cwd();
     const HELP = 'Lecture ciblée : `tools/map.sh FICHIER` (carte des fonctions), `grep -n MOT *.js`, ' +
-      'puis Read avec offset/limit (≤ ' + MAX_LINES + ' lignes) sur la plage utile. Voir CLAUDE.md « Lecture du code ».';
+      'puis Read avec offset/limit sur la plage utile (au plus ' + MAX_LINES + ' lignes ET ' + MAX_RANGE / 1000 + ' Ko par lecture : ' +
+      'environ 150 lignes dans les fichiers aux lignes longues). Voir CLAUDE.md « Lecture du code ».';
     if (ev.tool_name === 'Read') {
       const f = path.resolve(root, inp.file_path || '');
       const n = size(f);
@@ -33,7 +34,8 @@ process.stdin.on('end', () => {
       if (inp.limit > MAX_LINES) deny(`limit=${inp.limit} trop grand pour ${path.basename(f)} (max ${MAX_LINES} lignes par lecture). ${HELP}`);
       const lines = fs.readFileSync(f, 'utf8').split('\n');
       const from = Math.max(0, (inp.offset || 1) - 1), bytes = Buffer.byteLength(lines.slice(from, from + inp.limit).join('\n'));
-      if (bytes > MAX_RANGE) deny(`Plage de ${Math.round(bytes / 1024)} Ko dans ${path.basename(f)} (lignes longues, max ${MAX_RANGE / 1000} Ko par lecture) : réduire limit. ${HELP}`);
+      if (bytes > MAX_RANGE) deny(`Plage de ${(bytes / 1000).toFixed(1)} Ko dans ${path.basename(f)} : dépasse ${MAX_RANGE / 1000} Ko par lecture ` +
+        `(lignes longues). Essayer limit=${Math.max(1, Math.floor(inp.limit * MAX_RANGE / bytes))} ou moins. ${HELP}`);
     } else if (ev.tool_name === 'Grep') {
       if (inp.output_mode === 'content' && !(inp.head_limit > 0 && inp.head_limit <= GREP_MAX)) {
         process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'allow',

@@ -7,7 +7,7 @@ Tower defense 2D en HTML/CSS/JS pur, sans build, npm ni serveur (`index.html` en
 
 ## Lecture du code
 1. Localiser : `tools/map.sh FICHIER` (carte des fonctions), `tools/map.sh -g SYMBOLE [fichier]` (définition puis usages, 30 lignes max), Grep `-n`.
-2. Lire seulement la plage utile (`Read` offset/limit). Un hook refuse la lecture intégrale d'un fichier > 12 Ko, plus de 250 lignes ou 15 Ko par lecture, `cat` sur ces fichiers, et ramène Grep à 40 lignes.
+2. Lire seulement la plage utile (`Read` offset/limit). Un hook refuse la lecture intégrale d'un fichier > 12 Ko, plus de 250 lignes ou 15 Ko par lecture (≈ 150 lignes dans les fichiers aux lignes longues), `cat` sur ces fichiers, et ramène Grep à 40 lignes.
 3. Ne pas explorer le dépôt pour « comprendre » : ce fichier et les Skills disent où chercher. Ne pas relire après un `Edit` réussi.
 
 ## Méthode
