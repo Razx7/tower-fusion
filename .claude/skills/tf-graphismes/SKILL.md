@@ -21,4 +21,4 @@ Les fichiers de dessin sont gros (models.js 41 Ko, worlds.js 48 Ko, bestiary.js 
 - Scope global partagé : deux fonctions de même nom = la dernière gagne (ex. ancien doublon `crown`). Vérifier avec `tools/map.sh -g NOM` avant d'en créer une.
 - Performance : beaucoup d'ennemis coûtent cher ; `FX.reduced` est la soupape.
 
-Vérifier par captures : `node tools/check.js --shots DOSSIER` (bureau 1100×760 et mobile 390×800), puis regarder les images.
+Vérifier : `node tools/sheet.js ennemis|boss|tours|TYPE,TYPE [--etats] [--zoom N] -o SCRATCH/x.png` (une planche légère ; `--etats` = touché, gelé, ralenti, poison, rage, bouclier). Écran réel : `node tools/check.js --shots DOSSIER`.
