@@ -60,6 +60,7 @@ function updateHud() {
 /* ---------- Boutique de tours ---------- */
 const cards = {};
 function drawIcon(cv, type, size, level) {
+  cv.oncontextrestored = () => drawIcon(cv, type, size, level);   // icône effacée par le navigateur : on la redessine
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = size * dpr; cv.height = size * dpr;
   const c = cv.getContext('2d');
@@ -74,10 +75,14 @@ function buildHeroCard(wrap) {
   card.setAttribute('aria-label', 'Gardien (gratuit, un seul)');
   card.title = 'Un gardien déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
   const cv = document.createElement('canvas');
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.width = 44 * dpr; cv.height = 44 * dpr;
-  const c = cv.getContext('2d'); c.scale(dpr, dpr);
-  drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+  const paintHero = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = 44 * dpr; cv.height = 44 * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+  };
+  paintHero();
+  cv.oncontextrestored = paintHero;
   card.appendChild(cv);
   const txt = document.createElement('div'); txt.className = 'card-text';
   txt.innerHTML = '<span class="card-name">Gardien</span><span class="card-cost">Gratuit</span>';
@@ -750,6 +755,17 @@ function step(now) {
   watchPerf(dt);
 }
 
+// Perte du contexte graphique : le navigateur efface les canvas et remet leur transformation à zéro.
+// On recalcule la mise à l'échelle et on redessine le fond et les icônes de la boutique.
+function recoverCanvases() {
+  if (!S) return;
+  canvas.width = canvas.width;     // remet le contexte à zéro avant de réappliquer l'échelle
+  resize(); buildBackground();
+  const ctx2 = canvas.getContext('2d'); ctx2.globalAlpha = 1; ctx2.globalCompositeOperation = 'source-over';
+  for (const cv of document.querySelectorAll('#shop-cards canvas')) if (cv.oncontextrestored) cv.oncontextrestored();
+  THUMBS.length = 0;               // miniatures des mondes : regénérées à la prochaine ouverture
+}
+
 function init() {
   buildShop();
   buildSpells();
@@ -858,7 +874,10 @@ function init() {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && S && !S.demo && S.mode === 'wave') openPause();
+    if (!document.hidden) recoverCanvases();     // au retour sur l'onglet, le navigateur a pu effacer les canvas
   });
+  canvas.addEventListener('contextrestored', recoverCanvases);
+  window.addEventListener('pageshow', recoverCanvases);
   window.addEventListener('pointerdown', function once() { applyMusic(); window.removeEventListener('pointerdown', once); });
 
   updateHud(); refreshShop(); refreshSpells();
