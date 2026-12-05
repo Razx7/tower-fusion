@@ -538,7 +538,7 @@ function drawEntrance(c, th, id) {
   if (id === 'void') {
     c.beginPath(); c.ellipse(4, 0, TILE * 0.36, TILE * 0.56, 0, 0, 6.283); inked(c, '#2a1650', 3);
   } else {
-    const rock = id === 'ice' ? '#a9c3db' : id === 'sand' ? '#c98a4e' : id === 'lava' ? '#4a3a40' : '#8f97a6';
+    const rock = { ice: '#a9c3db', sand: '#c98a4e', lava: '#4a3a40', jungle: '#7d8a68', beach: '#c9a46a', circus: '#a03a5a', swamp: '#5a5a3a', savanna: '#b8854a' }[id] || '#8f97a6';
     for (const [ox, oy, rr] of [[2, -TILE * 0.5, 13], [10, -TILE * 0.28, 11], [12, 0, 10], [10, TILE * 0.28, 11], [2, TILE * 0.5, 13]]) {
       circle(c, ox, oy, rr); inked(c, volume(c, ox, oy, rr, rock, 0.3, -0.3), 2);
     }
@@ -569,124 +569,10 @@ function drawVoidPortal(time) {
 }
 
 /* =====================================================================
-   CHÂTEAUX : un par monde, au bout du chemin. Ils tremblent quand un ennemi
+   CHÂTEAUX (pièces communes) : un par monde, au bout du chemin. Ils tremblent quand un ennemi
    passe et se fissurent quand il reste peu de vies.
    ===================================================================== */
-const CASTLE_ART = {
-  // ---- Prairie : château de pierre aux toits rouges ----
-  grass(c, t, k) {
-    const stone = '#c3c9d6', dark = '#9aa2b4';
-    for (const sx of [-27, 27]) castleTower(c, sx, -28, 18, 52, dark);
-    castleWall(c, -21, -24, 42, 48, stone);
-    castleBricks(c, -21, -24, 42, 48);
-    castleCrenels(c, -21, -31, 42, 5, stone);
-    for (const sx of [-27, 27]) { castleCone(c, sx, -28, 24, 24, '#e8505b'); castleWindow(c, sx, -16, 5, 8, false); }
-    castleWindow(c, 0, -14, 8, 10, false);
-    castleDoor(c, 0, 24, 18, 22, '#7a4a26');
-    // buissons fleuris au pied
-    for (const [x, cl] of [[-33, '#5aa84a'], [33, '#5aa84a']]) { c.beginPath(); c.ellipse(x, 22, 9, 6, 0, 0, 6.283); inked(c, volume(c, x, 22, 9, cl), 1.6); c.fillStyle = '#ff7aa8'; circle(c, x - 3, 20, 1.6); c.fill(); circle(c, x + 3, 22, 1.6); c.fill(); }
-    castleFlag(c, 0, -33, 30, '#ff5a6a', t);
-  },
-  // ---- Désert : palais de grès à coupole turquoise ----
-  sand(c, t, k) {
-    const sandC = '#ecd29a', dark = '#d0ae6c';
-    for (const sx of [-29, 29]) {                       // minarets
-      castleWall(c, sx - 6, -40, 12, 64, dark);
-      c.beginPath(); c.rect(sx - 8, -42, 16, 5); inked(c, sandC, 1.6);
-      c.beginPath(); c.moveTo(sx - 7, -42); c.quadraticCurveTo(sx - 8, -54, sx, -60); c.quadraticCurveTo(sx + 8, -54, sx + 7, -42); c.closePath(); inked(c, volume(c, sx, -50, 9, '#2fb6c9'), 2);
-      c.fillStyle = '#ffcb3d'; circle(c, sx, -62, 2.2); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.2; c.stroke();
-      castleWindow(c, sx, -28, 4, 9, false, true);
-    }
-    castleWall(c, -22, -20, 44, 44, sandC);
-    // frise à motifs
-    c.beginPath(); c.rect(-22, -14, 44, 5); inked(c, '#2fb6c9', 1.4);
-    c.fillStyle = '#ffcb3d'; for (let x = -18; x <= 18; x += 6) { polygon(c, x, -11.5, 1.8, 4, 0); c.fill(); }
-    // grande coupole en bulbe
-    c.beginPath(); c.moveTo(-17, -20); c.bezierCurveTo(-24, -34, -8, -42, 0, -54); c.bezierCurveTo(8, -42, 24, -34, 17, -20); c.closePath();
-    inked(c, volume(c, -2, -34, 18, '#2fb6c9', 0.5, -0.3), 2.2);
-    c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, -52); c.quadraticCurveTo(-6, -36, -10, -21); c.moveTo(0, -52); c.quadraticCurveTo(6, -36, 10, -21); c.stroke();
-    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -54); c.lineTo(0, -62); c.stroke();
-    c.beginPath(); c.arc(0, -64, 3.5, 0.4, Math.PI * 2 - 0.4); c.lineWidth = 2.2; c.strokeStyle = '#ffcb3d'; c.stroke();
-    castleDoor(c, 0, 24, 18, 24, '#8a4a22', true);
-    castleFlag(c, 29, -63, 0, '#2fb6c9', t, true);
-  },
-  // ---- Glacier : forteresse de glace aux flèches de cristal ----
-  ice(c, t, k) {
-    const ice = '#d8f0fb', dark = '#a8d2ea';
-    for (const sx of [-27, 27]) castleTower(c, sx, -28, 18, 52, dark);
-    castleWall(c, -21, -22, 42, 46, ice);
-    c.strokeStyle = 'rgba(80,150,200,0.35)'; c.lineWidth = 1;
-    for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-18 + i * 11, -20); c.lineTo(-14 + i * 11, 20); c.stroke(); }
-    castleCrenels(c, -21, -29, 42, 5, ice);
-    // neige sur les créneaux
-    c.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(-18.2 + i * 9.1, -29.5, 3.6, 1.8, 0, 0, 6.283); c.fill(); }
-    // stalactites
-    for (const [x, l] of [[-15, 7], [-6, 5], [5, 8], [14, 5]]) { c.beginPath(); c.moveTo(x - 2.5, -22); c.lineTo(x, -22 + l); c.lineTo(x + 2.5, -22); c.closePath(); inked(c, '#f2fbff', 1.2); }
-    for (const sx of [-27, 27]) {                       // flèches de cristal
-      c.beginPath(); c.moveTo(sx - 11, -28); c.lineTo(sx - 4, -44); c.lineTo(sx, -58); c.lineTo(sx + 4, -44); c.lineTo(sx + 11, -28); c.closePath();
-      const g = c.createLinearGradient(sx - 11, -58, sx + 11, -28); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#8fd8ff'); g.addColorStop(1, '#4a8cff'); inked(c, g, 2);
-      c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(sx, -58); c.lineTo(sx - 2, -30); c.stroke();
-      castleWindow(c, sx, -16, 5, 8, true, false, '#9fe8ff');
-    }
-    castleWindow(c, 0, -10, 8, 10, true, false, '#9fe8ff');
-    castleDoor(c, 0, 24, 18, 22, '#4a7ab0');
-    // cristal flottant au sommet
-    const fy = -44 + Math.sin(t * 2) * 2;
-    c.beginPath(); c.moveTo(0, fy - 9); c.lineTo(6, fy); c.lineTo(0, fy + 9); c.lineTo(-6, fy); c.closePath(); inked(c, volume(c, 0, fy, 8, '#9fe8ff'), 1.8);
-  },
-  // ---- Volcan : bastion d'obsidienne, braises et pointes ----
-  lava(c, t, k) {
-    const rock = '#4a3d45', dark = '#352a31', glow = 0.7 + 0.3 * Math.sin(t * 3);
-    for (const sx of [-27, 27]) {
-      castleTower(c, sx, -30, 18, 54, dark);
-      c.beginPath(); c.moveTo(sx - 11, -30); c.lineTo(sx - 7, -42); c.lineTo(sx - 3, -36); c.lineTo(sx, -52); c.lineTo(sx + 3, -36); c.lineTo(sx + 7, -42); c.lineTo(sx + 11, -30); c.closePath(); inked(c, '#2a2026', 2);
-      // brasero
-      c.beginPath(); c.rect(sx - 5, -60, 10, 5); inked(c, '#2a2026', 1.4);
-      const fl = Math.sin(t * 14 + sx) * 1.5;
-      c.beginPath(); c.moveTo(sx - 4, -60); c.quadraticCurveTo(sx - 5, -66, sx + fl, -72); c.quadraticCurveTo(sx + 5, -66, sx + 4, -60); c.closePath(); inked(c, '#ff8a2a', 1.4);
-      c.fillStyle = '#ffe27a'; c.beginPath(); c.ellipse(sx, -63, 2, 3, 0, 0, 6.283); c.fill();
-      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, -55); c.lineTo(sx, -50); c.stroke();
-      castleWindow(c, sx, -18, 5, 8, true, false, 'rgba(255,' + Math.round(120 + 60 * glow) + ',40,1)');
-    }
-    castleWall(c, -21, -24, 42, 48, rock);
-    // fissures de lave
-    c.strokeStyle = 'rgba(255,' + Math.round(110 + 60 * glow) + ',40,0.95)'; c.lineWidth = 1.6;
-    c.beginPath(); c.moveTo(-16, -18); c.lineTo(-11, -8); c.lineTo(-14, 2); c.moveTo(15, -10); c.lineTo(11, 0); c.lineTo(14, 10); c.stroke();
-    // créneaux en dents
-    c.beginPath(); c.moveTo(-21, -24); for (let i = 0; i < 6; i++) { c.lineTo(-21 + i * 7 + 3.5, -33); c.lineTo(-21 + (i + 1) * 7, -24); } c.closePath(); inked(c, rock, 1.8);
-    // crâne au-dessus de la porte
-    c.beginPath(); c.arc(0, -12, 5, 0, 6.283); inked(c, '#e8dcc8', 1.4);
-    c.fillStyle = INK; circle(c, -2, -12.5, 1.4); c.fill(); circle(c, 2, -12.5, 1.4); c.fill();
-    castleDoor(c, 0, 24, 18, 22, '#2a1a14');
-    c.fillStyle = 'rgba(255,140,40,' + 0.35 * glow + ')'; c.fillRect(-7, 4, 14, 18);
-  },
-  // ---- Vide : citadelle astrale qui flotte au-dessus d'un rocher ----
-  void(c, t, k) {
-    const fl = Math.sin(t * 1.6) * 2.5, wall = '#7a66c4', dark = '#5a4a9c';
-    // rocher flottant
-    c.beginPath(); c.moveTo(-34, 16); c.lineTo(34, 16); c.lineTo(22, 26); c.lineTo(8, 36); c.lineTo(-6, 32); c.lineTo(-20, 38); c.lineTo(-28, 26); c.closePath(); inked(c, '#3a2f5c', 2);
-    c.fillStyle = 'rgba(255,123,232,0.6)'; for (const [x, y] of [[-12, 26], [6, 28], [16, 21]]) { polygon(c, x, y, 2.4, 4, 0); c.fill(); }
-    c.save(); c.translate(0, fl);
-    for (const sx of [-26, 26]) {
-      castleTower(c, sx, -30, 16, 46, dark);
-      c.beginPath(); c.moveTo(sx - 10, -30); c.lineTo(sx, -50); c.lineTo(sx + 10, -30); c.closePath(); inked(c, volume(c, sx, -38, 10, '#ff7be8', 0.4), 2);
-      castleWindow(c, sx, -18, 4, 8, true, false, '#ff9cf0');
-    }
-    castleWall(c, -20, -22, 40, 38, wall);
-    castleCrenels(c, -20, -29, 40, 5, wall);
-    castleDoor(c, 0, 16, 16, 18, '#2a1d4a');
-    c.restore();
-    // anneau de runes et orbe
-    const oy = -46 + fl * 1.4;
-    c.save(); c.translate(0, oy);
-    c.strokeStyle = 'rgba(224,200,255,0.8)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, 0, 15, 5, 0, 0, 6.283); c.stroke();
-    for (let i = 0; i < 4; i++) { const a = t * 1.5 + i * 1.571; c.fillStyle = '#e0c8ff'; polygon(c, Math.cos(a) * 15, Math.sin(a) * 5, 2.2, 4, a); c.fill(); }
-    circle(c, 0, 0, 7); inked(c, volume(c, 0, 0, 7, '#ff7be8', 0.7), 1.8);
-    c.restore();
-    // éclats qui flottent autour
-    for (let i = 0; i < 3; i++) { const a = t * 0.8 + i * 2.09; c.save(); c.translate(Math.cos(a) * 38, -10 + Math.sin(a * 1.3) * 10); c.rotate(a); polygon(c, 0, 0, 3.5, 4, 0); inked(c, '#9a7ae0', 1.2); c.restore(); }
-  },
-};
+// Les dessins des châteaux (un par thème) sont dans chateaux.js
 
 // Pièces communes des châteaux
 function castleWall(c, x, y, w, h, col) {
@@ -754,6 +640,7 @@ function drawCastle(c, time) {
   upright(c, W - TILE * 0.5, e.y * TILE);
   softShadow(c, 4, 26, 44, 12, 0.4);
   c.save();
+  c.translate(-9, 24); c.scale(0.84, 0.84); c.translate(0, -24);   // un peu plus petit et décalé : le château tient dans la carte
   if (hitK > 0) { c.translate(Math.sin(time * 70) * 2.5 * hitK, 24); c.scale(1 + 0.05 * hitK, 1 - 0.07 * hitK); c.translate(0, -24); }
   (CASTLE_ART[id] || CASTLE_ART.grass)(c, time, hitK);
   castleDamage(c, ratio, time);

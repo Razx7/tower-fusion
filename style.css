@@ -141,6 +141,7 @@ button.good { background: linear-gradient(#b8ff8a, #52d65a 55%, #2fa646); color:
   box-shadow: var(--bevel), var(--lift); transition: transform .12s, filter .2s, box-shadow .12s;
 }
 .card:hover { transform: translateY(-2px); }
+.card::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -3px; height: 4px; border-radius: 4px; background: var(--tc, transparent); border: 2px solid var(--ink); box-shadow: 0 0 8px var(--tc, transparent); }
 .card.poor { filter: grayscale(.85) brightness(.72); }
 .card.poor .card-cost { color: #ffb0b0; }
 .card.armed { transform: translateY(-5px); box-shadow: var(--bevel), 0 4px 0 var(--ink), 0 0 0 3px var(--gold), 0 0 20px rgba(255,203,61,.7); }
@@ -439,3 +440,14 @@ button.play svg { width: 1.2em; height: 1.2em; fill: #0d3a1c; stroke: #fff; stro
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Boutique permanente (refonte) ---------- */
+.sec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 4px 8px; }
+.sec h3 { margin: 0; font-size: .95rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); text-shadow: var(--stroke-text, 0 2px 0 var(--ink)); }
+.sec span { font-size: .74rem; font-weight: 700; color: var(--muted); }
+.row.can { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,203,61,.25), 0 0 14px rgba(255,203,61,.18); }
+.row.locked { opacity: .82; }
+.row.tw { background: linear-gradient(90deg, color-mix(in srgb, var(--tc, #888) 22%, transparent), var(--well) 55%); }
+.row .chips { margin-top: 6px; }
+.buys { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.buys .buy { min-width: 96px; padding-top: 4px; padding-bottom: 4px; }

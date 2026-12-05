@@ -81,6 +81,11 @@ const SFX = (() => {
     sand:  { root: 175, scale: [0, 1, 4, 5, 7, 8, 11] },
     ice:   { root: 262, scale: [0, 2, 3, 7, 9, 12] },
     lava:  { root: 147, scale: [0, 1, 3, 6, 7, 10] },
+    jungle:  { root: 185, scale: [0, 2, 3, 7, 8, 12] },
+    beach:   { root: 220, scale: [0, 2, 4, 5, 7, 9, 12] },
+    circus:  { root: 233, scale: [0, 4, 7, 9, 12, 16] },
+    swamp:   { root: 131, scale: [0, 1, 5, 6, 8, 12] },
+    savanna: { root: 165, scale: [0, 2, 5, 7, 9, 12] },
     void:  { root: 165, scale: [0, 3, 5, 6, 10, 12] },
   };
   function scheduler() {

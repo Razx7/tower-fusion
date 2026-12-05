@@ -61,6 +61,11 @@ const THEMES = {
   sand:  { stage: '#d9b873', a: '#e8cb8a', b: '#e0c280', edge: '#7a4a22', p1: '#b9823f', p2: '#cb9a58', amb: 'sand', castle: ['#e2c58a', '#c9a766', '#2fb6c9'], cave: '#40290f' },
   ice:   { stage: '#cfe6f3', a: '#e6f4fb', b: '#d8edf8', edge: '#2b5e8c', p1: '#7fb9e6', p2: '#a6d6f3', amb: 'snow', castle: ['#cfe6f5', '#a9cde6', '#4aa8ff'], cave: '#1c3550' },
   lava:  { stage: '#2a1f24', a: '#41353b', b: '#3a2f34', edge: '#120809', p1: '#6e5d64', p2: '#80707a', amb: 'ember', castle: ['#59484f', '#3d3036', '#ff6a2a'], cave: '#1a0c0c' },
+  jungle:  { stage: '#2f6b3a', a: '#3f8a45', b: '#397f40', edge: '#2a3d1c', p1: '#8a6a3c', p2: '#a07f4a', amb: 'leaf', castle: ['#8f9a7a', '#6d7a5c', '#ffb02e'], cave: '#14281a' },
+  beach:   { stage: '#f2dca0', a: '#f6e5b4', b: '#f0dba5', edge: '#1f6f8f', p1: '#d9b36a', p2: '#e6c685', amb: 'sand', castle: ['#fff1d0', '#f0c9a0', '#ff6f61'], cave: '#3a2a18' },
+  circus:  { stage: '#5a2a6e', a: '#7a3d8e', b: '#70358a', edge: '#2a1236', p1: '#e8c15a', p2: '#f2d37a', amb: 'confetti', castle: ['#ff5a6a', '#f2f2f2', '#ffd23f'], cave: '#1d0f2a' },
+  swamp:   { stage: '#2f3d2a', a: '#47583a', b: '#3f4f34', edge: '#141c10', p1: '#5f5236', p2: '#74663f', amb: 'firefly', castle: ['#6b5a3c', '#4a3d28', '#b6e05a'], cave: '#0e140a' },
+  savanna: { stage: '#c9a54a', a: '#d8b660', b: '#d1ae58', edge: '#6a4a1c', p1: '#a8793a', p2: '#bd8f4c', amb: 'sand', castle: ['#d9a35a', '#b27a3a', '#ffcb3d'], cave: '#3a2410' },
   void:  { stage: '#1d1538', a: '#2a2049', b: '#2f2454', edge: '#9a6bff', p1: '#43357f', p2: '#53449a', amb: 'spark', castle: ['#6f5bb5', '#4b3c8a', '#ff7be8'], cave: '#0d0818' },
 };
 const theme = () => THEMES[WORLD.theme];
@@ -68,6 +73,8 @@ const theme = () => THEMES[WORLD.theme];
 function enemyColor(type) {
   return {
     normal: '#e8505b', rapide: '#ffd23f', resistant: '#8d99ae', volant: '#8a5ec9', regen: '#5fb85a', bouclier: '#6aa4d9', diviseur: '#c46bd6', essaim: '#d9b04a',
+    singe: '#a0663a', perroquet: '#e8402e', crabe: '#e8643a', mouette: '#f4f4f4', clown: '#ff5a8a', jongleur: '#3fa7ff', grenouille: '#5fc04a', crapaud: '#8a9a4a', hyene: '#b89a5a', rhino: '#8d8d99',
+    gorille: '#4a4a52', kraken: '#e0709a', loyal: '#c8233a', hydre: '#4aa86a', lion: '#e8a93a',
     roi: '#9b5de5', scarab: '#e0a92c', yeti: '#cfe6f5', dragon: '#e0452a', voidlord: '#7a4bd8',
   }[type] || '#fff';
 }
@@ -488,6 +495,8 @@ function drawAmbient(time, dt) {
     else if (kind === 'ember') { vx = Math.sin(time * 2 + a.ph) * 0.1; vy = -0.5 * a.s; }
     else if (kind === 'sand') { vx = 0.9 * a.s; vy = 0.05; }
     else if (kind === 'spark') { vx = Math.sin(time + a.ph) * 0.2; vy = -0.2 * a.s; }
+    else if (kind === 'confetti') { vx = Math.sin(time * 1.5 + a.ph) * 0.3; vy = 0.4 * a.s; }
+    else if (kind === 'firefly') { vx = Math.sin(time * 0.8 + a.ph) * 0.25; vy = Math.cos(time * 0.9 + a.ph * 2) * 0.2; }
     else { vx = 0.35 * a.s; vy = 0.15 + Math.sin(time + a.ph) * 0.1; }
     a.x += vx * dt; a.y += vy * dt;
     if (a.x > COLS + 0.5) a.x = -0.5; if (a.x < -0.5) a.x = COLS + 0.5;
@@ -496,6 +505,8 @@ function drawAmbient(time, dt) {
     if (kind === 'snow') { ctx.fillStyle = 'rgba(255,255,255,0.85)'; circle(ctx, x, y, 1.5 + a.s); ctx.fill(); }
     else if (kind === 'ember') { ctx.fillStyle = 'rgba(255,' + (120 + a.s * 60) + ',40,' + (0.5 + Math.sin(time * 6 + a.ph) * 0.3) + ')'; circle(ctx, x, y, 1.5 + a.s); ctx.fill(); }
     else if (kind === 'sand') { ctx.fillStyle = 'rgba(255,240,200,0.35)'; ctx.fillRect(x, y, 6 + a.s * 6, 1.2); }
+    else if (kind === 'confetti') { ctx.save(); ctx.translate(x, y); ctx.rotate(time * 3 + a.ph); ctx.fillStyle = ['#ff5a6a', '#ffd23f', '#4aa8ff', '#6fe08a'][ai % 4]; ctx.fillRect(-2.5, -1.2, 5, 2.4); ctx.restore(); }
+    else if (kind === 'firefly') { const g = 0.4 + Math.sin(time * 3 + a.ph * 5) * 0.4; ctx.fillStyle = 'rgba(210,255,110,' + g + ')'; circle(ctx, x, y, 2 + a.s); ctx.fill(); ctx.fillStyle = 'rgba(210,255,110,' + g * 0.25 + ')'; circle(ctx, x, y, 6); ctx.fill(); }
     else if (kind === 'spark') { ctx.fillStyle = 'rgba(220,180,255,' + (0.4 + Math.sin(time * 4 + a.ph) * 0.4) + ')'; polygon(ctx, x, y, 2 + a.s, 4, time); ctx.fill(); }
     else { ctx.fillStyle = a.s > 1.2 ? '#ffd6e8' : a.s > 0.8 ? '#fff6d5' : 'rgba(150,210,90,0.9)'; ctx.strokeStyle = 'rgba(42,29,63,0.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(x, y, 3.4 * a.s, 1.9 * Math.abs(Math.cos(time * 2 + a.ph)) + 0.6, time + a.ph, 0, 6.283); ctx.fill(); ctx.stroke(); }
   }

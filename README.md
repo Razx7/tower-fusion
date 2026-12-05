@@ -12,11 +12,11 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 
 ## Ce qu'il y a dedans
 
-- **5 mondes** : Prairie, Désert, Glacier, Volcan, et **Le Vide** (mode infini). Chaque monde a son décor, son chemin, ses obstacles, son ambiance (feuilles, sable, neige, braises, étincelles), sa musique et son **boss**.
+- **10 mondes** : Prairie, Désert, Glacier, Volcan, **Jungle, Plage, Cirque, Marécage, Savane**, et **Le Vide** (mode infini). Chaque monde a son décor animé, son chemin, ses obstacles, son ambiance (feuilles, sable, neige, braises, confettis, lucioles, poussière…), sa musique, son boss et son château.
 - **6 tours** : Gatling, Mortier, Glace au départ ; **Foudre** (éclair en chaîne), **Sniper** (portée immense, critiques) et **Venin** (poison) à débloquer avec des gemmes. Chacune évolue jusqu'au niveau 4 par fusion. Chaque tour peut viser la première cible, la plus solide ou la plus proche.
-- **8 ennemis + 5 boss** : Gelée, Éclaireur, Golem, Chauve-souris (vole en ligne droite), Troll (se régénère), Garde (bouclier), Mitose (se divise), Moucheron, puis un boss par monde avec un pouvoir (invoque, carapace, rage, enflamme tes tours, téléportation).
+- **18 ennemis + 10 boss** : Gelée, Éclaireur, Golem, Chauve-souris (vole en ligne droite), Troll (se régénère), Garde (bouclier), Mitose (se divise), Moucheron, puis un boss par monde avec un pouvoir (invoque, carapace, rage, enflamme tes tours, téléportation). Les 5 nouveaux mondes ont chacun 2 créatures et 1 boss : Singe voltigeur, Perroquet pirate, Roi Gorille ; Crabe cuirassé, Mouette pillarde, Kraken des sables ; Clown farceur, Jongleur bouclier, Monsieur Loyal ; Rainette bondissante, Crapaud des marais, Hydre ; Hyène rieuse, Rhinocéros, Lion d'or.
 - **Gemmes** : elles tombent des ennemis, des boss, des étoiles gagnées et du cadeau quotidien.
-- **Boutique** : 7 améliorations permanentes (or, vies, dégâts, portée, pillage, revente, gemmes), nouvelles tours, sorts, et un **coffre mystère**.
+- **Boutique** (4 onglets) : 7 améliorations permanentes avec aperçu du niveau suivant, tours (caractéristiques niveau 1 → 4), sorts à l'unité ou en pack ×3, et un **coffre mystère**. En jeu, la barre d'achat colore chaque tour et indique l'or qui manque.
 - **4 sorts** : Météore, Gel total, Pluie d'or, Réparation.
 - **Fusion hybride** : deux tours **différentes de niveau 3** glissées l'une sur l'autre donnent une tour spéciale. 4 recettes : Glace + Foudre = **Tempête**, Mortier + Venin = **Peste**, Gatling + Sniper = **Rail**, Venin + Foudre = **Tesla**. Le **Livre des recettes** (menu) garde les recettes découvertes ; chaque première découverte donne des gemmes.
 - **Gardien** : un héros gratuit, déplaçable en le glissant. Il tire, gagne de l'expérience pendant la partie (niveau 5 max) et a une capacité à recharge (onde de choc qui fige les ennemis dès le niveau 3). Touche-le ou `H` pour l'utiliser.
@@ -44,7 +44,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, gardien).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
-- `scenery.js`, `worlds.js` : décors animés des 5 mondes et leurs châteaux.
+- `scenery.js`, `worlds.js`, `mondes2.js` : décors animés des 10 mondes ; `chateaux.js` : un château dessiné par monde ; `bestiary2.js` : créatures des 5 nouveaux mondes.
 - `ui.js` : interface, écrans, saisie souris et tactile.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.
 - `audio.js` : sons et musique (Web Audio).
