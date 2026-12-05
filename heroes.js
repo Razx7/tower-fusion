@@ -102,7 +102,9 @@ function buyHero(id) {
 
 /* ---------- Dessin ---------- */
 function drawHeroFigure(c, x, y, s, level, angle, time, flash, lvFx, id) {
-  const d = heroDef(id || curHeroId()), L = d.look, col = d.color, bob = Math.sin(time * 3) * s * 0.012, OUT = '#2b2433';
+  const d = heroDef(id || curHeroId());
+  if (HERO_ART[d.id]) return hgFrame(c, x, y, s, level, angle, time, flash, lvFx, d, HERO_ART[d.id]);
+  const L = d.look, col = d.color, bob = Math.sin(time * 3) * s * 0.012, OUT = '#2b2433';
   c.fillStyle = 'rgba(' + hexRgb(col) + ',' + (0.14 + level * 0.04 + Math.sin(time * 3) * 0.04) + ')';
   c.beginPath(); c.ellipse(x, y + s * 0.2, s * (0.4 + level * 0.025), s * 0.17, 0, 0, 6.283); c.fill();
   if (lvFx > 0) { c.strokeStyle = 'rgba(255,240,150,' + lvFx + ')'; c.lineWidth = 3; circle(c, x, y, s * (0.9 - lvFx * 0.35)); c.stroke(); }
