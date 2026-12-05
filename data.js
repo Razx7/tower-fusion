@@ -232,7 +232,9 @@ const CONFIG = {
     heros:  [{ n: 2, desc: 'Gardien : +25 % de dégâts, −15 % de recharge', mods: { hero: 0.25, heroCd: 0.15 } }, { n: 3, desc: 'Gardien : expérience ×2', mods: { heroXp: 1 } }],
     soin:   [{ n: 2, desc: '+1 vie à la fin de chaque vague', mods: { regen: 1 } }],
   },
-  cardEvery: 3,          // une carte à choisir toutes les N vagues
+  cardEvery: 3,
+  // Vague risquée : proposée avant certaines vagues (n % every === offset), jamais sur un boss ni la dernière vague
+  risk: { every: 3, offset: 2, count: 1.5, hp: 1.35, gold: 40, goldPerWave: 12, gems: 2, score: 2 },          // une carte à choisir toutes les N vagues
   rerollCost: 2,         // gemmes pour relancer les 3 propositions (une fois par choix)
 
   // Héros : un gardien déplaçable qui gagne de l'expérience pendant la partie (niveau 1 à 5)

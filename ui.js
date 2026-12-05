@@ -41,12 +41,12 @@ function updateHud() {
   if (S.mode === 'build') {
     btn.disabled = false;
     const boss = isBossWave(WORLD, next);
-    btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next;
+    btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next + (riskAvailable(next) ? ' · risque ?' : '');
     nw.textContent = waveSummary(WORLD, next) + (boss ? ' · ' + CONFIG.enemies[WORLD.boss].name : '');
     nw.className = boss ? 'boss' : '';
   } else {
     btn.disabled = true;
-    btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
+    btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
     nw.textContent = '';
   }
   $('btn-speed').textContent = '×' + S.speed;
@@ -227,7 +227,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'risk', 'how', 'pause', 'end'];
 let currentScreen = 'menu';
 function show(name) {
   currentScreen = name;
@@ -239,6 +239,17 @@ function show(name) {
   if (name === 'ach') renderAch();
   if (name === 'recipes') renderRecipes();
 }
+/* ---------- Choix de chemin (vague risquée) ---------- */
+function requestWave() {
+  if (!S || S.mode !== 'build' || S.paused) return;
+  const n = S.wave + 1;
+  if (!riskAvailable(n)) { startWave(); return; }
+  const r = CONFIG.risk, rg = r.gold + r.goldPerWave * n;
+  $('risk-info').innerHTML = '<b>Normale</b> : ' + waveSummary(WORLD, n) + '.<br><b>Risquée</b> : +' + Math.round((r.count - 1) * 100) + ' % d\'ennemis, +' + Math.round((r.hp - 1) * 100) + ' % de vie. Récompense : <b>+' + rg + ' or, +' + r.gems + ' gemmes</b> et score ×' + r.score + '.';
+  S.paused = true; drag = null; updateHud(); show('risk');
+}
+function chooseWave(risky) { S.paused = false; hideScreens(); startWave(risky); }
+
 /* ---------- Cartes bonus ---------- */
 function openCardChoice() {
   if (!S || S.demo || S.cardOffer) return;
@@ -669,7 +680,10 @@ function init() {
   $('btn-sound').addEventListener('click', cycleSound);
   $('btn-sound3').addEventListener('click', cycleSound);
 
-  $('btn-wave').addEventListener('click', () => { SFX.play('click'); startWave(); });
+  $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
+  $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
+  $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
+  $('btn-risk-cancel').addEventListener('click', () => { SFX.play('click'); S.paused = false; hideScreens(); updateHud(); });
   $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });
   $('btn-pause').addEventListener('click', () => { if (S && S.cardOffer) return; SFX.play('click'); if (S && S.paused && currentScreen === 'pause') closePause(); else openPause(); });
@@ -703,13 +717,14 @@ function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (currentScreen === 'pause') closePause();
+      else if (currentScreen === 'risk') $('btn-risk-cancel').click();
       else if (currentScreen && currentScreen !== 'menu' && currentScreen !== 'end') show(S && !S.demo ? currentScreen : 'menu');
       else if (S) { S.armed = null; S.casting = null; refreshShop(); refreshSpells(); hideInfo(); }
       return;
     }
     if (!canPlay()) return;
     const k = e.key.toLowerCase();
-    if (k === ' ' || k === 'enter') { e.preventDefault(); startWave(); }
+    if (k === ' ' || k === 'enter') { e.preventDefault(); requestWave(); }
     else if (k === 'p') openPause();
     else if (k === 'f') $('btn-speed').click();
     else if (k === 'h') { if (S.hero) castHero(); else { S.armed = S.armed === 'hero' ? null : 'hero'; refreshShop(); } }

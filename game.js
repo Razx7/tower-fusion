@@ -68,7 +68,7 @@ function newGame(worldIdx, demo, opts) {
     mode: demo ? 'menu' : 'build', demo: !!demo,
     gold: CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0),
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
-    time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
+    risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
     hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
     enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
@@ -129,9 +129,15 @@ function refreshTowerStats(t) {
    ===================================================================== */
 const totalWaves = () => WORLD.waves;
 
-function startWave() {
+// Une vague peut être proposée en version risquée (plus dure, meilleure récompense)
+function riskAvailable(n) {
+  const r = CONFIG.risk;
+  return !!S && !S.demo && n >= r.offset && n % r.every === r.offset % r.every && !isBossWave(WORLD, n) && n < totalWaves();
+}
+function startWave(risky) {
   if (!S || S.mode !== 'build' || S.wave >= totalWaves()) return;
   S.wave++;
+  S.risk = !!risky && riskAvailable(S.wave);
   S.mode = 'wave';
   S.waveTime = 0;
   S.spawnQueue = [];
@@ -139,11 +145,13 @@ function startWave() {
   let t = 0;
   for (const g of groups) {
     t += g.delay || 0;
-    for (let i = 0; i < g.count; i++) { S.spawnQueue.push({ time: t, type: g.type }); t += g.interval; }
+    const count = S.risk && !CONFIG.enemies[g.type].boss ? Math.ceil(g.count * CONFIG.risk.count) : g.count;
+    for (let i = 0; i < count; i++) { S.spawnQueue.push({ time: t, type: g.type }); t += g.interval; }
   }
   S.spawnQueue.sort((a, b) => a.time - b.time);
   const boss = groups.some((g) => CONFIG.enemies[g.type].boss);
   if (boss) { toast('Attention : un boss approche !', 'warn'); SFX.play('boss'); S.shake = 0.5; }
+  else if (S.risk) { toast('Vague RISQUÉE ' + S.wave + ' !', 'warn'); SFX.play('boss'); }
   else { toast('Vague ' + S.wave); SFX.play('wave'); }
   updateHud();
 }
@@ -156,6 +164,7 @@ function spawnEnemy(type, opts) {
   else {
     scale = 1 + WORLD.hpGrowth * (S.wave - 1);
     if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
+    if (S.risk) scale *= CONFIG.risk.hp;
   }
   if (S.demo) scale = 0.3;
   const hp = Math.round(def.hp * scale);
@@ -191,6 +200,14 @@ function endWave() {
   S.gold += bonus;
   S.score += CONFIG.scorePerWave * S.wave;
   S.wavesDone++;
+  let riskText = '';
+  if (S.risk && !S.demo) {
+    const r = CONFIG.risk, rg = r.gold + r.goldPerWave * S.wave;
+    S.gold += rg; S.score += CONFIG.scorePerWave * S.wave * r.score;
+    addGems(r.gems); S.gemsRun += r.gems;
+    riskText = ' · risque réussi : +' + rg + ' or, +' + r.gems + ' gemmes';
+  }
+  S.risk = false;
   if (!S.demo && S.wave % 5 === 0) { addGems(3); S.gemsRun += 3; addText(PATH_PTS[PATH_PTS.length - 1].x - 1, PATH_PTS[PATH_PTS.length - 1].y, '+3', '#7ff3ff'); SFX.play('gem'); }
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 900 + i * 1900));
@@ -198,7 +215,7 @@ function endWave() {
   S.mode = 'build';
   S.autoTimer = 2.2;
   if (mod('regen') && S.lives < S.maxLives) S.lives = Math.min(S.maxLives, S.lives + mod('regen'));
-  toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or');
+  toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or' + riskText, riskText ? 'gem' : '');
   if (S.wave % CONFIG.cardEvery === 0 && !S.demo) {
     const run = S;
     setTimeout(() => { if (S === run && S.mode === 'build' && !S.paused) openCardChoice(); }, 1100);

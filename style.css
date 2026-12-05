@@ -266,3 +266,7 @@ button.ghost { background: transparent; border-color: var(--line); }
 #card-owned ul { margin: 4px 0 0; padding-left: 18px; }
 #card-owned li.soft { opacity: .6; }
 @media (max-width: 640px) { #card-choices { flex-direction: column; align-items: stretch; } .bcard { max-width: none; min-height: 0; flex-basis: auto; } }
+
+/* ---------- Vague risquée ---------- */
+button.danger { background: linear-gradient(180deg, #ff6a5a, #b3261e); border-color: #ffb0a6; color: #fff; }
+.panel.risk p { margin: 0 0 12px; line-height: 1.45; }
