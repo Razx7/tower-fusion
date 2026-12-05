@@ -44,7 +44,10 @@ function updateHud() {
     btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next + (riskAvailable(next) ? ' · risque ?' : '');
     nw.textContent = waveSummary(WORLD, next) + (boss ? ' · ' + CONFIG.enemies[WORLD.boss].name : '');
     nw.className = boss ? 'boss' : '';
+    btn.classList.toggle('boss', boss);
+    btn.classList.toggle('ready', !S.demo && !S.paused);
   } else {
+    btn.classList.remove('boss', 'ready');
     btn.disabled = true;
     btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
     nw.textContent = '';
@@ -189,11 +192,47 @@ function onSpell(id) {
 
 /* ---------- Panneau d'infos d'une tour ---------- */
 const MODE_LABEL = { first: 'première', strong: 'plus solide', close: 'plus proche' };
+/* Titre du panneau : nom + étoiles de niveau */
+function infoTitle(name, level, max) {
+  const el = $('info-title');
+  el.textContent = name;
+  if (level) {
+    const st = document.createElement('span'); st.className = 'lvl-stars';
+    st.setAttribute('aria-label', 'niveau ' + level + ' sur ' + max);
+    for (let n = 1; n <= max; n++) { const i = document.createElement('i'); if (n <= level) i.className = 'on'; st.appendChild(i); }
+    el.appendChild(st);
+  }
+}
+/* Statistiques en pastilles : [libellé, valeur, classe] */
+function infoChips(list) {
+  const box = $('info-stats');
+  box.textContent = '';
+  for (const [lbl, val, cls] of list) {
+    const c = document.createElement('span'); c.className = 'chip' + (cls ? ' ' + cls : '');
+    c.textContent = lbl + ' ';
+    const b = document.createElement('b'); b.textContent = val; c.appendChild(b);
+    box.appendChild(c);
+  }
+}
+function infoIcon(paint) {
+  const cv = $('info-icon');
+  const draw = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3), size = 56;
+    cv.width = size * dpr; cv.height = size * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    paint(c, size);
+  };
+  draw();
+  cv.oncontextrestored = draw;
+}
 function showHeroInfo(h) {
   S.selected = h;
   const st = h.st, need = h.level < CONFIG.hero.maxLevel ? CONFIG.hero.xpToLevel[h.level - 1] : 0;
-  $('info-title').textContent = CONFIG.hero.name + ' — niveau ' + h.level + (h.level >= CONFIG.hero.maxLevel ? ' (MAX)' : '');
-  $('info-stats').textContent = 'Dégâts ' + Math.round(st.damage) + ' · ' + (1 / st.rate).toFixed(1) + ' coups/s · Portée ' + st.range.toFixed(1) + (need ? ' · XP ' + h.xp + '/' + need : '');
+  infoTitle(CONFIG.hero.name, h.level, CONFIG.hero.maxLevel);
+  const chips = [['Dégâts', Math.round(st.damage)], ['Coups/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]];
+  if (need) chips.push(['XP', h.xp + '/' + need, 'xp']);
+  infoChips(chips);
+  infoIcon((c, s) => drawHero(c, s / 2, s / 2 - 2, s * 1.05, h.level, -Math.PI / 4, 0.4, 0, 0));
   $('info-hint').textContent = CONFIG.hero.ability.name + ' : ' + Math.round(st.abDamage) + ' dégâts autour de lui (rayon ' + st.abRadius + ')' + (st.abFreeze ? ', fige ' + st.abFreeze + ' s' : '') + ', recharge ' + st.abCd + ' s. Glisse-le pour le déplacer.';
   $('btn-sell').hidden = true; $('btn-mode').hidden = true;
   $('tower-info').hidden = false;
@@ -203,24 +242,25 @@ function showInfo(t) {
   $('btn-sell').hidden = false; $('btn-mode').hidden = false;
   S.selected = t;
   const def = towerDef(t.type), st = t.st;
-  $('info-title').textContent = t.hybrid ? def.name + ' — hybride' : def.name + ' — niveau ' + t.level + (t.level >= CONFIG.maxLevel ? ' (MAX)' : '');
-  let stats = '';
-  if (st.damage) stats += 'Dégâts ' + Math.round(st.damage);
-  stats += ' · ' + (1 / st.rate).toFixed(1) + ' tirs/s · Portée ' + st.range.toFixed(1);
-  if (st.splash) stats += ' · Zone ' + st.splash;
-  if (st.slow) stats += ' · Ralentit ' + Math.round(st.slow * 100) + ' %';
-  if (st.chain) stats += ' · Chaîne ' + st.chain;
-  if (st.crit) stats += ' · Critique ' + Math.round(st.crit * 100) + ' %';
-  if (st.dps) stats += ' · Poison ' + Math.round(st.dps) + '/s';
-  if (st.freeze) stats += ' · Fige ' + st.freeze + ' s';
-  $('info-stats').textContent = stats;
+  infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.hybrid ? 0 : t.level, CONFIG.maxLevel);
+  const chips = [];
+  if (st.damage) chips.push(['Dégâts', Math.round(st.damage)]);
+  chips.push(['Tirs/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]);
+  if (st.splash) chips.push(['Zone', st.splash]);
+  if (st.slow) chips.push(['Ralentit', Math.round(st.slow * 100) + ' %']);
+  if (st.chain) chips.push(['Chaîne', st.chain]);
+  if (st.crit) chips.push(['Critique', Math.round(st.crit * 100) + ' %']);
+  if (st.dps) chips.push(['Poison', Math.round(st.dps) + '/s']);
+  if (st.freeze) chips.push(['Fige', st.freeze + ' s']);
+  infoChips(chips);
+  infoIcon((c, s) => drawTower(c, t.type, t.level, s / 2, s / 2, s * 1.04, -Math.PI / 4, 0.4, 0, false));
   let hint = t.level < CONFIG.maxLevel
     ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
     : 'Niveau maximum atteint.';
   if (t.hybrid) hint = def.description;
   else if (t.level === 3) hint += ' Ou sur une autre tour de niveau 3 pour tenter une fusion hybride (voir Recettes).';
   $('info-hint').textContent = hint;
-  $('btn-sell').textContent = 'Vendre +' + sellValue(t);
+  $('btn-sell').innerHTML = 'Vendre <i class="coin"></i>+' + sellValue(t);
   $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
   $('tower-info').hidden = false;
 }
@@ -415,7 +455,7 @@ function renderWorlds() {
   CONFIG.worlds.forEach((w, i) => {
     const rec = worldRec(w.id), locked = !worldUnlocked(i);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'world' + (locked ? ' locked' : '');
+    b.type = 'button'; b.className = 'world' + (locked ? ' locked' : '') + (rec.stars >= 3 ? ' perfect' : '');
     const cv = document.createElement('canvas'); cv.width = 360; cv.height = 288;
     cv.getContext('2d').drawImage(makeThumb(i), 0, 0);
     b.appendChild(cv);
