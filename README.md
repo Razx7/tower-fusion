@@ -56,6 +56,7 @@ Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
 ### Outils de travail (`tools/`, nécessitent Node et Playwright)
 
 - `node tools/check.js [--shots DOSSIER]` : charge le jeu (bureau et mobile), joue 20 s, signale les erreurs, captures en option.
+- `index.html?test` : mode test, tous les mondes sont débloqués (sauvegarde intacte).
 - `node tools/bot.js` : un bot joue chaque monde pour juger la difficulté.
 - `node tools/sheet.js ennemis|boss|tours|TYPE,TYPE [--etats] [--zoom N] [-o fichier.png]` : planche des modèles pour vérifier un dessin (sans `-o`, image dans le dossier temporaire du système ; type inconnu = erreur).
 - `tools/map.sh [fichier.js]` : liste les fonctions et objets avec leur numéro de ligne ; `tools/map.sh -g MOT [fichier.js]` : où un symbole est défini puis utilisé (30 lignes max).

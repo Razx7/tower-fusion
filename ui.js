@@ -838,6 +838,7 @@ function recoverCanvases() {
 }
 
 function init() {
+  if (TEST_MODE) { const b = document.createElement('div'); b.textContent = 'MODE TEST : tous les mondes débloqués'; b.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;padding:3px 12px;border-radius:12px;background:#ffcb3d;color:#4a2600;font:900 .72rem sans-serif;border:2px solid #2a1d3f;pointer-events:none'; document.body.appendChild(b); }
   buildShop();
   buildSpells();
   newGame(0, true);

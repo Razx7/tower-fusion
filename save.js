@@ -54,7 +54,9 @@ const upLevel = (id) => SAVE.up[id] || 0;
 const upBonus = (id) => upLevel(id) * CONFIG.upgrades[id].per;
 const worldRec = (id) => SAVE.worlds[id] || (SAVE.worlds[id] = { stars: 0, best: 0 });
 function addGems(n) { SAVE.gems = Math.max(0, SAVE.gems + n); saveSoon(); }
-function worldUnlocked(i) { return i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
+// Mode test : ouvrir index.html?test débloque tous les mondes (la sauvegarde n'est pas modifiée)
+const TEST_MODE = /[?&]test(=1|=true)?(&|$)/.test(location.search);
+function worldUnlocked(i) { return TEST_MODE || i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
 function towerUnlocked(type) { return !!SAVE.towers[type]; }
 // Le mode infini (Le Vide) ne donne pas d'étoiles : on l'exclut, même si une ancienne sauvegarde en contient une
 const starWorlds = () => CONFIG.worlds.filter((w) => w.waves !== Infinity);
