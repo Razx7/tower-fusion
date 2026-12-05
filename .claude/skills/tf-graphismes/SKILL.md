@@ -5,11 +5,11 @@ description: Tower Fusion — dessin sur canvas (gfx.js, models.js, bestiary.js,
 
 # Graphismes — où est quoi
 
-Les fichiers de dessin sont gros (models.js 41 Ko, worlds.js 48 Ko, bestiary.js 28 Ko, render.js 29 Ko) : `tools/map.sh FICHIER` puis lecture de la seule fonction visée.
+Les fichiers de dessin sont gros (models.js 41 Ko, worlds.js 48 Ko, bestiary.js 60 Ko, render.js 29 Ko) : `tools/map.sh FICHIER` puis lecture de la seule fonction visée.
 
 - `gfx.js` : contour `INK`, ombres douces (sprite en cache `SHADOW_SPRITE`), réglages `FX` (effets réduits, secousses). `shade()` renvoie une couleur hex : on peut l'appliquer plusieurs fois.
 - `models.js` : toutes les tours. Gatling (`drawGatling`) + `drawModelTower` et `TOWER_HEADS` pour les autres et les 4 hybrides, qui partagent le socle (violet prismatique et gemme pour un hybride). Aussi la Gelée (`drawSlime`) et les mascottes du menu. `drawTower` (render.js) ne fait qu'aiguiller vers `drawGatling` / `drawModelTower`.
-- `bestiary.js` : tous les autres ennemis et les boss dans `ENEMY_ART`, barre de vie `drawHpBar`. `drawEnemy` (render.js) appelle `ENEMY_ART[t](c, {r, time, ph, dx, dy, ang, f, walk, hit, frozen, col, e, u, lw, k})` ; `e.face` garde la dernière direction.
+- `bestiary.js` : tous les autres ennemis et les boss dans `ENEMY_ART`, barre de vie `drawHpBar`. Outils communs préfixés `bz` (aussi utilisés par la Gelée) : `bzBody` (volume + ombre propre + liseré + contour), `bzEye` (œil qui cligne, suit la direction, `tilt` fâché, `lid` mi-clos, `glow`), `bzMouth`, `bzGloss`, `bzFuzz` (fourrure), `bzStrands`, `bzGlow`, `bzMetal`, `bzBlush`. `bzLite()` = détails allégés si `FX.reduced` ou plus de 30 ennemis (`bzBusy`, mis à jour par `drawEnemy`). `drawEnemy` (render.js) appelle `ENEMY_ART[t](c, {r, time, ph, dx, dy, ang, f, walk, hit, frozen, col, e, u, lw, k})` ; `e.face` garde la dernière direction.
 - `scenery.js` : décor animé de la Prairie.
 - `worlds.js` : décors des 4 autres mondes, registre `SCENES`, entrée, un château par monde dans `CASTLE_ART` (tremble via `S.castleHitAt`, se fissure selon `S.lives / S.maxLives`).
 - `render.js` : fond mis en cache dans `bgCanvas` (`buildBackground`), `THEMES`, `computeLayout()` / `applyLayout()`, effets. Seul le Gardien (`drawHero`) reste dans l'ancien style.

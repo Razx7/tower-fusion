@@ -164,6 +164,7 @@ function drawHero(c, x, y, s, level, angle, time, flash, lvFx) {
    ENNEMIS
    ===================================================================== */
 function drawEnemy(c, e, time) {
+  bzBusy = S.enemies.length > 30;
   const r = e.def.radius * TILE;
   const col = enemyColor(e.type);
   const [dx, dy] = toLocalDir(e.dx, e.dy), ang = Math.atan2(dy, dx);
