@@ -56,6 +56,13 @@ const worldRec = (id) => SAVE.worlds[id] || (SAVE.worlds[id] = { stars: 0, best:
 function addGems(n) { SAVE.gems = Math.max(0, SAVE.gems + n); saveSoon(); }
 // Mode test : ouvrir index.html?test débloque tous les mondes (la sauvegarde n'est pas modifiée)
 const TEST_MODE = /[?&]test(=1|=true)?(&|$)/.test(location.search);
+// Niveaux de difficulté finis : 0 aucun, 1 Normal, 2 Difficile, 3 Cauchemar (anciennes sauvegardes : Normal fini si une étoile)
+function tierCleared(id) { const r = SAVE.worlds[id] || {}; return r.tier || (r.stars > 0 ? 1 : 0); }
+function tierUnlocked(i, t) {
+  const w = CONFIG.worlds[i];
+  if (!worldUnlocked(i) || (t > 0 && w.waves === Infinity)) return false;
+  return TEST_MODE || t === 0 || tierCleared(w.id) >= t;
+}
 function worldUnlocked(i) { return TEST_MODE || i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
 function towerUnlocked(type) { return !!SAVE.towers[type]; }
 // Le mode infini (Le Vide) ne donne pas d'étoiles : on l'exclut, même si une ancienne sauvegarde en contient une

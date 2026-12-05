@@ -451,3 +451,13 @@ button.play svg { width: 1.2em; height: 1.2em; fill: #0d3a1c; stroke: #fff; stro
 .row .chips { margin-top: 6px; }
 .buys { display: flex; flex-direction: column; gap: 5px; flex: none; }
 .buys .buy { min-width: 96px; padding-top: 4px; padding-bottom: 4px; }
+
+/* ---------- Niveaux de difficulté ---------- */
+#tier-badge { position: fixed; top: 62px; left: 10px; z-index: 40; padding: 2px 12px; border-radius: 12px; border: 2px solid var(--ink); color: #2a1d3f; font: 900 .72rem var(--font); text-transform: uppercase; letter-spacing: .06em; pointer-events: none; box-shadow: 0 2px 0 var(--ink); }
+#tier-badge[hidden] { display: none; }
+button.tier { display: flex; flex-direction: column; gap: 2px; align-items: center; border-color: var(--ink); box-shadow: var(--bevel), 0 4px 0 var(--ink), inset 0 0 0 3px var(--tc); }
+button.tier small { font-size: .74rem; font-weight: 700; opacity: .9; }
+button.tier.locked { filter: grayscale(.8) brightness(.7); }
+.w-tiers { display: flex; gap: 6px; margin-top: 6px; }
+.w-tiers i { font-style: normal; font-size: .68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; border: 2px solid var(--ink); background: var(--well); color: var(--muted); }
+.w-tiers i.on { background: var(--tc); color: #2a1d3f; }

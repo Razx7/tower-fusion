@@ -19,6 +19,13 @@ const CONFIG = {
   waveBonusGoldPerWave: 5,
   scorePerWave: 100,
   scorePerLifeAtVictory: 50,
+  // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
+  // hp : vie des ennemis (boss compris) · count : nombre d'ennemis · speed : vitesse · lives : vies · gold : or par ennemi · gems : gemmes gagnées
+  tiers: [
+    { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    count: 1,   speed: 1,    lives: 1,   gold: 1,    gems: 1 },
+    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, count: 1.25, speed: 1.08, lives: 0.8, gold: 1.1,  gems: 1.6 },
+    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  count: 1.6, speed: 1.16, lives: 0.5, gold: 1.2,  gems: 3 },
+  ],
 
   towers: {
     rapide: {
@@ -326,6 +333,8 @@ const ACHIEVEMENTS = [
   { id: 'm10',   name: 'Alchimiste',      desc: 'Réaliser 10 fusions',      goal: 10,   gems: 5,  prog: (s) => s.stats.merges },
   { id: 'm60',   name: 'Maître fusionneur', desc: 'Réaliser 60 fusions',    goal: 60,   gems: 15, prog: (s) => s.stats.merges },
   { id: 'l4',    name: 'Tour légendaire', desc: 'Créer une tour niveau 4',  goal: 1,    gems: 10, prog: (s) => s.stats.lvl4 },
+  { id: 'hard3', name: 'Dur à cuire',     desc: 'Finir 3 mondes en Difficile', goal: 3,  gems: 30, prog: (s) => CONFIG.worlds.filter((w) => ((s.worlds[w.id] || {}).tier || 0) >= 2).length },
+  { id: 'night1', name: 'Cauchemar',      desc: 'Finir un monde en Cauchemar', goal: 1,  gems: 50, prog: (s) => CONFIG.worlds.filter((w) => ((s.worlds[w.id] || {}).tier || 0) >= 3).length },
   { id: 'l5',    name: 'Ascension',       desc: 'Créer une tour 5 étoiles', goal: 1,    gems: 25, prog: (s) => s.stats.lvl5 || 0 },
   { id: 'w1',    name: 'Première victoire', desc: 'Gagner un monde',        goal: 1,    gems: 10, prog: (s) => s.stats.wins },
   { id: 'w4',    name: 'Conquérant',      desc: 'Terminer les 9 mondes',    goal: 9,    gems: 60, prog: (s) => CONFIG.worlds.filter((w) => w.waves !== Infinity).filter((w) => (s.worlds[w.id] || {}).stars > 0).length },

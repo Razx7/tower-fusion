@@ -68,11 +68,12 @@ function newGame(worldIdx, demo, opts) {
   applyLayout(computeLayout());
   setWorld(worldIdx);
   const rules = opts.daily ? opts.daily.rule : {};
-  const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1)));
+  const tier = opts.daily || demo ? 0 : (opts.tier || 0), T = CONFIG.tiers[tier];
+  const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1) * T.lives));
   S = {
     mode: demo ? 'menu' : 'build', demo: !!demo,
     gold: Math.round((CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0)) * (rules.goldMul || 1)),
-    daily: opts.daily || null, rules,
+    daily: opts.daily || null, rules, tier, T,
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
@@ -152,7 +153,9 @@ function startWave(risky) {
   let t = 0;
   for (const g of groups) {
     t += g.delay || 0;
-    const count = S.risk && !CONFIG.enemies[g.type].boss ? Math.ceil(g.count * CONFIG.risk.count) : g.count;
+    const isBoss = CONFIG.enemies[g.type].boss;
+    let count = isBoss ? g.count : Math.ceil(g.count * S.T.count);
+    if (S.risk && !isBoss) count = Math.ceil(count * CONFIG.risk.count);
     for (let i = 0; i < count; i++) { S.spawnQueue.push({ time: t, type: g.type }); t += g.interval; }
   }
   S.spawnQueue.sort((a, b) => a.time - b.time);
@@ -174,6 +177,7 @@ function spawnEnemy(type, opts) {
     if (S.risk) scale *= CONFIG.risk.hp;
   }
   if (S.rules.hpMul) scale *= S.rules.hpMul;
+  if (S.T && S.T.hp !== 1 && !S.demo) scale *= S.T.hp;
   if (S.demo) scale = 0.3;
   const hp = Math.round(def.hp * scale);
   const e = {
@@ -264,22 +268,28 @@ function endGame(win) {
     const ratio = S.lives / S.maxLives;
     stars = ratio >= 0.9 ? 3 : ratio >= 0.5 ? 2 : 1;
     S.score += S.lives * CONFIG.scorePerLifeAtVictory;
-    newStars = Math.max(0, stars - rec.stars);
-    gemsBonus = newStars ? newStars * WORLD.gemsStar : 3;
-    rec.stars = Math.max(rec.stars, stars);
+    const prevTier = tierCleared(WORLD.id);
+    if (S.tier === 0) {
+      newStars = Math.max(0, stars - rec.stars);
+      gemsBonus = newStars ? newStars * WORLD.gemsStar : 3;
+      rec.stars = Math.max(rec.stars, stars);
+    } else {                                    // Difficile / Cauchemar : grosse prime la première fois
+      gemsBonus = Math.round((prevTier <= S.tier ? WORLD.gemsStar * 3 : 3) * S.T.gems);
+    }
+    if (!endless) rec.tier = Math.max(prevTier, S.tier + 1);
     SAVE.stats.wins++;
     addGems(gemsBonus);
   }
   // Record : plus de vagues en mode infini, meilleur score sinon
-  const result = endless ? S.wavesDone : S.score;
-  const isRecord = result > rec.best;
-  if (isRecord) rec.best = result;
+  const result = endless ? S.wavesDone : S.score, bk = S.tier ? 'best' + S.tier : 'best';
+  const isRecord = result > (rec[bk] || 0);
+  if (isRecord) rec[bk] = result;
   saveNow();
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1500 + i * 1900));
   SFX.play(win ? 'win' : 'lose');
   updateHud(); refreshShop();
-  showEnd({ win, stars, newStars, gemsBonus, gemsRun: S.gemsRun, score: S.score, isRecord, endless, wavesDone: S.wavesDone, best: rec.best, killsRun: S.killsRun });
+  showEnd({ win, stars, newStars, gemsBonus, gemsRun: S.gemsRun, score: S.score, isRecord, endless, wavesDone: S.wavesDone, best: rec[bk] || 0, killsRun: S.killsRun });
 }
 
 /* =====================================================================
@@ -311,7 +321,7 @@ function update(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     const frozen = e.frozenUntil > S.time;
-    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1);
+    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1) * S.T.speed;
     if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
@@ -657,7 +667,7 @@ function kill(e) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4) });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
+  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold;
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
   if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));

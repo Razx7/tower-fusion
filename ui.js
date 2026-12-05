@@ -286,7 +286,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'risk', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'risk', 'how', 'pause', 'end'];
 let currentScreen = 'menu';
 function show(name) {
   currentScreen = name;
@@ -475,7 +475,7 @@ function renderWorlds() {
     b.appendChild(cv);
     const body = document.createElement('div'); body.className = 'w-body';
     const stars = w.waves === Infinity ? '' : '<span class="w-stars">' + [1, 2, 3].map((n) => '<i class="' + (rec.stars >= n ? 'on' : '') + '"></i>').join('') + '</span>';
-    body.innerHTML = '<h3></h3><p></p><div class="w-foot"><span class="w-best"></span>' + stars + '</div>';
+    body.innerHTML = '<h3></h3><p></p><div class="w-foot"><span class="w-best"></span>' + stars + '</div>' + (w.waves === Infinity ? '' : '<div class="w-tiers">' + CONFIG.tiers.slice(1).map((T, k) => '<i class="' + (tierCleared(w.id) > k + 1 ? 'on' : '') + '" style="--tc:' + T.color + '">' + T.name + '</i>').join('') + '</div>');
     body.querySelector('h3').textContent = w.name;
     body.querySelector('p').textContent = w.blurb;
     body.querySelector('.w-best').textContent = w.waves === Infinity
@@ -485,10 +485,30 @@ function renderWorlds() {
     b.addEventListener('click', () => {
       SFX.play('click');
       if (locked) { toast('Termine « ' + CONFIG.worlds[i - 1].name + ' » pour débloquer ce monde', 'warn'); return; }
-      startRun(i);
+      if (tierCleared(w.id) >= 1 && w.waves !== Infinity || (TEST_MODE && w.waves !== Infinity)) openTier(i); else startRun(i);
     });
     grid.appendChild(b);
   });
+}
+
+// Choix de la difficulté d'un monde (Normal toujours ouvert ; Difficile et Cauchemar à débloquer)
+function openTier(i) {
+  const w = CONFIG.worlds[i], list = $('tier-list');
+  $('tier-title').textContent = w.name + ' : quelle difficulté ?';
+  list.innerHTML = '';
+  CONFIG.tiers.forEach((T, t) => {
+    const ok = tierUnlocked(i, t), done = tierCleared(w.id) > t;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'big tier' + (ok ? '' : ' locked');
+    b.style.setProperty('--tc', T.color);
+    const bonus = t ? 'ennemis ×' + T.hp + ' PV, ×' + T.count + ' en nombre, ' + Math.round(T.lives * 100) + ' % des vies · gemmes ×' + T.gems : 'Les règles de base';
+    b.innerHTML = '<b></b><small></small>';
+    b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
+    b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name + ' pour débloquer';
+    b.addEventListener('click', () => { SFX.play('click'); if (!ok) { toast('Termine d\'abord ' + CONFIG.tiers[t - 1].name, 'warn'); return; } startRun(i, null, false, t); });
+    list.appendChild(b);
+  });
+  show('tier');
 }
 
 /* ---------- Boutique permanente ---------- */
@@ -642,6 +662,7 @@ function showEnd(r) {
     ? 'Le château a tenu ' + WORLD.waves + ' vagues avec ' + S.lives + ' vie' + (S.lives > 1 ? 's' : '') + ' restante' + (S.lives > 1 ? 's' : '') + '.'
     : r.endless ? 'Tu as survécu à ' + r.wavesDone + ' vague' + (r.wavesDone > 1 ? 's' : '') + ' dans le Vide.'
     : 'Les ennemis ont percé tes défenses à la vague ' + S.wave + '.';
+  if (S.tier) $('end-text').textContent += ' (Mode ' + S.T.name + ')';
   $('end-score').textContent = r.score;
   $('end-gems').innerHTML = '+' + r.gemsRun + ' ' + GEM;
   $('end-bonus').innerHTML = '+' + r.gemsBonus + ' ' + GEM;
@@ -674,10 +695,14 @@ function cycleSound() {
   updateHud(); refreshSoundLabels();
 }
 
-function startRun(i, daily, forceTuto) {
+let CUR_TIER = 0;
+function startRun(i, daily, forceTuto, tier) {
   hideScreens();
   $('app').classList.remove('in-menu');
-  newGame(i, false, daily ? { daily, seed: daily.seed } : null);
+  CUR_TIER = daily ? 0 : (tier || 0);
+  newGame(i, false, daily ? { daily, seed: daily.seed } : { tier: CUR_TIER });
+  if (CUR_TIER) toast('Mode ' + CONFIG.tiers[CUR_TIER].name + ' : ennemis plus nombreux et plus résistants', 'warn');
+  const tb = $('tier-badge'); tb.hidden = !CUR_TIER; if (CUR_TIER) { tb.textContent = CONFIG.tiers[CUR_TIER].name; tb.style.background = CONFIG.tiers[CUR_TIER].color; }
   resize(); buildBackground();
   applyMusic();
   if (!daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow))) startTuto();
@@ -687,6 +712,7 @@ function startRun(i, daily, forceTuto) {
 function toMenu() {
   S && (S.paused = false);
   const idx = S ? WORLD_IDX : 0;
+  $('tier-badge').hidden = true;
   newGame(Math.min(idx, 3), true);
   resize(); buildBackground();
   $('app').classList.add('in-menu');
@@ -848,6 +874,7 @@ function recoverCanvases() {
 }
 
 function init() {
+  { const tb = document.createElement('div'); tb.id = 'tier-badge'; tb.hidden = true; document.body.appendChild(tb); }
   if (TEST_MODE) { const b = document.createElement('div'); b.textContent = 'MODE TEST : tous les mondes débloqués'; b.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;padding:3px 12px;border-radius:12px;background:#ffcb3d;color:#4a2600;font:900 .72rem sans-serif;border:2px solid #2a1d3f;pointer-events:none'; document.body.appendChild(b); }
   buildShop();
   buildSpells();
@@ -904,6 +931,7 @@ function init() {
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
   $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
+  $('btn-tier-cancel').addEventListener('click', () => { SFX.play('click'); show('worlds'); });
   $('btn-risk-cancel').addEventListener('click', () => { SFX.play('click'); S.paused = false; hideScreens(); updateHud(); });
   $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });
@@ -916,7 +944,7 @@ function init() {
     SFX.play('click'); renderCards(); updateHud();
   });
   $('btn-resume').addEventListener('click', () => { SFX.play('click'); closePause(); });
-  $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX, S && S.daily); });
+  $('btn-restart').addEventListener('click', () => { SFX.play('click'); startRun(WORLD_IDX, S && S.daily, false, CUR_TIER); });
   $('btn-quit').addEventListener('click', () => {
     SFX.play('click');
     if (WORLD.waves === Infinity && S.wavesDone > 0) { S.paused = false; hideScreens(); endGame(false); } else toMenu();
@@ -930,7 +958,7 @@ function init() {
   });
   $('btn-close-info').addEventListener('click', hideInfo);
 
-  $('btn-replay').addEventListener('click', () => startRun(WORLD_IDX, S && S.daily));
+  $('btn-replay').addEventListener('click', () => startRun(WORLD_IDX, S && S.daily, false, CUR_TIER));
   $('btn-next').addEventListener('click', () => startRun(WORLD_IDX + 1));
   $('btn-end-shop').addEventListener('click', () => { toMenu(); show('shop'); });
   $('btn-end-menu').addEventListener('click', toMenu);
