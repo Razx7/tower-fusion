@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2130">
+  <title>Tower Fusion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <div class="stat" title="Or"><span class="ico coin"></span><span id="gold">0</span></div>
+      <div class="stat" title="Vies"><span class="ico heart">♥</span><span id="lives">0</span></div>
+      <div class="stat" title="Vague"><span class="label">Vague</span><span id="wave">0/10</span></div>
+      <div class="stat" title="Score"><span class="label">Score</span><span id="score">0</span></div>
+      <div class="hud-buttons">
+        <button id="btn-speed" class="small" type="button" aria-label="Changer la vitesse">×1</button>
+        <button id="btn-pause" class="small" type="button" aria-label="Pause">❚❚</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <canvas id="game" aria-label="Plateau de jeu"></canvas>
+
+      <div id="toast" aria-live="polite"></div>
+
+      <div id="tower-info" hidden>
+        <div class="info-text">
+          <strong id="info-title">Tour</strong>
+          <span id="info-stats"></span>
+          <span id="info-hint"></span>
+        </div>
+        <div class="info-buttons">
+          <button id="btn-sell" type="button">Vendre</button>
+          <button id="btn-close-info" class="ghost" type="button" aria-label="Fermer">✕</button>
+        </div>
+      </div>
+
+      <section id="screen-start" class="overlay">
+        <div class="panel">
+          <h1>Tower <span>Fusion</span></h1>
+          <p class="tagline">Défends ton château pendant 10 vagues.</p>
+          <ul class="howto">
+            <li><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</li>
+            <li><b>Glisse</b> une tour sur une tour <b>identique</b> de même niveau pour les <b>fusionner</b> (jusqu'au niveau 3).</li>
+            <li><b>Touche</b> une tour pour voir ses infos ou la vendre.</li>
+          </ul>
+          <p class="best">Meilleur score : <b id="best-start">0</b></p>
+          <button id="btn-play" class="big" type="button">Jouer</button>
+        </div>
+      </section>
+
+      <section id="screen-end" class="overlay" hidden>
+        <div class="panel">
+          <h1 id="end-title">Victoire !</h1>
+          <p id="end-text"></p>
+          <p class="final-score">Score : <b id="end-score">0</b></p>
+          <p class="best">Meilleur score : <b id="best-end">0</b> <span id="new-record" hidden>Nouveau record !</span></p>
+          <button id="btn-replay" class="big" type="button">Rejouer</button>
+        </div>
+      </section>
+    </main>
+
+    <footer id="shop">
+      <div id="shop-cards"></div>
+      <button id="btn-wave" class="wave-btn" type="button">Lancer la vague 1</button>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

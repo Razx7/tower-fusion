@@ -1,0 +1,267 @@
+/* ===== Tower Fusion — styles ===== */
+:root {
+  --bg: #141a26;
+  --panel: #1f2738;
+  --panel-2: #2a3449;
+  --text: #eef2fa;
+  --muted: #9aa6bf;
+  --gold: #ffcb3d;
+  --red: #ff5a6a;
+  --accent: #5fd1a0;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid #3b4762;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { background: #344061; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: default; }
+button.small { padding: 6px 10px; min-width: 42px; font-weight: 700; }
+button.ghost { background: transparent; border-color: transparent; }
+button.big {
+  font-size: 1.2rem;
+  font-weight: 800;
+  padding: 12px 36px;
+  background: linear-gradient(180deg, #6ee0ae, #3fb985);
+  color: #0f2a1e;
+  border: none;
+  box-shadow: 0 4px 0 #2a8a60;
+}
+button.big:hover { background: linear-gradient(180deg, #7ff0bd, #45c690); }
+
+/* ----- HUD ----- */
+#hud {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid #2d3850;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat .label { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.ico { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center; }
+.ico.coin {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2a8, var(--gold) 55%, #c98d10);
+  box-shadow: inset 0 0 0 2px #e0a420;
+}
+.ico.heart { color: var(--red); font-size: 18px; }
+.hud-buttons { margin-left: auto; display: flex; gap: 6px; }
+
+/* ----- Zone de jeu ----- */
+#stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#game {
+  display: block;
+  touch-action: none;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.45);
+}
+
+#toast {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 8px 16px;
+  background: rgba(15, 20, 32, .9);
+  border: 1px solid #3b4762;
+  border-radius: 999px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  white-space: nowrap;
+  max-width: 94%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+#tower-info {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(94%, 520px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(24, 31, 46, .95);
+  border: 1px solid #3b4762;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+#tower-info[hidden] { display: none; }
+.info-text { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
+.info-text #info-stats { color: var(--muted); }
+.info-text #info-hint { color: var(--accent); font-size: .82rem; }
+.info-buttons { display: flex; gap: 4px; align-items: center; }
+#btn-sell { background: #4a2f36; border-color: #6d3e48; font-weight: 700; white-space: nowrap; }
+#btn-sell:hover { background: #5c3942; }
+
+/* ----- Écrans ----- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 22, .72);
+  backdrop-filter: blur(2px);
+  padding: 12px;
+  overflow-y: auto;
+}
+.overlay[hidden] { display: none; }
+.panel {
+  background: var(--panel);
+  border: 1px solid #34405a;
+  border-radius: 16px;
+  padding: 20px 24px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  margin: auto;
+}
+.panel h1 { margin: 0 0 4px; font-size: 2.1rem; letter-spacing: .5px; }
+.panel h1 span { color: var(--gold); }
+.tagline { margin: 0 0 12px; color: var(--muted); }
+.howto { text-align: left; padding-left: 18px; margin: 0 0 12px; line-height: 1.45; font-size: .95rem; }
+.howto b { color: var(--gold); }
+.best { color: var(--muted); }
+.best b { color: var(--text); }
+.final-score { font-size: 1.3rem; margin: 8px 0; }
+#new-record { color: var(--gold); font-weight: 800; margin-left: 6px; }
+#end-title.win { color: var(--accent); }
+#end-title.lose { color: var(--red); }
+
+/* ----- Boutique ----- */
+#shop {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-top: 1px solid #2d3850;
+}
+#shop-cards { display: flex; gap: 8px; flex: 1; min-width: 0; }
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--panel-2);
+  border: 2px solid #3b4762;
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: none;
+  transition: border-color .15s, opacity .15s;
+}
+.card canvas { width: 44px; height: 44px; flex-shrink: 0; }
+.card .card-text { display: flex; flex-direction: column; min-width: 0; }
+.card .card-name { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .card-cost { color: var(--gold); font-weight: 700; font-size: .9rem; }
+.card.armed { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,203,61,.25); }
+.card.poor { opacity: .5; }
+.card.poor .card-cost { color: var(--red); }
+
+.wave-btn {
+  font-weight: 800;
+  background: linear-gradient(180deg, #ffd65c, #f0a92a);
+  color: #3a2500;
+  border: none;
+  box-shadow: 0 3px 0 #b97a10;
+  padding: 8px 14px;
+  min-width: 120px;
+}
+.wave-btn:hover:not(:disabled) { background: linear-gradient(180deg, #ffe07a, #f6b43a); }
+.wave-btn:disabled { background: #3a4459; color: var(--muted); box-shadow: none; opacity: 1; }
+
+/* ----- Téléphone ----- */
+@media (max-width: 640px) {
+  #hud { gap: 4px 10px; padding: 6px 8px; font-size: .9rem; }
+  .stat .label { display: none; }
+  #shop { flex-direction: column; padding: 6px; gap: 6px; }
+  #shop-cards { gap: 6px; }
+  .card { flex-direction: column; gap: 2px; padding: 4px; text-align: center; }
+  .card canvas { width: 38px; height: 38px; }
+  .card .card-text { align-items: center; }
+  .card .card-name { font-size: .78rem; }
+  .card .card-cost { font-size: .8rem; }
+  .wave-btn { width: 100%; padding: 10px; }
+  .panel { padding: 16px; }
+  .panel h1 { font-size: 1.7rem; }
+  .howto { font-size: .88rem; }
+}
+
+/* Téléphone à l'horizontale : on gagne de la hauteur */
+@media (max-height: 480px) and (orientation: landscape) {
+  #app { flex-direction: row; flex-wrap: wrap; }
+  #hud { width: 100%; padding: 4px 8px; font-size: .85rem; }
+  #stage { height: calc(100% - 40px); }
+  #shop {
+    flex-direction: column;
+    width: 150px;
+    height: calc(100% - 40px);
+    border-top: none;
+    border-left: 1px solid #2d3850;
+    padding: 6px;
+  }
+  #shop-cards { flex-direction: column; }
+  .card { flex-direction: row; padding: 3px 6px; }
+  .card canvas { width: 32px; height: 32px; }
+  .card .card-text { align-items: flex-start; }
+  .wave-btn { width: 100%; font-size: .85rem; }
+}
