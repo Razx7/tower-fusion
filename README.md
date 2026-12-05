@@ -5,6 +5,8 @@ L'idée principale : **glisser une tour sur une tour identique de même niveau l
 
 ## Jouer
 
+**Lien du jeu : https://razx7.github.io/tower-fusion/**
+
 Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tactile, ordinateur comme téléphone
 (en portrait, la carte pivote pour occuper tout l'écran). Le jeu se sauvegarde tout seul dans le navigateur.
 
