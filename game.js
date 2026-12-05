@@ -77,7 +77,7 @@ function newGame(worldIdx, demo, opts) {
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
     hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
-    ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
+    ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [], delayed: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
     cd: { meteor: 0, freeze: 0, goldrain: 0, heal: 0 },
@@ -392,6 +392,8 @@ function update(dt) {
   S.bolts = S.bolts.filter((q) => q.life > 0);
   S.beams = S.beams.filter((q) => q.life > 0);
   S.rings = S.rings.filter((q) => q.life > 0);
+  for (const q of S.delayed) { q.t -= dt; if (q.t <= 0) q.fn(); }   // effets retardés (écho du Mortier niveau 5)
+  S.delayed = S.delayed.filter((q) => q.t > 0);
   S.meteors = S.meteors.filter((m) => m.t < m.dur + 0.05);
 
   if (S.demo) return;
@@ -455,11 +457,20 @@ function fire(t, target, st) {
   const cx = t.x + 0.5 + Math.cos(t.angle) * 0.3, cy = t.y + 0.5 + Math.sin(t.angle) * 0.3;
   const type = t.type;
   if (t.hybrid) return fireHybrid(t, target, st, cx, cy);
-  if (type === 'foudre') return fireLightning(t, target, st, cx, cy);
+  if (type === 'foudre') return fireLightning(t, target, st, cx, cy, st.stunTime ? (e) => freezeEnemy(e, st.stunTime) : undefined);   // niveau 5 : paralyse chaque ennemi touché
   if (type === 'sniper') return fireSniper(t, target, st, cx, cy);
   S.projectiles.push({ kind: type, level: t.level, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: PROJ_SPEED[type], st, age: 0, trail: [] });
   SFX.play(type === 'rapide' ? 'rapide' : type === 'explosive' ? 'boom' : type === 'poison' ? 'poison' : 'ice');
   if (type === 'explosive') burst(cx, cy, '#999', 4, 1, 0.4);
+  if (st.salvo && (t.shots = (t.shots || 0) + 1) % st.salvo === 0) gatlingSalvo(t, target, st, cx, cy);
+}
+
+// Gatling niveau 5 : toutes les 8 tirs, rafale sur les 3 ennemis les plus proches de la tour
+function gatlingSalvo(t, target, st, cx, cy) {
+  const r2 = st.range * st.range, tx = t.x + 0.5, ty = t.y + 0.5;
+  const near = S.enemies.filter((e) => !e.dead && e !== target && dist2(tx, ty, e.x, e.y) <= r2).sort((a, b) => dist2(tx, ty, a.x, a.y) - dist2(tx, ty, b.x, b.y)).slice(0, 3);
+  for (const e of near) { S.beams.push({ x1: cx, y1: cy, x2: e.x, y2: e.y, life: 0.12, max: 0.12, color: '#bfe3ff' }); hurt(e, st.damage * 1.5); burst(e.x, e.y, '#bfe3ff', 3, 1.5, 0.2); }
+  if (near.length) addText(tx, ty - 0.6, 'RAFALE', '#8fd0ff');
 }
 
 function fireLightning(t, target, st, cx, cy, onHit, color) {
@@ -529,6 +540,15 @@ function fireSniper(t, target, st, cx, cy) {
   const dmg = st.damage * (crit ? 2.5 : 1);
   S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.16, max: 0.16, color: crit ? '#ff5a3a' : '#ffe9a0' });
   hurt(target, dmg, { pierce: true });
+  if (st.pierceLine) {                          // niveau 5 : le tir traverse tous les ennemis alignés
+    const dx = target.x - cx, dy = target.y - cy, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    S.beams.push({ x1: target.x, y1: target.y, x2: cx + ux * st.range, y2: cy + uy * st.range, life: 0.16, max: 0.16, color: '#fff0b0' });
+    for (const e of S.enemies) {
+      if (e.dead || e === target) continue;
+      const px = e.x - cx, py = e.y - cy, along = px * ux + py * uy, side = Math.abs(px * uy - py * ux);
+      if (along > 0 && along <= st.range && side < 0.4) { hurt(e, dmg * st.pierceLine, { pierce: true }); burst(e.x, e.y, '#fff0b0', 4, 1.6, 0.25); }
+    }
+  }
   if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
   burst(target.x, target.y, '#ffe9a0', 6, 2, 0.3);
   burst(cx, cy, '#fff2c0', 4, 1.2, 0.2);
@@ -549,6 +569,13 @@ function hit(p) {
     burst(p.x, p.y, '#444', 5, 1.2, 0.8);
     S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.3, max: 0.3, color: '#ffcf7a' });
     S.shake = Math.max(S.shake, 0.05 + p.level * 0.03);
+    if (st.aftershock) {                        // niveau 5 : seconde déflagration au même endroit
+      const px = p.x, py = p.y;
+      S.delayed.push({ t: 0.6, fn: () => {
+        for (const e of S.enemies) if (!e.dead && dist2(px, py, e.x, e.y) <= r2) hurt(e, st.damage * st.aftershock);
+        burst(px, py, '#ffb347', 12, 3, 0.4); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom');
+      } });
+    }
   } else if (p.kind === 'ralentissante') {
     const targets = [];
     if (st.slowSplash) {
@@ -578,7 +605,7 @@ function hit(p) {
     } else if (p.target && !p.target.dead) targets.push(p.target);
     for (const e of targets) {
       hurt(e, st.damage);
-      if (!e.dead) { e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, st.dps); e.poisonUntil = S.time + st.dotTime; }
+      if (!e.dead) { e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, st.dps); e.poisonUntil = S.time + st.dotTime; if (st.spread) e.spread = st.spread; }
     }
     burst(p.x, p.y, '#8be85e', 8, 1.8, 0.4);
   }
@@ -606,6 +633,10 @@ function kill(e) {
   burst(e.x, e.y, enemyColor(e.type), boss ? 50 : e.type === 'normal' ? 4 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
   SFX.play('pop');
+  if (e.spread && e.poisonUntil > S.time) {       // niveau 5 : le poison se propage à la mort
+    for (const o of S.enemies) if (!o.dead && o !== e && dist2(e.x, e.y, o.x, o.y) <= e.spread * e.spread) { poison(o, e.poisonDps, 4); o.spread = e.spread * 0.8; }
+    S.rings.push({ x: e.x, y: e.y, r: e.spread, life: 0.4, max: 0.4, color: '#8be85e' });
+  }
   if (e.def.splits) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4) });
   }

@@ -257,6 +257,11 @@ function showInfo(t) {
   if (st.dps) chips.push(['Poison', Math.round(st.dps) + '/s']);
   if (st.freeze) chips.push(['Fige', st.freeze + ' s']);
   if (st.freezeChance) chips.push(['Gel', Math.round(st.freezeChance * 100) + ' %']);
+  if (st.salvo) chips.push(['Rafale', '1/' + st.salvo]);
+  if (st.aftershock) chips.push(['Écho', Math.round(st.aftershock * 100) + ' %']);
+  if (st.stunTime) chips.push(['Choc', st.stunTime + ' s']);
+  if (st.pierceLine) chips.push(['Perce', Math.round(st.pierceLine * 100) + ' %']);
+  if (st.spread) chips.push(['Contagion', st.spread + ' c.']);
   infoChips(chips);
   infoIcon((c, s) => drawTower(c, t.type, t.level, s / 2, s / 2, s * 1.04, -Math.PI / 4, 0.4, 0, false));
   let hint = t.level < CONFIG.maxLevel

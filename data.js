@@ -29,7 +29,7 @@ const CONFIG = {
         { damage: 11, rate: 0.25, range: 2.7 },
         { damage: 24, rate: 0.20, range: 3.0 },
         { damage: 52, rate: 0.14, range: 3.3 },
-        { damage: 120, rate: 0.10, range: 3.7 },
+        { damage: 120, rate: 0.10, range: 3.7, salvo: 8 },
       ],
     },
     explosive: {
@@ -40,7 +40,7 @@ const CONFIG = {
         { damage: 70,  rate: 1.25, range: 2.9, splash: 1.1 },
         { damage: 160, rate: 1.1,  range: 3.2, splash: 1.35 },
         { damage: 360, rate: 0.95, range: 3.5, splash: 1.65 },
-        { damage: 820, rate: 0.85, range: 3.8, splash: 2.0 },
+        { damage: 820, rate: 0.85, range: 3.8, splash: 2.0, aftershock: 0.5 },
       ],
     },
     ralentissante: {
@@ -62,7 +62,7 @@ const CONFIG = {
         { damage: 36,  rate: 0.8, range: 2.8, chain: 4, chainRange: 1.5 },
         { damage: 80,  rate: 0.7, range: 3.1, chain: 5, chainRange: 1.6 },
         { damage: 170, rate: 0.6, range: 3.4, chain: 8, chainRange: 1.8 },
-        { damage: 400, rate: 0.5, range: 3.8, chain: 12, chainRange: 2.1 },
+        { damage: 400, rate: 0.5, range: 3.8, chain: 12, chainRange: 2.1, stunTime: 0.5 },
       ],
     },
     sniper: {
@@ -73,7 +73,7 @@ const CONFIG = {
         { damage: 160, rate: 2.0, range: 5.2, crit: 0.15 },
         { damage: 360, rate: 1.8, range: 5.9, crit: 0.22 },
         { damage: 820, rate: 1.5, range: 7.0, crit: 0.32 },
-        { damage: 1900, rate: 1.3, range: 8.0, crit: 0.45 },
+        { damage: 1900, rate: 1.3, range: 8.0, crit: 0.45, pierceLine: 0.6 },
       ],
     },
     poison: {
@@ -84,7 +84,7 @@ const CONFIG = {
         { damage: 8, dps: 16, rate: 0.9, range: 2.6, dotTime: 3.5, splash: 0.7 },
         { damage: 14, dps: 34, rate: 0.8, range: 2.9, dotTime: 4.0, splash: 0.95 },
         { damage: 28, dps: 72, rate: 0.7, range: 3.2, dotTime: 5.0, splash: 1.3 },
-        { damage: 60, dps: 170, rate: 0.6, range: 3.5, dotTime: 6.0, splash: 1.7 },
+        { damage: 60, dps: 170, rate: 0.6, range: 3.5, dotTime: 6.0, splash: 1.7, spread: 1.6 },
       ],
     },
   },
