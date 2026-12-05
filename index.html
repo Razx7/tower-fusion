@@ -26,6 +26,11 @@
     <main id="stage">
       <canvas id="game" aria-label="Plateau de jeu"></canvas>
       <div id="toast" aria-live="polite"></div>
+      <div id="coach" hidden>
+        <span id="coach-step"></span>
+        <p id="coach-text"></p>
+        <div class="coach-buttons"><button id="coach-ok" type="button" hidden>Compris</button><button id="coach-skip" class="ghost" type="button">Passer</button></div>
+      </div>
 
       <div id="tower-info" hidden>
         <div class="info-text">
@@ -138,6 +143,7 @@
           <li>Fais-toi <b>3 étoiles</b> en perdant très peu de vies.</li>
         </ul>
         <button id="btn-how-ok" class="big" type="button">Compris</button>
+        <button id="btn-tuto" type="button">Refaire le tutoriel</button>
       </div>
     </section>
 

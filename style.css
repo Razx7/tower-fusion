@@ -274,3 +274,13 @@ button.danger { background: linear-gradient(180deg, #ff6a5a, #b3261e); border-co
 /* ---------- Défi du jour ---------- */
 .challenge { margin-top: 12px; width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: center; background: linear-gradient(#7a5cff, #4b32c9); border-color: #b9a8ff; border-bottom-color: #2d1c8c; color: #fff; }
 .challenge small { font-size: .74rem; font-weight: 400; opacity: .9; }
+
+/* ---------- Tutoriel ---------- */
+#coach { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 4; width: min(94%, 520px); padding: 8px 12px 10px; background: rgba(22,17,52,.95); border: 2px solid var(--gold, #ffcb3d); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none; }
+#coach[hidden] { display: none; }
+#coach-step { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gold, #ffcb3d); font-weight: 700; }
+#coach-text { margin: 2px 0 6px; font-size: .9rem; line-height: 1.35; }
+.coach-buttons { display: flex; gap: 8px; justify-content: flex-end; pointer-events: auto; }
+.coach-buttons button { padding: 5px 12px; font-size: .8rem; }
+.tuto-pulse { animation: tutopulse .9s infinite alternate; }
+@keyframes tutopulse { from { box-shadow: 0 0 0 0 rgba(255,225,90,.0); } to { box-shadow: 0 0 0 4px rgba(255,225,90,.85), 0 0 20px rgba(255,225,90,.8); } }

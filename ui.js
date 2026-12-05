@@ -239,6 +239,77 @@ function show(name) {
   if (name === 'ach') renderAch();
   if (name === 'recipes') renderRecipes();
 }
+/* ---------- Tutoriel jouable : guide la première fusion ---------- */
+const TUTO_TEXT = [
+  'Pose une tour <b>Gatling</b> : glisse-la depuis la boutique sur la case qui brille (ou touche la carte, puis la case).',
+  'Pose une <b>deuxième Gatling</b> sur la case qui brille.',
+  '<b>Fusion !</b> Glisse une Gatling sur l\'autre : deux tours identiques de même niveau donnent une tour plus forte.',
+  'Bien ! Lance maintenant la <b>vague 1</b> avec le bouton orange.',
+  'Bravo ! Tu sais jouer. Fusionne jusqu\'au <b>niveau 4</b>, essaie les <b>recettes</b> hybrides et prends un <b>gardien</b>.',
+];
+function tutoFreeTile(x, y) { return inGrid(x, y) && !isPath(x, y) && !isBlocked(x, y) && !S.grid[y][x]; }
+function tutoPickTiles() {
+  // cases proches du centre de la carte : le bandeau d'aide (en haut) ne les cache pas
+  const near = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => isPath(x + dx, y + dy));
+  const dist = (x, y) => Math.hypot(x - COLS / 2 + 0.5, y - ROWS / 2 + 0.5);
+  const pairs = [], singles = [];
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (!tutoFreeTile(x, y) || !near(x, y)) continue;
+    singles.push([dist(x, y), [{ x, y }]]);
+    if (x + 1 < COLS && tutoFreeTile(x + 1, y) && near(x + 1, y)) pairs.push([dist(x, y) + dist(x + 1, y), [{ x, y }, { x: x + 1, y }]]);
+  }
+  const list = pairs.length ? pairs : singles;
+  list.sort((p, q) => p[0] - q[0]);
+  return list.length ? list[0][1] : [];
+}
+function startTuto() {
+  if (!S || S.demo) return;
+  S.tuto = { step: -1, tiles: tutoPickTiles(), target: null };
+  tutoSet(0);
+}
+function tutoSet(step) {
+  const T = S.tuto;
+  T.step = step;
+  const gatlings = S.towers.filter((t) => t.type === 'rapide' && !t.isHero);
+  T.target = null;
+  if (step === 0) T.target = T.tiles[0] || null;
+  if (step === 1) {
+    const g = gatlings[0];
+    const cand = g ? [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => ({ x: g.x + dx, y: g.y + dy })).filter((p) => tutoFreeTile(p.x, p.y)) : [];
+    T.target = cand[0] || (T.tiles[1] && tutoFreeTile(T.tiles[1].x, T.tiles[1].y) ? T.tiles[1] : null);
+  }
+  $('coach').hidden = false;
+  $('coach-step').textContent = step < 4 ? 'Tutoriel · étape ' + (step + 1) + '/4' : 'Tutoriel terminé';
+  $('coach-text').innerHTML = TUTO_TEXT[step];
+  $('coach-ok').hidden = step < 4;
+  $('coach-skip').hidden = step >= 4;
+  if (step > 0) SFX.play('merge');
+}
+function endTuto() {
+  if (S) S.tuto = null;
+  SAVE.tuto = true; SAVE.seenHow = true; saveSoon();
+  $('coach').hidden = true;
+  $('btn-wave').classList.remove('tuto-pulse');
+  if (cards.rapide) cards.rapide.classList.remove('tuto-pulse');
+  refreshShop();
+}
+function tickTuto() {
+  const T = S && S.tuto;
+  if (!T) return;
+  const gat = S.towers.filter((t) => t.type === 'rapide' && !t.isHero);
+  if (T.step <= 1 && S.gold < 50) S.gold = 50;      // de quoi poser une Gatling
+  if (T.step === 0 && gat.length >= 1) tutoSet(1);
+  else if (T.step === 1) {
+    if (gat.length >= 2) tutoSet(2);
+    else if (T.target && !tutoFreeTile(T.target.x, T.target.y)) tutoSet(1);
+  } else if (T.step === 2 && (S.mergesRun > 0 || S.towers.some((t) => t.level >= 2))) tutoSet(3);
+  else if (T.step === 2 && gat.length < 2) tutoSet(gat.length ? 1 : 0);
+  else if (T.step === 3 && S.wave >= 1) tutoSet(4);
+  const pulse = (el, on) => el.classList.toggle('tuto-pulse', !!on);
+  if (cards.rapide) pulse(cards.rapide, T.step <= 1 && S.armed !== 'rapide' && !drag);
+  pulse($('btn-wave'), T.step === 3 && S.mode === 'build');
+}
+
 /* ---------- Choix de chemin (vague risquée) ---------- */
 function requestWave() {
   if (!S || S.mode !== 'build' || S.paused) return;
@@ -514,13 +585,14 @@ function cycleSound() {
   updateHud(); refreshSoundLabels();
 }
 
-function startRun(i, daily) {
+function startRun(i, daily, forceTuto) {
   hideScreens();
   $('app').classList.remove('in-menu');
   newGame(i, false, daily ? { daily, seed: daily.seed } : null);
   buildBackground();
   applyMusic();
-  if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
+  if (!daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow))) startTuto();
+  else if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
 }
 
 function toMenu() {
@@ -644,7 +716,7 @@ function frame(now) {
     if (n >= 8) acc = 0;
   }
   render();
-  if (S && !S.demo) tickSpells();
+  if (S && !S.demo) { tickSpells(); tickTuto(); }
   requestAnimationFrame(frame);
 }
 
@@ -683,6 +755,9 @@ function init() {
     startRun(c.world, c);
     toast('Défi du jour : ' + c.rule.name + ' — ' + c.rule.desc, 'warn');
   });
+  $('coach-skip').addEventListener('click', () => { SFX.play('click'); endTuto(); });
+  $('coach-ok').addEventListener('click', () => { SFX.play('click'); endTuto(); });
+  $('btn-tuto').addEventListener('click', () => { SFX.play('click'); startRun(0, null, true); });
   $('btn-sound2').addEventListener('click', cycleSound);
   $('btn-sound').addEventListener('click', cycleSound);
   $('btn-sound3').addEventListener('click', cycleSound);

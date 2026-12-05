@@ -81,6 +81,7 @@ function newGame(worldIdx, demo, opts) {
     shake: 0, flash: 0, flashColor: '#fff', gemsRun: 0, killsRun: 0, mergesRun: 0, demoTimer: 0,
   };
   S.cardRng = rng(S.seed + 17);
+  const coach = document.getElementById('coach'); if (coach) coach.hidden = true;
   drag = null;
   if (demo) placeDemoTowers();
   else { SAVE.stats.games++; saveSoon(); }

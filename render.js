@@ -701,6 +701,14 @@ function render() {
       }
     }
   }
+  // Tutoriel : case à viser, ou les deux tours à fusionner
+  if (S.tuto && S.tuto.step >= 0 && S.tuto.step <= 2) {
+    const pulse = 0.6 + Math.sin(time * 6) * 0.35;
+    const marks = S.tuto.step === 2 ? S.towers.filter((t) => t.type === 'rapide' && !t.isHero) : (S.tuto.target ? [S.tuto.target] : []);
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,225,90,' + pulse + ')';
+    for (const m of marks) { roundRect(ctx, m.x * TILE + 2, m.y * TILE + 2, TILE - 4, TILE - 4, 12); ctx.stroke(); }
+    if (S.tuto.step < 2 && S.tuto.target) { ctx.fillStyle = 'rgba(255,225,90,' + pulse * 0.25 + ')'; roundRect(ctx, S.tuto.target.x * TILE + 4, S.tuto.target.y * TILE + 4, TILE - 8, TILE - 8, 10); ctx.fill(); }
+  }
   if (S.selected) drawRange(S.selected.x + 0.5, S.selected.y + 0.5, S.selected.st.range, '#ffffff');
 
   // Tours
