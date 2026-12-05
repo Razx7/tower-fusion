@@ -142,8 +142,9 @@ function drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, me
   const fk = clamp(flash / 0.1, 0, 1);
   const pop = mergeFx > 0 ? Math.sin(clamp(mergeFx, 0, 1) * Math.PI) : 0;
   const R = 25 * u, H = 9 * u, ry = R * 0.6;
+  const hyb = !CONFIG.towers[type];                           // tour hybride : socle violet prismatique
   const trim = level >= 4 ? rainbow(time) : BASE_TRIM[level - 1];
-  const top = BASE_TOP[level - 1], wall = shade(top, -0.32);
+  const top = hyb ? '#8a7ad6' : BASE_TOP[level - 1], wall = shade(top, -0.32);
   const col = towerDef(type).color;
 
   c.save();
@@ -171,8 +172,12 @@ function drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, me
   const p = { u, level, angle, time, fk, ph, col, trim };
   const head = TOWER_HEADS[type];
   if (head) head(c, p);
-  // Étoiles de niveau
-  for (let i = 0; i < level; i++) {
+  if (hyb) {                                                   // gemme d'hybride à la place des étoiles
+    const gy = H + ry + 3 * u, gs = 6 * u;
+    c.beginPath(); c.moveTo(0, gy - gs); c.lineTo(gs * 0.9, gy); c.lineTo(0, gy + gs); c.lineTo(-gs * 0.9, gy); c.closePath();
+    inked(c, rainbow(time), 1.5 * u);
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.moveTo(0, gy - gs * 0.7); c.lineTo(gs * 0.35, gy - gs * 0.1); c.lineTo(-gs * 0.3, gy - gs * 0.1); c.closePath(); c.fill();
+  } else for (let i = 0; i < level; i++) {                    // étoiles de niveau
     c.fillStyle = level >= 4 ? rainbow(time, i * 40) : '#ffcb3d'; c.strokeStyle = INK; c.lineWidth = 1.3 * u;
     star(c, (i - (level - 1) / 2) * 9 * u, H + ry + 3.5 * u, 4.6 * u); c.fill(); c.stroke();
   }
@@ -396,6 +401,147 @@ const TOWER_HEADS = {
       c.fillStyle = 'rgba(190,255,150,' + (1 - t) + ')'; circle(c, Math.sin(i * 2 + time * 2) * 4 * u, cy - r - 14 * u - t * 14 * u, (1.6 + t * 1.4) * u); c.fill();
     }
     if (level >= 4) orbitSparkles(c, u, time, 22 * u, cy - 4 * u);
+  },
+  /* ================= HYBRIDES ================= */
+  /* ---- Tempête (Glace + Foudre) : nuage grognon qui crache des éclairs givrés ---- */
+  tempete(c, p) {
+    const { u, time, fk, ph, col, angle } = p;
+    // tourbillon au sol
+    if (!FX.reduced) for (let i = 0; i < 3; i++) {
+      const a = time * 3 + ph + i * 2.09;
+      c.strokeStyle = 'rgba(200,240,255,0.75)'; c.lineWidth = 2 * u; c.lineCap = 'round';
+      c.beginPath(); c.ellipse(0, -1 * u, (12 + i * 4) * u, (4.5 + i * 1.5) * u, 0, a, a + 1.6); c.stroke();
+    }
+    const cy = -24 * u + Math.sin(time * 2 + ph) * 2 * u, k = 1 + fk * 0.1;
+    // éclair qui pend sous le nuage
+    c.save(); c.translate(0, cy + 8 * u);
+    c.beginPath(); c.moveTo(-3 * u, 0); c.lineTo(3 * u, 0); c.lineTo(0, 7 * u); c.lineTo(4 * u, 7 * u); c.lineTo(-3 * u, (17 + fk * 4) * u); c.lineTo(-1 * u, 9 * u); c.lineTo(-5 * u, 9 * u); c.closePath();
+    inked(c, fk > 0 ? '#ffffff' : '#ffe24a', 1.5 * u);
+    c.restore();
+    // nuage
+    c.save(); c.translate(0, cy); c.scale(k, k);
+    const puffs = [[-10, 2, 8], [10, 2, 8], [-4, -5, 9], [6, -6, 8], [0, 3, 10]];
+    c.beginPath(); for (const [x, y, r] of puffs) { c.moveTo((x + r) * u, y * u); c.arc(x * u, y * u, r * u, 0, 6.283); }
+    c.lineWidth = 4.4 * u; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = volume(c, 0, -2 * u, 16 * u, fk > 0 ? '#ffffff' : col, 0.6, -0.2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.ellipse(-6 * u, -8 * u, 4 * u, 2 * u, -0.4, 0, 6.283); c.fill();
+    toonEyes(c, u, 0, 0, 5 * u, 3 * u, angle, ph, time, 'angry');
+    c.strokeStyle = INK; c.lineWidth = 1.6 * u; c.beginPath(); c.arc(0, 8 * u, 2.6 * u, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    c.restore();
+    // flocons en orbite
+    for (let i = 0; i < 4; i++) {
+      const a = -time * 1.6 + i * 1.571 + ph, x = Math.cos(a) * 25 * u, y = cy + 7 * u + Math.sin(a) * 9 * u;
+      c.save(); c.translate(x, y); c.rotate(a);
+      c.strokeStyle = INK; c.lineWidth = 2.6 * u; c.lineCap = 'round';
+      c.beginPath(); for (let j = 0; j < 3; j++) { const b = j * 1.047; c.moveTo(Math.cos(b) * 3.5 * u, Math.sin(b) * 3.5 * u); c.lineTo(-Math.cos(b) * 3.5 * u, -Math.sin(b) * 3.5 * u); } c.stroke();
+      c.strokeStyle = '#e8fbff'; c.lineWidth = 1.2 * u; c.stroke();
+      c.restore();
+    }
+  },
+
+  /* ---- Peste (Mortier + Venin) : chaudron de sorcière avec un canon ---- */
+  peste(c, p) {
+    const { u, angle, time, fk, ph, col } = p;
+    const by = -10 * u + fk * 2 * u;
+    const behind = Math.sin(angle) < -0.25;
+    const tube = () => {
+      c.save(); c.translate(0, by - 4 * u); c.rotate(angle);
+      const kick = -fk * 4 * u, L = 24 * u, th = 12 * u;
+      c.beginPath(); c.moveTo(kick + 6 * u, -th * 0.4); c.lineTo(kick + L, -th / 2); c.lineTo(kick + L, th / 2); c.lineTo(kick + 6 * u, th * 0.4); c.closePath();
+      const g = c.createLinearGradient(0, -th / 2, 0, th / 2); g.addColorStop(0, '#6a8a54'); g.addColorStop(0.5, '#3a5230'); g.addColorStop(1, '#1e2a18'); inked(c, g, 1.7 * u);
+      roundRect(c, kick + L - 2 * u, -th / 2 - 2 * u, 5 * u, th + 4 * u, 2 * u); inked(c, rainbow(time), 1.6 * u);
+      for (let i = 0; i < 3; i++) { c.fillStyle = col; c.fillRect(kick + (9 + i * 4) * u, -th * 0.42, 2 * u, th * 0.84); }
+      c.fillStyle = 'rgba(160,255,90,' + (fk > 0 ? 0.9 : 0.5 + 0.2 * Math.sin(time * 5)) + ')'; circle(c, kick + L + 3 * u, 0, (fk > 0 ? 8 : 3.5) * u); c.fill();
+      c.restore();
+    };
+    if (behind) tube();
+    // chaudron en fonte sur trois pieds
+    for (const sd of [-1, 0, 1]) { roundRect(c, sd * 10 * u - 2.5 * u, by + 9 * u, 5 * u, 6 * u, 2 * u); inked(c, '#2b2a33', 1.4 * u); }
+    const bw = 18 * u, bh = 13 * u;
+    c.beginPath(); c.ellipse(0, by, bw, bh, 0, 0, 6.283); inked(c, volume(c, 0, by, bw, '#4a4858', 0.4, -0.3), 2.2 * u);
+    c.beginPath(); c.ellipse(0, by - bh * 0.62, bw * 0.95, 4.6 * u, 0, 0, 6.283); inked(c, '#3a3846', 2 * u);
+    // potion qui bouillonne
+    c.beginPath(); c.ellipse(0, by - bh * 0.62, bw * 0.8, 3.2 * u, 0, 0, 6.283); c.fillStyle = col; c.fill();
+    for (let i = 0; i < 4; i++) {
+      const t = (time * 1.1 + i * 0.25 + ph) % 1, x = Math.sin(i * 2.4 + time) * bw * 0.55;
+      c.fillStyle = 'rgba(200,255,150,' + (1 - t) + ')'; circle(c, x, by - bh * 0.62 - t * 18 * u, (1.6 + t * 2) * u); c.fill();
+    }
+    // tête de mort et yeux sur la panse
+    c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.ellipse(-bw * 0.5, by - bh * 0.1, bw * 0.18, bh * 0.25, -0.4, 0, 6.283); c.fill();
+    toonEyes(c, u, 0, by + 1 * u, 6 * u, 3.6 * u, angle, ph, time, 'angry');
+    c.strokeStyle = INK; c.lineWidth = 1.8 * u; c.beginPath(); c.moveTo(-4 * u, by + 7 * u); c.lineTo(-2 * u, by + 8.5 * u); c.lineTo(0, by + 7 * u); c.lineTo(2 * u, by + 8.5 * u); c.lineTo(4 * u, by + 7 * u); c.stroke();
+    if (!behind) tube();
+  },
+
+  /* ---- Rail (Gatling + Sniper) : robot à visière et long canon à rails ---- */
+  rail(c, p) {
+    const { u, angle, time, fk, ph, col } = p;
+    const lift = 9 * u + Math.sin(time * 2 + ph) * 0.6 * u;
+    roundRect(c, -6 * u, -lift, 12 * u, lift + u, 3 * u); inked(c, '#59637d', 1.8 * u);
+    const behind = Math.sin(angle) < -0.25;
+    const gun = () => {
+      c.save(); c.translate(0, -lift); c.rotate(angle);
+      const kick = -fk * 7 * u, L = 40 * u;
+      for (const sd of [-1, 1]) {
+        roundRect(c, kick + 4 * u, sd * 4.2 * u - 2 * u, L, 4 * u, 1.6 * u);
+        const g = c.createLinearGradient(0, -2 * u, 0, 2 * u); g.addColorStop(0, '#a0a8bc'); g.addColorStop(1, '#3a4052'); inked(c, g, 1.5 * u);
+      }
+      for (let i = 0; i < 4; i++) {                             // bobines qui chargent
+        const gl = 0.5 + 0.5 * Math.sin(time * 6 - i * 0.9 + ph);
+        roundRect(c, kick + (10 + i * 7) * u, -7 * u, 3.4 * u, 14 * u, 1.4 * u);
+        inked(c, 'rgba(255,' + Math.round(120 + gl * 100) + ',' + Math.round(60 + gl * 60) + ',1)', 1.3 * u);
+      }
+      const ch = fk > 0 ? 1 : 0.4 + 0.25 * Math.sin(time * 8);
+      if (!FX.reduced) { const g2 = c.createRadialGradient(kick + L + 5 * u, 0, 0, kick + L + 5 * u, 0, 10 * u); g2.addColorStop(0, 'rgba(255,230,180,' + ch + ')'); g2.addColorStop(1, 'rgba(255,140,80,0)'); c.fillStyle = g2; circle(c, kick + L + 5 * u, 0, 10 * u); c.fill(); }
+      c.restore();
+    };
+    if (behind) gun();
+    const dr = 14 * u;
+    c.save(); c.translate(0, -lift);
+    // casque anguleux
+    c.beginPath(); c.moveTo(-dr, dr * 0.5); c.lineTo(-dr * 1.05, -dr * 0.35); c.lineTo(-dr * 0.5, -dr * 0.95); c.lineTo(dr * 0.5, -dr * 0.95); c.lineTo(dr * 1.05, -dr * 0.35); c.lineTo(dr, dr * 0.5); c.quadraticCurveTo(0, dr * 0.95, -dr, dr * 0.5); c.closePath();
+    inked(c, volume(c, 0, 0, dr, col), 2.2 * u);
+    c.strokeStyle = rainbow(time); c.lineWidth = 2 * u; c.beginPath(); c.moveTo(-dr * 0.5, -dr * 0.95); c.lineTo(dr * 0.5, -dr * 0.95); c.stroke();
+    // visière lumineuse qui balaie
+    roundRect(c, -dr * 0.8, -dr * 0.25, dr * 1.6, dr * 0.5, dr * 0.22); inked(c, '#2b2440', 1.6 * u);
+    const sx = Math.cos(angle) * dr * 0.45;
+    c.fillStyle = fk > 0 ? '#fff6c0' : '#ffb04a'; roundRect(c, sx - dr * 0.28, -dr * 0.12, dr * 0.56, dr * 0.24, dr * 0.1); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.ellipse(-dr * 0.5, -dr * 0.6, dr * 0.25, dr * 0.1, -0.3, 0, 6.283); c.fill();
+    // antennes
+    for (const sd of [-1, 1]) { c.strokeStyle = INK; c.lineWidth = 2.2 * u; c.beginPath(); c.moveTo(sd * dr * 0.6, -dr * 0.9); c.lineTo(sd * dr * 0.85, -dr * 1.4); c.stroke(); circle(c, sd * dr * 0.85, -dr * 1.45, 2.2 * u); inked(c, '#ff5a6a', 1.2 * u); }
+    c.restore();
+    if (!behind) gun();
+  },
+
+  /* ---- Tesla toxique (Foudre + Venin) : bobine coiffée d'un globe de poison ---- */
+  tesla(c, p) {
+    const { u, time, fk, ph, col, angle } = p;
+    roundRect(c, -3.5 * u, -24 * u, 7 * u, 25 * u, 3 * u); inked(c, '#4a6a3a', 1.7 * u);
+    for (let i = 0; i < 4; i++) {
+      const yy = -3 * u - i * 4.2 * u, w = (15 - i * 1.6) * u;
+      c.beginPath(); c.ellipse(0, yy, w, w * 0.36, 0, 0, 6.283);
+      const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#3f5a2a'); g.addColorStop(0.45, '#d9ff9a'); g.addColorStop(1, '#2f4a1a'); inked(c, g, 1.6 * u);
+    }
+    const oy = -3 * u - 4 * 4.2 * u - 9 * u + Math.sin(time * 3 + ph) * 1.2 * u, r = 12 * u;
+    const glow = fk > 0 ? 1 : 0.55 + Math.sin(time * 7 + ph) * 0.2;
+    if (!FX.reduced) { const gg = c.createRadialGradient(0, oy, r * 0.5, 0, oy, r * 2.3); gg.addColorStop(0, 'rgba(190,255,100,' + 0.5 * glow + ')'); gg.addColorStop(1, 'rgba(190,255,100,0)'); c.fillStyle = gg; circle(c, 0, oy, r * 2.3); c.fill(); }
+    // globe de verre rempli de poison
+    circle(c, 0, oy, r); inked(c, 'rgba(225,245,235,0.92)', 2.2 * u);
+    c.save(); circle(c, 0, oy, r - 1.2 * u); c.clip();
+    const lvl = oy - r * 0.15 + Math.sin(time * 3 + ph) * 1.4 * u;
+    c.beginPath(); c.moveTo(-r, lvl); c.quadraticCurveTo(0, lvl - Math.sin(time * 3 + ph) * 2.4 * u, r, lvl); c.lineTo(r, oy + r); c.lineTo(-r, oy + r); c.closePath();
+    c.fillStyle = volume(c, 0, oy + r * 0.3, r, col, 0.4, -0.3); c.fill();
+    for (let i = 0; i < 3; i++) { const t = (time * 0.8 + i * 0.33 + ph) % 1; c.fillStyle = 'rgba(240,255,220,' + (0.9 - t * 0.6) + ')'; circle(c, Math.sin(i * 2.2 + time) * r * 0.5, oy + r * 0.7 - t * r * 0.9, 1.4 * u); c.fill(); }
+    c.restore();
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.ellipse(-r * 0.45, oy - r * 0.5, r * 0.25, r * 0.12, -0.7, 0, 6.283); c.fill();
+    toonEyes(c, u, 0, oy + 1 * u, 4.6 * u, 3 * u, angle, ph, time, 'angry');
+    c.strokeStyle = INK; c.lineWidth = 1.5 * u; c.beginPath(); c.arc(0, oy + 6 * u, 2.4 * u, 0.3, Math.PI - 0.3); c.stroke();
+    // arcs électriques verts
+    c.strokeStyle = 'rgba(225,255,150,0.95)'; c.lineWidth = 1.7 * u; c.lineCap = 'round';
+    for (let i = 0; i < (fk > 0 ? 6 : 3); i++) {
+      const a = time * 8 + i * 1.6 + Math.floor(time * 6 + i + ph) * 1.9;
+      c.beginPath(); c.moveTo(Math.cos(a) * r, oy + Math.sin(a) * r); c.lineTo(Math.cos(a + 0.3) * r * 1.5, oy + Math.sin(a + 0.3) * r * 1.4); c.lineTo(Math.cos(a - 0.1) * r * 1.95, oy + Math.sin(a - 0.1) * r * 1.8); c.stroke();
+    }
   },
 };
 

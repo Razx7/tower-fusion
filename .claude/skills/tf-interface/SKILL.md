@@ -1,0 +1,14 @@
+---
+name: tf-interface
+description: Tower Fusion — interface HTML/CSS et ui.js (écrans, HUD, boutique, panneau d'une tour, boutons, variables CSS, saisie souris/tactile, boucle principale, affichage des erreurs). À charger avant de modifier un écran, le style ou les contrôles.
+---
+
+# Interface — où est quoi
+
+- `index.html` : structure et écrans (`.screen`) ; `style.css` (36 Ko) : chercher le sélecteur avec `grep -n` avant de lire.
+- **Langage visuel** (même style cartoon que le jeu) : variables `--ink` (contour), `--bevel` (reflet), `--lift` (ombre dure sous les boutons), `--well` (fonds creusés), `--stroke-text` (titres cerclés d'encre). Boutons : bleu par défaut, `.big` doré, `.play` / `.good` vert, `.danger` rouge, `.ghost`.
+- `ui.js` (46 Ko) : HUD, écrans, boutique, saisie souris/tactile, boucle principale, `init()`. Le panneau d'une tour se remplit avec `infoTitle` (étoiles de niveau), `infoChips` (pastilles de stats) et `infoIcon` (portrait). `requestWave()` ouvre le choix de vague risquée. `tickTuto()` pilote le tutoriel (`#coach`).
+- **Robustesse** : `errors.js` est chargé en premier et affiche les erreurs à l'écran (`showError`). La boucle `frame()` relance `requestAnimationFrame` avant tout et attrape les erreurs, pour qu'une erreur ne fige jamais le jeu. Ne jamais nommer une fonction globale comme une fonction native du navigateur (ex. `reportError`).
+- API de test : `window.TowerFusion` (fin de ui.js) expose `CONFIG`, `state`, `update(dt)`, `startWave()`, `applyDrop()`, `startRun(i)`, `castSpell()`, `SAVE()`.
+
+Vérifier : `node tools/check.js --shots DOSSIER` puis regarder les captures bureau et mobile.

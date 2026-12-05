@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/read-guard.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
