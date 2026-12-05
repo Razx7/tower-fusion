@@ -139,7 +139,7 @@ const CONFIG = {
 
   spells: {
     meteor:   { name: 'Météore',     desc: 'Frappe une zone : 450 dégâts.',               cost: 8,  cd: 25, target: true },
-    freeze:   { name: 'Gel total',   desc: 'Fige tous les ennemis pendant 4 s.',          cost: 8,  cd: 40 },
+    freeze:   { name: 'Gel total',   desc: 'Fige tous les ennemis, boss compris, pendant 4 s.',          cost: 8,  cd: 40 },
     goldrain: { name: 'Pluie d\'or', desc: 'Or des ennemis ×2 pendant 12 s.',             cost: 10, cd: 45 },
     heal:     { name: 'Réparation',  desc: 'Rend 4 vies au château.',                     cost: 14, cd: 60 },
   },
@@ -168,7 +168,7 @@ const ACHIEVEMENTS = [
   { id: 'w1',    name: 'Première victoire', desc: 'Gagner un monde',        goal: 1,    gems: 10, prog: (s) => s.stats.wins },
   { id: 'w4',    name: 'Conquérant',      desc: 'Terminer les 4 mondes',    goal: 4,    gems: 40, prog: (s) => CONFIG.worlds.slice(0, 4).filter((w) => (s.worlds[w.id] || {}).stars > 0).length },
   { id: 'b3',    name: 'Tueur de boss',   desc: 'Vaincre 3 boss',           goal: 3,    gems: 15, prog: (s) => s.stats.bosses },
-  { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => CONFIG.worlds.reduce((a, w) => a + ((s.worlds[w.id] || {}).stars || 0), 0) },
+  { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => totalStars(s) },
   { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];

@@ -148,7 +148,7 @@ function spawnEnemy(type, opts) {
   const e = {
     id: S.nextId++, type, def, hp, maxHp: hp, shield: def.shield ? Math.round(hp * def.shield) : 0, maxShield: 0,
     dist: opts.dist || 0, prog: 0, x: 0, y: 0, dx: 1, dy: 0, flying: !!def.flying,
-    slowAmt: 0, slowUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
+    slowAmt: 0, slowUntil: 0, frozenUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
   e.maxShield = e.shield;
@@ -205,10 +205,10 @@ function endGame(win) {
     SAVE.stats.wins++;
     addGems(gemsBonus);
   }
-  const isRecord = S.score > rec.best && !endless;
-  if (isRecord) rec.best = S.score;
-  let wavesBest = 0;
-  if (endless) { wavesBest = S.wavesDone; if (wavesBest > rec.best) { rec.best = wavesBest; rec.stars = 1; } }
+  // Record : plus de vagues en mode infini, meilleur score sinon
+  const result = endless ? S.wavesDone : S.score;
+  const isRecord = result > rec.best;
+  if (isRecord) rec.best = result;
   saveNow();
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1500 + i * 1900));
@@ -243,14 +243,15 @@ function update(dt) {
   // Ennemis
   for (const e of S.enemies) {
     if (e.dead) continue;
-    let sp = e.def.speed;
-    if (e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
+    const frozen = e.frozenUntil > S.time;
+    let sp = frozen ? 0 : e.def.speed;
+    if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     if (e.def.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.def.regen * dt);
     if (e.poisonUntil > S.time) { hurt(e, e.poisonDps * dt, { dot: true }); if (e.dead) continue; if (Math.random() < dt * 6) S.particles.push({ x: e.x + rand(-0.15, 0.15), y: e.y, vx: 0, vy: -0.4, life: 0.5, max: 0.5, color: '#8be85e', size: 0.04 }); }
-    if (e.def.boss && !S.demo) bossAbility(e, dt);
+    if (e.def.boss && !S.demo && !frozen) bossAbility(e, dt);
     placeEnemy(e);
     const len = e.flying ? FLY.len : PATH_LEN;
     if (e.dist >= len) {
@@ -447,8 +448,8 @@ function hit(p) {
     } else if (p.target && !p.target.dead) targets.push(p.target);
     for (const e of targets) {
       hurt(e, st.damage);
-      if (e.slowUntil <= S.time || st.slow >= e.slowAmt) e.slowAmt = st.slow;
-      e.slowUntil = S.time + st.slowTime;
+      // Un ralentissement plus faible ne remplace ni ne raccourcit un plus fort
+      if (e.slowUntil <= S.time || st.slow >= e.slowAmt) { e.slowAmt = st.slow; e.slowUntil = S.time + st.slowTime; }
     }
     burst(p.x, p.y, '#aef7f0', 6, 2, 0.3);
   } else if (p.kind === 'poison') {
@@ -624,7 +625,7 @@ function castSpell(id, x, y) {
     if (x === undefined) return false;
     S.meteors.push({ x, y, t: 0, dur: 0.75, r: 1.5 });
   } else if (id === 'freeze') {
-    for (const e of S.enemies) { e.slowAmt = 0.97; e.slowUntil = S.time + 4; }
+    for (const e of S.enemies) e.frozenUntil = S.time + 4;
     S.flash = 0.5; S.flashColor = '#a8f3ff';
     for (const e of S.enemies) burst(e.x, e.y, '#bff7ff', 6, 1.5, 0.5);
   } else if (id === 'goldrain') {

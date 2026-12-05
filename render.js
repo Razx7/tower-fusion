@@ -525,6 +525,13 @@ function drawEnemy(c, e, time) {
     c.strokeStyle = 'rgba(160,245,240,0.9)'; c.lineWidth = 2; c.setLineDash([4, 3]);
     circle(c, 0, 0, r * 1.25); c.stroke(); c.setLineDash([]);
   }
+  if (e.frozenUntil > S.time) {
+    const a = clamp((e.frozenUntil - S.time) / 0.5, 0.5, 1);
+    c.fillStyle = 'rgba(170,235,255,' + 0.55 * a + ')'; c.strokeStyle = 'rgba(230,252,255,' + a + ')'; c.lineWidth = 2.5;
+    roundRect(c, -r * 1.2, -r * 1.2, r * 2.4, r * 2.4, r * 0.35); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(-r * 0.7, -r * 0.9); c.lineTo(-r * 0.1, -r * 0.2); c.lineTo(-r * 0.5, r * 0.5); c.moveTo(r * 0.6, -r * 0.7); c.lineTo(r * 0.2, 0); c.stroke();
+  }
   if (e.poisonUntil > S.time) { c.fillStyle = 'rgba(120,230,80,0.28)'; circle(c, 0, 0, r * 1.15); c.fill(); }
   if (e.hitFlash > 0) { c.fillStyle = 'rgba(255,255,255,0.5)'; circle(c, 0, 0, r * 1.02); c.fill(); }
   c.restore();
