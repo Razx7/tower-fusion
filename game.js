@@ -73,7 +73,7 @@ function newGame(worldIdx, demo, opts) {
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
     hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
-    enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
+    ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
     cd: { meteor: 0, freeze: 0, goldrain: 0, heal: 0 },
@@ -284,6 +284,8 @@ function endGame(win) {
 function update(dt) {
   S.time += dt;
   S.shake = Math.max(0, S.shake - dt * 1.6);
+  for (const gh of S.ghosts) gh.life -= dt;
+  S.ghosts = S.ghosts.filter((gh) => gh.life > 0);
   S.flash = Math.max(0, S.flash - dt * 1.8);
   for (const k in S.cd) S.cd[k] = Math.max(0, S.cd[k] - dt);
 
@@ -594,7 +596,8 @@ function hurt(e, amount, o) {
 function kill(e) {
   e.dead = true;
   const boss = !!e.def.boss;
-  burst(e.x, e.y, enemyColor(e.type), boss ? 50 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
+  if (e.type === 'normal') S.ghosts.push({ x: e.x, y: e.y, r: e.def.radius * TILE, color: enemyColor(e.type), life: 0.5, max: 0.5 });
+  burst(e.x, e.y, enemyColor(e.type), boss ? 50 : e.type === 'normal' ? 4 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
   SFX.play('pop');
   if (e.def.splits) {
@@ -623,7 +626,8 @@ function kill(e) {
 }
 
 function burst(x, y, color, n, spd, life) {
-  if (S.particles.length > 600) return;
+  if (S.particles.length > (FX.reduced ? 220 : 600)) return;
+  if (FX.reduced) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = spd * (0.4 + Math.random() * 0.6);
     S.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: life * (0.6 + Math.random() * 0.4), max: life, color, size: 0.035 + Math.random() * 0.05 });

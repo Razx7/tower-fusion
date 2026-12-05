@@ -19,6 +19,7 @@ function defaultSave() {
     recipes: {},       // recettes hybrides découvertes
     daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
     sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet
+    fx: { reduced: false, shake: true, autoAsked: false },   // effets visuels
     seenHow: false,
     tuto: false,       // tutoriel terminé ou passé
   };

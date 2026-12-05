@@ -85,8 +85,9 @@ function buildBackground() {
   const r = rng(WORLD.seed * 13 + 5);
   SPOTS = [];
 
-  // Sol : damier doux avec léger dégradé par case
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+  // Sol : damier doux avec léger dégradé par case (la Prairie a son propre décor, voir scenery.js)
+  if (id === 'grass') { prairieInit(r); prairieGround(c, r); }
+  else for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const g = c.createLinearGradient(x * TILE, y * TILE, (x + 1) * TILE, (y + 1) * TILE);
     const base = (x + y) % 2 ? th.a : th.b;
     g.addColorStop(0, shade(base, 0.05)); g.addColorStop(1, shade(base, -0.05));
@@ -94,7 +95,7 @@ function buildBackground() {
     c.fillRect(x * TILE, y * TILE, TILE, TILE);
   }
   // Petits détails de sol
-  for (let i = 0; i < 170; i++) {
+  for (let i = 0; i < (id === 'grass' ? 0 : 170); i++) {
     const x = r() * W, y = r() * H;
     if (isPath(Math.floor(x / TILE), Math.floor(y / TILE))) continue;
     const q = r();
@@ -125,6 +126,8 @@ function buildBackground() {
     c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt';
     c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.stroke();
   };
+  if (id === 'grass') prairiePath(c, pts, r);
+  else {
   if (id === 'lava') { stroke(TILE * 1.12, 'rgba(255,90,20,0.35)'); stroke(TILE * 1.02, 'rgba(255,120,30,0.55)'); }
   if (id === 'void') { stroke(TILE * 1.12, 'rgba(150,100,255,0.28)'); }
   stroke(TILE * 0.94, th.edge);
@@ -136,9 +139,11 @@ function buildBackground() {
     c.fillStyle = id === 'ice' ? 'rgba(255,255,255,0.55)' : id === 'void' ? 'rgba(200,170,255,0.4)' : 'rgba(0,0,0,0.18)';
     c.beginPath(); c.arc(px, py, 1.3 + r() * 2.2, 0, 6.283); c.fill();
   }
+  }
 
   // Obstacles (cases non constructibles)
-  for (const key of BLOCKS) {
+  if (id === 'grass') prairieShadows(c);
+  else for (const key of BLOCKS) {
     const [bx, by] = key.split(',').map(Number);
     upright(c, (bx + 0.5) * TILE, (by + 0.5) * TILE);
     drawProp(c, id, r);
@@ -159,9 +164,12 @@ function buildBackground() {
   void dirV;
 
   // Vignette douce
+  if (id === 'grass') prairieLight(c);
+  else {
   const vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.75);
   vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, id === 'ice' ? 'rgba(20,50,90,0.28)' : 'rgba(0,0,0,0.38)');
   c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  }
 
   // Particules d'ambiance
   AMB = [];
@@ -239,7 +247,8 @@ const id2 = (t) => t === 'lava' || t === 'void' || t === 'ice';
 const LEVEL_TRIM = ['#5b6275', '#dfe6f3', '#ffcb3d'];
 
 // Dessine une tour centrée en (x, y) ; s = taille d'une case en pixels
-function drawTower(c, type, level, x, y, s, angle, time, flash, stunned) {
+function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
+  if (type === 'rapide') return drawGatling(c, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   const col = towerDef(type).color;
   const hyb = !CONFIG.towers[type];
   const grow = 1 + (level - 1) * 0.07;
@@ -512,21 +521,22 @@ function body(c, r, col, ox = 0, oy = 0, sx = 1, sy = 1) {
 function drawEnemy(c, e, time) {
   const r = e.def.radius * TILE;
   const col = enemyColor(e.type);
-  const bob = Math.sin(time * 8 + e.wobble) * 1.6;
+  const slime = e.type === 'normal';
+  const bob = slime ? 0 : Math.sin(time * 8 + e.wobble) * 1.6;
   const [ldx, ldy] = toLocalDir(e.dx, e.dy);
   const dx = ldx, dy = ldy, ang = Math.atan2(dy, dx);
   const lift = e.flying ? TILE * 0.38 : 0;
   upright(c, e.x * TILE, e.y * TILE);
   // Ombre au sol
+  if (!slime) {
   c.fillStyle = 'rgba(0,0,0,' + (e.flying ? 0.18 : 0.28) + ')';
   c.beginPath(); c.ellipse(0, r * 0.8, r * (e.flying ? 0.7 : 0.95), r * 0.35, 0, 0, 6.283); c.fill();
+  }
   c.save();
   c.translate(0, bob - lift);
   const t = e.type;
   if (t === 'normal') {
-    const sq = 1 + Math.sin(time * 8 + e.wobble) * 0.07;
-    body(c, r, col, 0, 0, sq, 2 - sq - 0.1);
-    eyes(c, ang, r, 0.3, '#fff');
+    drawSlime(c, { r, time, color: col, dist: e.dist, wobble: e.wobble, dx, dy, hit: clamp(e.hitFlash / 0.08, 0, 1), frozen: e.frozenUntil > S.time });
   } else if (t === 'rapide') {
     c.strokeStyle = 'rgba(255,240,180,0.6)'; c.lineWidth = 2;
     for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(-dx * r * 1.2 - dy * i * r * 0.5, -dy * r * 1.2 + dx * i * r * 0.5); c.lineTo(-dx * r * 2.4 - dy * i * r * 0.5, -dy * r * 2.4 + dx * i * r * 0.5); c.stroke(); }
@@ -639,7 +649,7 @@ function drawEnemy(c, e, time) {
     c.beginPath(); c.moveTo(-r * 0.7, -r * 0.9); c.lineTo(-r * 0.1, -r * 0.2); c.lineTo(-r * 0.5, r * 0.5); c.moveTo(r * 0.6, -r * 0.7); c.lineTo(r * 0.2, 0); c.stroke();
   }
   if (e.poisonUntil > S.time) { c.fillStyle = 'rgba(120,230,80,0.28)'; circle(c, 0, 0, r * 1.15); c.fill(); }
-  if (e.hitFlash > 0) { c.fillStyle = 'rgba(255,255,255,0.5)'; circle(c, 0, 0, r * 1.02); c.fill(); }
+  if (e.hitFlash > 0 && !slime) { c.fillStyle = 'rgba(255,255,255,0.5)'; circle(c, 0, 0, r * 1.02); c.fill(); }
   c.restore();
   // Barre de vie
   if (e.hp < e.maxHp || e.shield > 0) {
@@ -676,10 +686,11 @@ function render() {
   const time = performance.now() / 1000;
   const rdt = Math.min(0.1, time - lastRender); lastRender = time;
   ctx.save();
-  if (S && S.shake > 0) { const m = S.shake * 5; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+  if (S && S.shake > 0 && FX.shake) { const m = S.shake * 5; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
   ctx.drawImage(bgCanvas, -8, -8, W + 16, H + 16);
   drawSpots(time);
   drawCastle(ctx, time);
+  if (WORLD.theme === 'grass') drawPrairieLow(time);
   if (!S) { ctx.restore(); return; }
 
   // Aides visuelles pendant un glisser
@@ -719,7 +730,7 @@ function render() {
       circle(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE, TILE * (0.9 - t.mergeFx * 0.4)); ctx.fill();
     }
     upright(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE);
-    drawTower(ctx, t.type, t.level, 0, 0, TILE, localAngle(t.angle), time, t.flash, t.stun > S.time);
+    drawTower(ctx, t.type, t.level, 0, 0, TILE, localAngle(t.angle), time, t.flash, t.stun > S.time, t.mergeFx, t.id);
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -740,6 +751,12 @@ function render() {
     ctx.restore();
   }
 
+  // Morts en cours (gelées qui éclatent)
+  for (const g of S.ghosts) {
+    upright(ctx, g.x * TILE, g.y * TILE);
+    drawSlimeDeath(ctx, { r: g.r, color: g.color, t: 1 - g.life / g.max, drops: FX.reduced ? 4 : 8 });
+    ctx.restore();
+  }
   // Ennemis (du haut vers le bas de l'écran)
   const sorted = S.enemies.slice().sort((a, b) => (ROT ? a.x - b.x : a.y - b.y));
   for (const e of sorted) drawEnemy(ctx, e, time);
@@ -809,6 +826,7 @@ function render() {
   ctx.globalAlpha = 1;
 
   drawAmbient(time, rdt);
+  if (WORLD.theme === 'grass') drawPrairieHigh(time, rdt);
 
   // Textes flottants
   ctx.font = 'bold 17px ' + FONT; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -933,7 +951,9 @@ function drawSpots(time) {
 // Ambiance : feuilles, sable, neige, braises, étincelles
 function drawAmbient(time, dt) {
   const kind = theme().amb;
-  for (const a of AMB) {
+  const lim = FX.reduced ? 8 : AMB.length;
+  for (let ai = 0; ai < lim; ai++) {
+    const a = AMB[ai];
     let vx = 0.3, vy = 0.2;
     if (kind === 'snow') { vx = Math.sin(time + a.ph) * 0.15; vy = 0.35 * a.s; }
     else if (kind === 'ember') { vx = Math.sin(time * 2 + a.ph) * 0.1; vy = -0.5 * a.s; }
@@ -948,7 +968,7 @@ function drawAmbient(time, dt) {
     else if (kind === 'ember') { ctx.fillStyle = 'rgba(255,' + (120 + a.s * 60) + ',40,' + (0.5 + Math.sin(time * 6 + a.ph) * 0.3) + ')'; circle(ctx, x, y, 1.5 + a.s); ctx.fill(); }
     else if (kind === 'sand') { ctx.fillStyle = 'rgba(255,240,200,0.35)'; ctx.fillRect(x, y, 6 + a.s * 6, 1.2); }
     else if (kind === 'spark') { ctx.fillStyle = 'rgba(220,180,255,' + (0.4 + Math.sin(time * 4 + a.ph) * 0.4) + ')'; polygon(ctx, x, y, 2 + a.s, 4, time); ctx.fill(); }
-    else { ctx.fillStyle = a.s > 1 ? 'rgba(255,230,120,0.7)' : 'rgba(150,200,80,0.7)'; ctx.beginPath(); ctx.ellipse(x, y, 3 * a.s, 1.6, time + a.ph, 0, 6.283); ctx.fill(); }
+    else { ctx.fillStyle = a.s > 1.2 ? '#ffd6e8' : a.s > 0.8 ? '#fff6d5' : 'rgba(150,210,90,0.9)'; ctx.strokeStyle = 'rgba(42,29,63,0.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(x, y, 3.4 * a.s, 1.9 * Math.abs(Math.cos(time * 2 + a.ph)) + 0.6, time + a.ph, 0, 6.283); ctx.fill(); ctx.stroke(); }
   }
 }
 

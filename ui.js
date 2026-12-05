@@ -368,7 +368,7 @@ function refreshMenu() {
   $('menu-gems').textContent = SAVE.gems;
   $('btn-daily').hidden = !dailyAvailable();
   const ch = dailyChallenge(todayKey()), cs = dailyState();
-  $('btn-challenge').innerHTML = '<b>Défi du jour</b> · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '<small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
+  $('btn-challenge').innerHTML = '<b>Défi du jour · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '</b><small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
   $('shop-badge').hidden = SAVE.gems < 8;
   $('btn-sound2').textContent = SOUND_LABEL[SAVE.sound];
 }
@@ -578,6 +578,13 @@ function showEnd(r) {
    FLUX DE JEU
    ===================================================================== */
 function applyMusic() { SFX.music(SAVE.sound >= 2, WORLD.theme); }
+function refreshFxLabels() {
+  const rd = FX.reduced, sh = !(SAVE.fx.shake === false);
+  for (const id of ['btn-fx2', 'btn-fx3']) $(id).textContent = 'Effets : ' + (rd ? 'réduits' : 'complets');
+  for (const id of ['btn-shake2', 'btn-shake3']) { $(id).textContent = 'Secousses : ' + (sh && !rd ? 'oui' : 'non'); $(id).disabled = rd; }
+}
+function toggleFx() { SAVE.fx.reduced = !SAVE.fx.reduced; saveSoon(); SFX.play('click'); if (typeof buildBackground === 'function') buildBackground(); refreshFxLabels(); }
+function toggleShake() { SAVE.fx.shake = SAVE.fx.shake === false; saveSoon(); SFX.play('click'); refreshFxLabels(); }
 function cycleSound() {
   SAVE.sound = (SAVE.sound + 2) % 3;
   saveSoon();
@@ -706,6 +713,19 @@ function onPointerCancel(e) { if (drag && e.pointerId === drag.pointerId) drag =
 let last = performance.now();
 const STEP = 1 / 60;
 let acc = 0;
+// Téléphone un peu lent : propose automatiquement les effets réduits (une seule fois)
+let slowMs = 0, slowN = 0;
+function watchPerf(dt) {
+  if (SAVE.fx.autoAsked || SAVE.fx.reduced || document.hidden || !S || S.paused || dt <= 0) return;
+  slowMs += dt; slowN++;
+  if (slowN < 180) return;
+  const avg = slowMs / slowN;
+  slowMs = 0; slowN = 0;
+  if (avg > 0.034) {
+    SAVE.fx.autoAsked = true; SAVE.fx.reduced = true; saveSoon(); buildBackground(); refreshFxLabels();
+    toast('Effets réduits activés pour fluidifier le jeu (modifiable dans Pause)', 'warn');
+  }
+}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
@@ -716,7 +736,9 @@ function frame(now) {
     if (n >= 8) acc = 0;
   }
   render();
+  if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
   if (S && !S.demo) { tickSpells(); tickTuto(); }
+  watchPerf(dt);
   requestAnimationFrame(frame);
 }
 
@@ -758,6 +780,9 @@ function init() {
   $('coach-skip').addEventListener('click', () => { SFX.play('click'); endTuto(); });
   $('coach-ok').addEventListener('click', () => { SFX.play('click'); endTuto(); });
   $('btn-tuto').addEventListener('click', () => { SFX.play('click'); startRun(0, null, true); });
+  $('btn-fx2').addEventListener('click', toggleFx); $('btn-fx3').addEventListener('click', toggleFx);
+  $('btn-shake2').addEventListener('click', toggleShake); $('btn-shake3').addEventListener('click', toggleShake);
+  refreshFxLabels();
   $('btn-sound2').addEventListener('click', cycleSound);
   $('btn-sound').addEventListener('click', cycleSound);
   $('btn-sound3').addEventListener('click', cycleSound);
