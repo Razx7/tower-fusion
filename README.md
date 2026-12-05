@@ -5,6 +5,8 @@ L'idée principale : **glisser une tour sur une tour identique de même niveau l
 
 ## Jouer
 
+**Lien du jeu : https://razx7.github.io/tower-fusion/**
+
 Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tactile, ordinateur comme téléphone
 (en portrait, la carte pivote pour occuper tout l'écran). Le jeu se sauvegarde tout seul dans le navigateur.
 
@@ -16,6 +18,12 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Gemmes** : elles tombent des ennemis, des boss, des étoiles gagnées et du cadeau quotidien.
 - **Boutique** : 7 améliorations permanentes (or, vies, dégâts, portée, pillage, revente, gemmes), nouvelles tours, sorts, et un **coffre mystère**.
 - **4 sorts** : Météore, Gel total, Pluie d'or, Réparation.
+- **Fusion hybride** : deux tours **différentes de niveau 3** glissées l'une sur l'autre donnent une tour spéciale. 4 recettes : Glace + Foudre = **Tempête**, Mortier + Venin = **Peste**, Gatling + Sniper = **Rail**, Venin + Foudre = **Tesla**. Le **Livre des recettes** (menu) garde les recettes découvertes ; chaque première découverte donne des gemmes.
+- **Gardien** : un héros gratuit, déplaçable en le glissant. Il tire, gagne de l'expérience pendant la partie (niveau 5 max) et a une capacité à recharge (onde de choc qui fige les ennemis dès le niveau 3). Touche-le ou `H` pour l'utiliser.
+- **Cartes bonus** : toutes les 3 vagues, choisis 1 carte parmi 3 (communes, rares, épiques). Deux ou trois cartes d'une même famille déclenchent un **combo**. Une relance par choix (2 gemmes). Les bonus durent jusqu'à la fin de la partie.
+- **Choix de chemin** : avant certaines vagues (2, 5, 8…), tu peux lancer une version **risquée** (+50 % d'ennemis, +35 % de vie) pour plus d'or, des gemmes et un score doublé.
+- **Défi du jour** : chaque jour, un monde, une graine de cartes et une règle spéciale (sans Gatling, ennemis plus rapides…) identiques pour tout le monde. Première victoire du jour = gemmes ; sans effet sur les étoiles des mondes.
+- **Tutoriel jouable** : à la première partie, 4 étapes guident la pose de deux tours et la première fusion. On peut le refaire depuis **Aide**.
 - **Étoiles** (3 par monde selon les vies restantes), **12 succès**, cadeau quotidien avec série.
 - Bruitages et petite musique générés en code (bouton ♪ pour couper).
 
@@ -24,8 +32,11 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Construire** : glisse une tour de la boutique sur une case libre (ou touche la tour, puis la case).
 - **Fusionner** : glisse une tour sur une autre tour du même type et du même niveau. Les cases dorées montrent les fusions possibles.
 - **Déplacer / vendre / changer de cible** : touche une tour.
-- Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
+- **Hybride** : glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent (case violette).
+- Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `H` le gardien, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
 - Bouton **Auto** : enchaîne les vagues tout seul.
+- Le plateau s'adapte à l'écran (cases d'herbe en plus sur les écrans larges) ; bouton **⛶** pour le plein écran.
+- **Effets réduits** et **Secousses** (menu / pause) pour les téléphones lents.
 
 ## Modifier le jeu
 

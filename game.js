@@ -9,14 +9,17 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 // ---- Monde courant et chemin ----
 let WORLD = CONFIG.worlds[0], WORLD_IDX = 0;
-let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0;
+let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0, PATH_NODES = [];
 let PATH_TILES = new Set(), BLOCKS = new Set();
 let FLY = { ax: 0, ay: 0, bx: 0, by: 0, len: 1 };
 
 function setWorld(i) {
   WORLD_IDX = i;
   WORLD = CONFIG.worlds[i];
-  PATH_PTS = WORLD.path.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+  // Chemin décalé par les cases ajoutées autour de la carte ; départ et arrivée collés aux bords
+  PATH_NODES = WORLD.path.map(([x, y]) => [x + PADX, y + PADY]);
+  PATH_NODES[0][0] = -1; PATH_NODES[PATH_NODES.length - 1][0] = COLS;
+  PATH_PTS = PATH_NODES.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
   PATH_SEGS = []; PATH_LEN = 0;
   for (let k = 0; k < PATH_PTS.length - 1; k++) {
     const a = PATH_PTS[k], b = PATH_PTS[k + 1];
@@ -25,9 +28,9 @@ function setWorld(i) {
     PATH_LEN += len;
   }
   PATH_TILES = new Set();
-  for (let k = 0; k < WORLD.path.length - 1; k++) {
-    let [x, y] = WORLD.path[k];
-    const [x2, y2] = WORLD.path[k + 1];
+  for (let k = 0; k < PATH_NODES.length - 1; k++) {
+    let [x, y] = PATH_NODES[k];
+    const [x2, y2] = PATH_NODES[k + 1];
     const dx = Math.sign(x2 - x), dy = Math.sign(y2 - y);
     while (true) {
       if (inGrid(x, y)) PATH_TILES.add(x + ',' + y);
@@ -35,7 +38,7 @@ function setWorld(i) {
       x += dx; y += dy;
     }
   }
-  BLOCKS = new Set(WORLD.blocks.map(([x, y]) => x + ',' + y));
+  BLOCKS = new Set(WORLD.blocks.map(([x, y]) => (x + PADX) + ',' + (y + PADY)));
   const a = PATH_PTS[0], b = PATH_PTS[PATH_PTS.length - 1];
   FLY = { ax: a.x, ay: a.y, bx: b.x, by: b.y, len: Math.hypot(b.x - a.x, b.y - a.y) };
 }
@@ -60,22 +63,29 @@ const isBlocked = (x, y) => BLOCKS.has(x + ',' + y);
 let S = null;
 let drag = null;
 
-function newGame(worldIdx, demo) {
+function newGame(worldIdx, demo, opts) {
+  opts = opts || {};
+  applyLayout(computeLayout());
   setWorld(worldIdx);
-  const lives = CONFIG.startLives + upBonus('lives');
+  const rules = opts.daily ? opts.daily.rule : {};
+  const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1)));
   S = {
     mode: demo ? 'menu' : 'build', demo: !!demo,
-    gold: CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0),
+    gold: Math.round((CONFIG.startGold + upBonus('gold') + (WORLD.bonusGold || 0)) * (rules.goldMul || 1)),
+    daily: opts.daily || null, rules,
     lives, maxLives: lives, score: 0, wave: 0, wavesDone: 0,
-    time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
-    towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
-    enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
+    risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
+    seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
+    hero: null, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
+    ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
     cd: { meteor: 0, freeze: 0, goldrain: 0, heal: 0 },
     goldRainUntil: 0, dmgMul: 1 + upBonus('power'), rangeMul: 1 + upBonus('vision'),
     shake: 0, flash: 0, flashColor: '#fff', gemsRun: 0, killsRun: 0, mergesRun: 0, demoTimer: 0,
   };
+  S.cardRng = rng(S.seed + 17);
+  const coach = document.getElementById('coach'); if (coach) coach.hidden = true;
   drag = null;
   if (demo) placeDemoTowers();
   else { SAVE.stats.games++; saveSoon(); }
@@ -101,12 +111,23 @@ function placeDemoTowers() {
   }
 }
 
+// Stats de base d'un type de tour à un niveau (les hybrides n'ont qu'une puissance)
+function baseStats(type, level) { const d = towerDef(type); return d.stats || d.levels[level - 1]; }
+
+const mod = (key) => (S.mods && S.mods[key]) || 0;
 function refreshTowerStats(t) {
-  const base = CONFIG.towers[t.type].levels[t.level - 1];
+  const base = baseStats(t.type, t.level);
+  // une tour hybride profite des bonus de ses deux tours d'origine
+  const keys = t.hybrid ? [CONFIG.hybrids[t.type].a, CONFIG.hybrids[t.type].b] : [t.type];
+  const mul = (suffix) => keys.reduce((a, key) => a * (1 + mod(key + '.' + suffix)), 1);
   const st = Object.assign({}, base);
-  st.range = base.range * S.rangeMul;
-  if (base.damage) st.damage = base.damage * S.dmgMul;
-  if (base.dps) st.dps = base.dps * S.dmgMul;
+  st.range = base.range * S.rangeMul * (1 + mod('range')) * mul('range');
+  if (base.damage) st.damage = base.damage * S.dmgMul * (1 + mod('dmg')) * mul('dmg');
+  if (base.dps) st.dps = base.dps * S.dmgMul * (1 + mod('dmg')) * mul('dps');
+  st.rate = base.rate / ((1 + mod('rate')) * mul('rate'));
+  if (base.splash) st.splash = base.splash * mul('splash');
+  if (base.slowTime) st.slowTime = base.slowTime * mul('time');
+  if (base.chain) st.chain = base.chain + keys.reduce((a, key) => a + mod(key + '.chain'), 0);
   t.st = st;
 }
 
@@ -115,9 +136,15 @@ function refreshTowerStats(t) {
    ===================================================================== */
 const totalWaves = () => WORLD.waves;
 
-function startWave() {
+// Une vague peut être proposée en version risquée (plus dure, meilleure récompense)
+function riskAvailable(n) {
+  const r = CONFIG.risk;
+  return !!S && !S.demo && n >= r.offset && n % r.every === r.offset % r.every && !isBossWave(WORLD, n) && n < totalWaves();
+}
+function startWave(risky) {
   if (!S || S.mode !== 'build' || S.wave >= totalWaves()) return;
   S.wave++;
+  S.risk = !!risky && riskAvailable(S.wave);
   S.mode = 'wave';
   S.waveTime = 0;
   S.spawnQueue = [];
@@ -125,11 +152,13 @@ function startWave() {
   let t = 0;
   for (const g of groups) {
     t += g.delay || 0;
-    for (let i = 0; i < g.count; i++) { S.spawnQueue.push({ time: t, type: g.type }); t += g.interval; }
+    const count = S.risk && !CONFIG.enemies[g.type].boss ? Math.ceil(g.count * CONFIG.risk.count) : g.count;
+    for (let i = 0; i < count; i++) { S.spawnQueue.push({ time: t, type: g.type }); t += g.interval; }
   }
   S.spawnQueue.sort((a, b) => a.time - b.time);
   const boss = groups.some((g) => CONFIG.enemies[g.type].boss);
   if (boss) { toast('Attention : un boss approche !', 'warn'); SFX.play('boss'); S.shake = 0.5; }
+  else if (S.risk) { toast('Vague RISQUÉE ' + S.wave + ' !', 'warn'); SFX.play('boss'); }
   else { toast('Vague ' + S.wave); SFX.play('wave'); }
   updateHud();
 }
@@ -142,13 +171,15 @@ function spawnEnemy(type, opts) {
   else {
     scale = 1 + WORLD.hpGrowth * (S.wave - 1);
     if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
+    if (S.risk) scale *= CONFIG.risk.hp;
   }
+  if (S.rules.hpMul) scale *= S.rules.hpMul;
   if (S.demo) scale = 0.3;
   const hp = Math.round(def.hp * scale);
   const e = {
     id: S.nextId++, type, def, hp, maxHp: hp, shield: def.shield ? Math.round(hp * def.shield) : 0, maxShield: 0,
     dist: opts.dist || 0, prog: 0, x: 0, y: 0, dx: 1, dy: 0, flying: !!def.flying,
-    slowAmt: 0, slowUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
+    slowAmt: 0, slowUntil: 0, frozenUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
   e.maxShield = e.shield;
@@ -177,23 +208,57 @@ function endWave() {
   S.gold += bonus;
   S.score += CONFIG.scorePerWave * S.wave;
   S.wavesDone++;
+  let riskText = '';
+  if (S.risk && !S.demo) {
+    const r = CONFIG.risk, rg = r.gold + r.goldPerWave * S.wave;
+    S.gold += rg; S.score += CONFIG.scorePerWave * S.wave * r.score;
+    addGems(r.gems); S.gemsRun += r.gems;
+    riskText = ' · risque réussi : +' + rg + ' or, +' + r.gems + ' gemmes';
+  }
+  S.risk = false;
   if (!S.demo && S.wave % 5 === 0) { addGems(3); S.gemsRun += 3; addText(PATH_PTS[PATH_PTS.length - 1].x - 1, PATH_PTS[PATH_PTS.length - 1].y, '+3', '#7ff3ff'); SFX.play('gem'); }
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 900 + i * 1900));
   if (S.wave >= totalWaves()) { endGame(true); return; }
   S.mode = 'build';
   S.autoTimer = 2.2;
-  toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or');
+  if (mod('regen') && S.lives < S.maxLives) S.lives = Math.min(S.maxLives, S.lives + mod('regen'));
+  toast('Vague ' + S.wave + ' terminée ! +' + bonus + ' or' + riskText, riskText ? 'gem' : '');
+  if (S.wave % CONFIG.cardEvery === 0 && !S.demo) {
+    const run = S;
+    setTimeout(() => { if (S === run && S.mode === 'build' && !S.paused) openCardChoice(); }, 1100);
+  }
   updateHud(); refreshShop();
 }
 
 function stopRun() { drag = null; S.armed = null; S.casting = null; hideInfo(); }
 
+// Fin d'un défi du jour : n'influence ni les étoiles ni les records des mondes
+function endDaily(win) {
+  const st = dailyState();
+  let stars = 0, gemsBonus = 0;
+  if (win) {
+    S.score += S.lives * CONFIG.scorePerLifeAtVictory;
+    const ratio = S.lives / S.maxLives;
+    stars = ratio >= 0.9 ? 3 : ratio >= 0.5 ? 2 : 1;
+    SAVE.stats.wins++;
+    if (!st.won) { gemsBonus = DAILY_REWARD.base + DAILY_REWARD.perStar * stars; st.won = true; addGems(gemsBonus); }
+  }
+  const isRecord = S.score > st.best;
+  if (isRecord) st.best = S.score;
+  saveNow();
+  const fresh = checkAchievements();
+  fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1500 + i * 1900));
+  SFX.play(win ? 'win' : 'lose');
+  updateHud(); refreshShop();
+  showEnd({ win, stars, newStars: 0, gemsBonus, gemsRun: S.gemsRun, score: S.score, isRecord, endless: false, daily: true, wavesDone: S.wavesDone, best: st.best, killsRun: S.killsRun });
+}
 function endGame(win) {
   stopRun();
   S.mode = win ? 'victory' : 'defeat';
-  const rec = worldRec(WORLD.id);
   const endless = WORLD.waves === Infinity;
+  if (S.daily) { endDaily(win); return; }
+  const rec = worldRec(WORLD.id);
   let stars = 0, newStars = 0, gemsBonus = 0;
   if (win) {
     const ratio = S.lives / S.maxLives;
@@ -205,10 +270,10 @@ function endGame(win) {
     SAVE.stats.wins++;
     addGems(gemsBonus);
   }
-  const isRecord = S.score > rec.best && !endless;
-  if (isRecord) rec.best = S.score;
-  let wavesBest = 0;
-  if (endless) { wavesBest = S.wavesDone; if (wavesBest > rec.best) { rec.best = wavesBest; rec.stars = 1; } }
+  // Record : plus de vagues en mode infini, meilleur score sinon
+  const result = endless ? S.wavesDone : S.score;
+  const isRecord = result > rec.best;
+  if (isRecord) rec.best = result;
   saveNow();
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1500 + i * 1900));
@@ -223,6 +288,8 @@ function endGame(win) {
 function update(dt) {
   S.time += dt;
   S.shake = Math.max(0, S.shake - dt * 1.6);
+  for (const gh of S.ghosts) gh.life -= dt;
+  S.ghosts = S.ghosts.filter((gh) => gh.life > 0);
   S.flash = Math.max(0, S.flash - dt * 1.8);
   for (const k in S.cd) S.cd[k] = Math.max(0, S.cd[k] - dt);
 
@@ -243,14 +310,15 @@ function update(dt) {
   // Ennemis
   for (const e of S.enemies) {
     if (e.dead) continue;
-    let sp = e.def.speed;
-    if (e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
+    const frozen = e.frozenUntil > S.time;
+    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1);
+    if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     if (e.def.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.def.regen * dt);
     if (e.poisonUntil > S.time) { hurt(e, e.poisonDps * dt, { dot: true }); if (e.dead) continue; if (Math.random() < dt * 6) S.particles.push({ x: e.x + rand(-0.15, 0.15), y: e.y, vx: 0, vy: -0.4, life: 0.5, max: 0.5, color: '#8be85e', size: 0.04 }); }
-    if (e.def.boss && !S.demo) bossAbility(e, dt);
+    if (e.def.boss && !S.demo && !frozen) bossAbility(e, dt);
     placeEnemy(e);
     const len = e.flying ? FLY.len : PATH_LEN;
     if (e.dist >= len) {
@@ -283,6 +351,8 @@ function update(dt) {
     if (t.stun > S.time) continue;
     if (t.cd <= 0) { t.cd = st.rate; t.flash = 0.1; fire(t, target, st); }
   }
+
+  if (S.hero) updateHero(S.hero, dt);
 
   // Projectiles
   for (const p of S.projectiles) {
@@ -383,6 +453,7 @@ const PROJ_SPEED = { rapide: 14, explosive: 6.5, ralentissante: 9, poison: 8 };
 function fire(t, target, st) {
   const cx = t.x + 0.5 + Math.cos(t.angle) * 0.3, cy = t.y + 0.5 + Math.sin(t.angle) * 0.3;
   const type = t.type;
+  if (t.hybrid) return fireHybrid(t, target, st, cx, cy);
   if (type === 'foudre') return fireLightning(t, target, st, cx, cy);
   if (type === 'sniper') return fireSniper(t, target, st, cx, cy);
   S.projectiles.push({ kind: type, level: t.level, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: PROJ_SPEED[type], st, age: 0, trail: [] });
@@ -390,11 +461,12 @@ function fire(t, target, st) {
   if (type === 'explosive') burst(cx, cy, '#999', 4, 1, 0.4);
 }
 
-function fireLightning(t, target, st, cx, cy) {
+function fireLightning(t, target, st, cx, cy, onHit, color) {
   const hitSet = [target];
   let cur = target, dmg = st.damage;
   const pts = [cx, cy, target.x, target.y];
   hurt(target, dmg);
+  if (onHit) onHit(target);
   for (let i = 1; i < st.chain; i++) {
     let next = null, bd = st.chainRange * st.chainRange;
     for (const e of S.enemies) {
@@ -406,11 +478,49 @@ function fireLightning(t, target, st, cx, cy) {
     dmg *= 0.85;
     pts.push(next.x, next.y);
     hurt(next, dmg);
+    if (onHit) onHit(next);
     hitSet.push(next); cur = next;
   }
-  S.bolts.push({ pts, life: 0.22, max: 0.22, color: '#d9c2ff', w: 3 + t.level * 0.6 });
-  for (const e of hitSet) burst(e.x, e.y, '#d9c2ff', 4, 1.6, 0.25);
+  color = color || '#d9c2ff';
+  S.bolts.push({ pts, life: 0.22, max: 0.22, color, w: 3 + t.level * 0.6 });
+  for (const e of hitSet) burst(e.x, e.y, color, 4, 1.6, 0.25);
   SFX.play('zap');
+}
+
+// Poison : garde le plus fort des deux
+function poison(e, dps, time) {
+  if (e.dead) return;
+  e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, dps);
+  e.poisonUntil = Math.max(e.poisonUntil, S.time + time);
+}
+function freezeEnemy(e, secs) { e.frozenUntil = Math.max(e.frozenUntil, S.time + secs * (e.def.boss ? 0.4 : 1)); }
+
+// Tours hybrides : chaque recette a son propre tir
+function fireHybrid(t, target, st, cx, cy) {
+  const shoot = CONFIG.hybrids[t.type].shoot;
+  if (shoot === 'storm') {
+    fireLightning(t, target, st, cx, cy, (e) => { freezeEnemy(e, st.freeze); burst(e.x, e.y, '#bff7ff', 5, 1.6, 0.4); }, '#9fe6ff');
+  } else if (shoot === 'tesla') {
+    fireLightning(t, target, st, cx, cy, (e) => poison(e, st.dps, st.dotTime), '#c8ff7a');
+  } else if (shoot === 'plague') {
+    S.projectiles.push({ kind: 'plague', level: 4, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: 6.5, st, age: 0, trail: [] });
+    SFX.play('boom');
+  } else if (shoot === 'rail') {
+    const dx = Math.cos(t.angle), dy = Math.sin(t.angle), ox = t.x + 0.5, oy = t.y + 0.5;
+    const crit = Math.random() < st.crit, dmg = st.damage * (crit ? 2.5 : 1);
+    for (const e of S.enemies) {
+      if (e.dead) continue;
+      const rx = e.x - ox, ry = e.y - oy;
+      const along = rx * dx + ry * dy, perp = Math.abs(-rx * dy + ry * dx);
+      if (along > 0 && along <= st.range + 0.4 && perp <= st.width + e.def.radius) {
+        hurt(e, dmg, { pierce: true }); burst(e.x, e.y, '#ffb48a', 5, 2, 0.3);
+      }
+    }
+    S.beams.push({ x1: cx, y1: cy, x2: ox + dx * st.range, y2: oy + dy * st.range, life: 0.28, max: 0.28, color: '#ff8a5a' });
+    if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
+    S.shake = Math.max(S.shake, 0.1);
+    SFX.play('snipe');
+  }
 }
 
 function fireSniper(t, target, st, cx, cy) {
@@ -447,10 +557,16 @@ function hit(p) {
     } else if (p.target && !p.target.dead) targets.push(p.target);
     for (const e of targets) {
       hurt(e, st.damage);
-      if (e.slowUntil <= S.time || st.slow >= e.slowAmt) e.slowAmt = st.slow;
-      e.slowUntil = S.time + st.slowTime;
+      // Un ralentissement plus faible ne remplace ni ne raccourcit un plus fort
+      if (e.slowUntil <= S.time || st.slow >= e.slowAmt) { e.slowAmt = st.slow; e.slowUntil = S.time + st.slowTime; }
     }
     burst(p.x, p.y, '#aef7f0', 6, 2, 0.3);
+  } else if (p.kind === 'plague') {
+    const r2 = st.splash * st.splash;
+    for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) { hurt(e, st.damage); poison(e, st.dps, st.dotTime); }
+    burst(p.x, p.y, '#9be05a', 22, 2.6, 0.7); burst(p.x, p.y, '#d6ff9a', 10, 1.6, 0.9);
+    S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.5, max: 0.5, color: '#9be05a' });
+    S.shake = Math.max(S.shake, 0.12);
   } else if (p.kind === 'poison') {
     const targets = [];
     if (st.splash) {
@@ -484,16 +600,18 @@ function hurt(e, amount, o) {
 function kill(e) {
   e.dead = true;
   const boss = !!e.def.boss;
-  burst(e.x, e.y, enemyColor(e.type), boss ? 50 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
+  if (e.type === 'normal') S.ghosts.push({ x: e.x, y: e.y, r: e.def.radius * TILE, color: enemyColor(e.type), life: 0.5, max: 0.5 });
+  burst(e.x, e.y, enemyColor(e.type), boss ? 50 : e.type === 'normal' ? 4 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
   SFX.play('pop');
   if (e.def.splits) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4) });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
+  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1);
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
+  if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));
   SAVE.stats.kills++;
   addText(e.x, e.y, '+' + gold, '#ffcb3d');
   if (boss) {
@@ -512,7 +630,8 @@ function kill(e) {
 }
 
 function burst(x, y, color, n, spd, life) {
-  if (S.particles.length > 600) return;
+  if (S.particles.length > (FX.reduced ? 220 : 600)) return;
+  if (FX.reduced) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = spd * (0.4 + Math.random() * 0.6);
     S.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: life * (0.6 + Math.random() * 0.4), max: life, color, size: 0.035 + Math.random() * 0.05 });
@@ -523,6 +642,7 @@ function addText(x, y, text, color) { S.texts.push({ x, y, text, color, rise: 0.
 /* =====================================================================
    CONSTRUCTION, FUSION, VENTE
    ===================================================================== */
+const towerAllowed = (type) => towerUnlocked(type) && !(S && S.rules && S.rules.ban === type);
 function canPlay() { return S && !S.demo && (S.mode === 'build' || S.mode === 'wave') && !S.paused; }
 
 function evaluateDrop(src, x, y) {
@@ -530,6 +650,12 @@ function evaluateDrop(src, x, y) {
   if (isPath(x, y)) return { ok: false, reason: 'Impossible de construire sur le chemin' };
   if (isBlocked(x, y)) return { ok: false, reason: 'Un obstacle bloque cette case' };
   const there = S.grid[y][x];
+  if (src.kind === 'hero') {
+    if (there && there === S.hero) return { ok: false, same: true };
+    if (there) return { ok: false, reason: 'Case occupée' };
+    return { ok: true, action: S.hero ? 'hero-move' : 'hero-place' };
+  }
+  if (there && there.isHero) return { ok: false, reason: 'Le gardien occupe cette case' };
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
     if (S.gold < def.cost) return { ok: false, reason: 'Pas assez d\'or' };
@@ -540,7 +666,11 @@ function evaluateDrop(src, x, y) {
   const t = src.tower;
   if (there === t) return { ok: false, same: true };
   if (!there) return { ok: true, action: 'move' };
-  if (there.type !== t.type) return { ok: false, reason: 'Fusion : il faut deux tours identiques' };
+  if (there.type !== t.type) {
+    const rid = findRecipe(t.type, there.type);
+    if (rid && t.level === 3 && there.level === 3) return { ok: true, action: 'hybrid', target: there, recipe: rid };
+    return { ok: false, reason: rid ? 'Hybride : il faut deux tours de niveau 3' : 'Fusion : il faut deux tours identiques' };
+  }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
   if (there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
   return { ok: true, action: 'merge', target: there };
@@ -549,6 +679,17 @@ function evaluateDrop(src, x, y) {
 function applyDrop(src, x, y) {
   const r = evaluateDrop(src, x, y);
   if (!r.ok) { if (r.reason) { toast(r.reason, 'warn'); SFX.play('error'); } return false; }
+  if (src.kind === 'hero') {
+    if (r.action === 'hero-place') { placeHero(x, y); }
+    else {
+      const h = S.hero;
+      S.grid[h.y][h.x] = null; h.x = x; h.y = y; S.grid[y][x] = h;
+      burst(x + 0.5, y + 0.5, '#ffe9a0', 8, 1.6, 0.35);
+      SFX.play('place');
+    }
+    updateHud(); refreshShop(); refreshSpells();
+    return true;
+  }
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
     S.gold -= def.cost;
@@ -571,7 +712,8 @@ function applyDrop(src, x, y) {
       S.grid[t.y][t.x] = null;
       S.towers = S.towers.filter((o) => o !== t);
       if (S.selected === t) hideInfo();
-      mergeInto(r.target, t.spent);
+      if (r.action === 'hybrid') hybridMerge(r.target, t, r.recipe);
+      else mergeInto(r.target, t.spent);
     }
   }
   updateHud(); refreshShop();
@@ -601,6 +743,166 @@ function mergeInto(target, addedValue) {
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1200 + i * 1900));
 }
 
+// Fusion hybride : la tour visée devient la tour spéciale, l'autre disparaît
+function hybridMerge(target, src, id) {
+  const def = CONFIG.hybrids[id];
+  target.type = id; target.hybrid = true; target.level = CONFIG.maxLevel;
+  target.spent += src.spent; target.mergeFx = 1; target.cd = 0.2; target.mode = 'first';
+  refreshTowerStats(target);
+  const cx = target.x + 0.5, cy = target.y + 0.5;
+  burst(cx, cy, '#ffffff', 30, 4, 0.8); burst(cx, cy, def.color, 30, 3, 0.9);
+  S.rings.push({ x: cx, y: cy, r: 1.4, life: 0.6, max: 0.6, color: def.color });
+  S.rings.push({ x: cx, y: cy, r: 2.4, life: 1.0, max: 1.0, color: '#ff9bf5' });
+  S.shake = Math.max(S.shake, 0.5); S.flash = 0.4; S.flashColor = def.color;
+  SAVE.stats.merges++; S.mergesRun++;
+  SFX.play('merge4');
+  toast('FUSION HYBRIDE ! ' + def.name, 'merge');
+  if (!SAVE.recipes[id]) {
+    SAVE.recipes[id] = true; addGems(CONFIG.recipeGems);
+    setTimeout(() => toast('Nouvelle recette : ' + def.name + ' (+' + CONFIG.recipeGems + ' gemmes)', 'gem'), 1500);
+  }
+  saveSoon();
+  if (S.selected === target) showInfo(target);
+  const fresh = checkAchievements();
+  fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 3200 + i * 1900));
+  updateHud();
+}
+
+/* =====================================================================
+   CARTES BONUS
+   ===================================================================== */
+const cardById = (id) => CONFIG.cards.find((c) => c.id === id);
+const cardCount = (id) => S.cards.filter((c) => c === id).length;
+const tagCount = (tag) => S.cards.filter((id) => cardById(id).tag === tag).length;
+
+// Combos actifs : palier le plus haut atteint pour chaque famille
+function activeSynergies(cards) {
+  const counts = {};
+  for (const id of cards) { const t = cardById(id).tag; counts[t] = (counts[t] || 0) + 1; }
+  const out = [];
+  for (const tag of Object.keys(CONFIG.synergies)) {
+    const tiers = CONFIG.synergies[tag].filter((t) => (counts[tag] || 0) >= t.n);
+    if (tiers.length) out.push({ tag, count: counts[tag], tier: tiers[tiers.length - 1] });
+  }
+  return out;
+}
+function recomputeMods() {
+  const m = {};
+  const add = (src) => { for (const k in src) m[k] = (m[k] || 0) + src[k]; };
+  for (const id of S.cards) { const c = cardById(id); if (c.mods) add(c.mods); }
+  for (const s of activeSynergies(S.cards)) add(s.tier.mods);
+  S.mods = m;
+  for (const t of S.towers) refreshTowerStats(t);
+  if (S.hero) refreshHeroStats(S.hero);
+}
+
+// Propose 3 cartes différentes ; les familles déjà possédées sont favorisées (pour réussir des combos)
+function offerCards() {
+  const rnd = S.cardRng, pool = CONFIG.cards.filter((c) => cardCount(c.id) < CONFIG.rarities[c.rarity].max);
+  const weight = (c) => {
+    let w = CONFIG.rarities[c.rarity].weight;
+    if (tagCount(c.tag) > 0) w *= 1.8;
+    if (c.tag === 'heros' && !S.hero) w *= 0.25;
+    return w;
+  };
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    const total = pool.reduce((a, c) => a + weight(c), 0);
+    let x = rnd() * total, idx = 0;
+    for (; idx < pool.length - 1; idx++) { x -= weight(pool[idx]); if (x <= 0) break; }
+    picks.push(pool.splice(idx, 1)[0].id);
+  }
+  return picks;
+}
+function pickCard(id) {
+  const c = cardById(id), before = activeSynergies(S.cards).map((s) => s.tag + s.tier.n);
+  S.cards.push(id);
+  if (c.instant && c.instant.gold) S.gold += c.instant.gold;
+  if (c.instant && c.instant.lives) S.lives += c.instant.lives;
+  recomputeMods();
+  const fresh = activeSynergies(S.cards).filter((s) => !before.includes(s.tag + s.tier.n));
+  SFX.play(c.rarity === 'epique' ? 'merge4' : 'merge');
+  toast('Bonus : ' + c.name, 'merge');
+  fresh.forEach((s, i) => setTimeout(() => toast('COMBO ' + CONFIG.tags[s.tag].name + ' ! ' + s.tier.desc, 'gem'), 1400 + i * 1900));
+  updateHud(); refreshShop();
+}
+
+/* =====================================================================
+   HÉROS : le gardien
+   ===================================================================== */
+const heroStats = (h) => CONFIG.hero.levels[h.level - 1];
+function refreshHeroStats(h) {
+  const b = heroStats(h);
+  const hm = 1 + mod('hero');
+  h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abFreeze: b.abFreeze };
+}
+function placeHero(x, y) {
+  const h = { isHero: true, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };
+  S.hero = h; S.grid[y][x] = h;
+  refreshHeroStats(h);
+  burst(x + 0.5, y + 0.5, '#ffe9a0', 18, 3, 0.6);
+  S.rings.push({ x: x + 0.5, y: y + 0.5, r: 1.2, life: 0.5, max: 0.5, color: '#ffd24a' });
+  SFX.play('merge');
+  toast('Le gardien est en place ! Glisse-le pour le déplacer.');
+}
+function heroXp(n) {
+  const h = S.hero;
+  if (!h || h.level >= CONFIG.hero.maxLevel) return;
+  h.xp += n * (1 + mod('heroXp'));
+  while (h.level < CONFIG.hero.maxLevel && h.xp >= CONFIG.hero.xpToLevel[h.level - 1]) {
+    h.level++; h.lvFx = 1;
+    refreshHeroStats(h);
+    const cx = h.x + 0.5, cy = h.y + 0.5;
+    burst(cx, cy, '#ffe27a', 24, 3.2, 0.8);
+    S.rings.push({ x: cx, y: cy, r: 1.6, life: 0.7, max: 0.7, color: '#ffe27a' });
+    addText(cx, cy - 0.3, 'NIVEAU ' + h.level, '#ffe27a');
+    SFX.play('merge');
+    toast('Le gardien passe niveau ' + h.level + ' !', 'merge');
+    if (h.level === CONFIG.hero.maxLevel) { SAVE.stats.hero5++; saveSoon(); const f = checkAchievements(); f.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1600 + i * 1900)); }
+    if (S.selected === h) showInfo(h);
+  }
+}
+function updateHero(h, dt) {
+  h.cd -= dt; h.abCd = Math.max(0, h.abCd - dt); h.flash = Math.max(0, h.flash - dt); h.lvFx = Math.max(0, h.lvFx - dt);
+  if (drag && drag.kind === 'hero' && drag.moved) return;
+  const cx = h.x + 0.5, cy = h.y + 0.5, st = h.st;
+  let target = null, best = Infinity;
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const d2 = dist2(cx, cy, e.x, e.y);
+    if (d2 <= st.range * st.range && d2 < best) { best = d2; target = e; }
+  }
+  if (!target) return;
+  const want = Math.atan2(target.y - cy, target.x - cx);
+  const diff = ((want - h.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  h.angle += clamp(diff, -14 * dt, 14 * dt);
+  if (h.cd <= 0) {
+    h.cd = st.rate; h.flash = 0.18;
+    hurt(target, st.damage);
+    S.beams.push({ x1: cx + Math.cos(want) * 0.3, y1: cy + Math.sin(want) * 0.3, x2: target.x, y2: target.y, life: 0.12, max: 0.12, color: '#fff2c0' });
+    burst(target.x, target.y, '#ffe9a0', 4, 1.6, 0.25);
+    SFX.play('rapide');
+  }
+}
+function castHero() {
+  const h = S.hero;
+  if (!canPlay() || !h || h.abCd > 0) return false;
+  const st = h.st, cx = h.x + 0.5, cy = h.y + 0.5;
+  for (const e of S.enemies) {
+    if (e.dead || dist2(cx, cy, e.x, e.y) > st.abRadius * st.abRadius) continue;
+    hurt(e, st.abDamage, { pierce: true });
+    if (st.abFreeze) freezeEnemy(e, st.abFreeze);
+    burst(e.x, e.y, '#ffe9a0', 6, 2, 0.4);
+  }
+  h.abCd = st.abCd; h.flash = 0.4;
+  S.rings.push({ x: cx, y: cy, r: st.abRadius, life: 0.6, max: 0.6, color: '#ffd24a' });
+  S.rings.push({ x: cx, y: cy, r: st.abRadius * 0.6, life: 0.45, max: 0.45, color: '#ffffff' });
+  burst(cx, cy, '#ffd24a', 30, 4, 0.7);
+  S.shake = Math.max(S.shake, 0.35); SFX.play('boom'); SFX.play('spell');
+  refreshSpells();
+  return true;
+}
+
 const sellValue = (t) => Math.floor(t.spent * (CONFIG.sellRefund + upBonus('sell')));
 
 function sellTower(t) {
@@ -624,7 +926,7 @@ function castSpell(id, x, y) {
     if (x === undefined) return false;
     S.meteors.push({ x, y, t: 0, dur: 0.75, r: 1.5 });
   } else if (id === 'freeze') {
-    for (const e of S.enemies) { e.slowAmt = 0.97; e.slowUntil = S.time + 4; }
+    for (const e of S.enemies) e.frozenUntil = S.time + 4;
     S.flash = 0.5; S.flashColor = '#a8f3ff';
     for (const e of S.enemies) burst(e.x, e.y, '#bff7ff', 6, 1.5, 0.5);
   } else if (id === 'goldrain') {

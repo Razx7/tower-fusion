@@ -23,7 +23,7 @@ html, body {
 [hidden] { display: none !important; }
 
 #app {
-  position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 1180px; margin: 0 auto;
+  position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: radial-gradient(120% 90% at 50% 0%, #241b52 0%, #120e2b 60%, #0b0919 100%);
 }
@@ -63,7 +63,7 @@ button.ghost { background: transparent; border-color: var(--line); }
 
 /* ---------- Scène ---------- */
 #stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-#game { display: block; border-radius: 14px; box-shadow: 0 0 0 3px #0a0818, 0 10px 40px rgba(0,0,0,.6); touch-action: none; }
+#game { display: block; touch-action: none; }
 
 #toast {
   position: absolute; top: 12px; left: 50%; transform: translate(-50%, -20px); opacity: 0; pointer-events: none; z-index: 4;
@@ -234,3 +234,75 @@ button.ghost { background: transparent; border-color: var(--line); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- Recettes ---------- */
+.hint { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+.recipe { flex-wrap: wrap; }
+.recipe .op { font-weight: 900; font-size: 1.3rem; color: var(--gold); }
+.recipe .r-ico.res { border: 2px dashed var(--line); }
+.recipe.done .r-ico.res { border: 2px solid var(--gold); box-shadow: 0 0 14px rgba(255,203,61,.4); }
+.recipe .r-main { flex: 1 1 200px; }
+
+/* ---------- Gardien ---------- */
+.hero-card { border-color: #c9891a; background: linear-gradient(#5a4310, #3a2a08); }
+.hero-card .card-cost { color: var(--green); }
+.spell.hero { border-color: #c9891a; }
+.spell.hero .n { color: var(--gold); }
+
+/* ---------- Cartes bonus ---------- */
+.cards-sheet { max-width: 760px; }
+#card-choices { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.bcard { --rc: #b9c2d6; flex: 1 1 190px; max-width: 230px; min-height: 170px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 10px; text-align: center; border: 2px solid var(--rc); border-radius: 14px; background: linear-gradient(180deg, #2a2450, #1b1738); color: #fff; cursor: pointer; box-shadow: 0 0 14px color-mix(in srgb, var(--rc) 40%, transparent); }
+.bcard:hover, .bcard:focus-visible { transform: translateY(-3px); }
+.bcard .rar { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--rc); font-weight: 700; }
+.bcard .glyph { font-size: 2rem; line-height: 1.1; color: var(--rc); }
+.bcard strong { font-size: 1.05rem; }
+.bcard .fam { font-size: .75rem; opacity: .7; }
+.bcard .desc { font-size: .88rem; }
+.bcard .own { font-size: .72rem; color: #ffd24a; }
+.bcard.epique { background: linear-gradient(180deg, #3b2468, #1b1738); }
+.cards-foot { text-align: center; margin-bottom: 8px; }
+#card-owned { font-size: .85rem; opacity: .9; }
+#card-owned ul { margin: 4px 0 0; padding-left: 18px; }
+#card-owned li.soft { opacity: .6; }
+@media (max-width: 640px) { #card-choices { flex-direction: column; align-items: stretch; } .bcard { max-width: none; min-height: 0; flex-basis: auto; } }
+
+/* ---------- Vague risquée ---------- */
+button.danger { background: linear-gradient(180deg, #ff6a5a, #b3261e); border-color: #ffb0a6; color: #fff; }
+.panel.risk p { margin: 0 0 12px; line-height: 1.45; }
+
+/* ---------- Défi du jour ---------- */
+.challenge { margin-top: 12px; width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: center; background: linear-gradient(#7a5cff, #4b32c9); border-color: #b9a8ff; border-bottom-color: #2d1c8c; color: #fff; }
+.challenge small { font-size: .74rem; font-weight: 400; opacity: .9; }
+
+/* ---------- Tutoriel ---------- */
+#coach { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 4; width: min(94%, 520px); padding: 8px 12px 10px; background: rgba(22,17,52,.95); border: 2px solid var(--gold, #ffcb3d); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none; }
+#coach[hidden] { display: none; }
+#coach-step { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gold, #ffcb3d); font-weight: 700; }
+#coach-text { margin: 2px 0 6px; font-size: .9rem; line-height: 1.35; }
+.coach-buttons { display: flex; gap: 8px; justify-content: flex-end; pointer-events: auto; }
+.coach-buttons button { padding: 5px 12px; font-size: .8rem; }
+.tuto-pulse { animation: tutopulse .9s infinite alternate; }
+@keyframes tutopulse { from { box-shadow: 0 0 0 0 rgba(255,225,90,.0); } to { box-shadow: 0 0 0 4px rgba(255,225,90,.85), 0 0 20px rgba(255,225,90,.8); } }
+
+/* ================= Nouveau menu (identité cartoon) ================= */
+#screen-menu { background: radial-gradient(75% 65% at 50% 42%, rgba(14,40,40,.05), rgba(10,18,40,.72)); backdrop-filter: none; }
+.menu-card { background: none; border: none; box-shadow: none; padding: 6px 10px 14px; animation: menuin .7s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes menuin { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+#menu-mascots { width: min(320px, 90%); height: auto; aspect-ratio: 320 / 130; display: block; margin: 0 auto -6px; pointer-events: none; }
+.logo { transform: rotate(-3deg); animation: logofloat 3.4s ease-in-out infinite; }
+@keyframes logofloat { 50% { transform: rotate(-3deg) translateY(-5px); } }
+.logo span:first-child { color: #fff; -webkit-text-stroke: 3px #2a1d3f; paint-order: stroke fill; text-shadow: 0 1px 0 #2a1d3f, 0 2px 0 #2a1d3f, 0 3px 0 #2a1d3f, 0 4px 0 #3b52c9, 0 5px 0 #3b52c9, 0 6px 0 #3b52c9, 0 7px 0 #2a1d3f, 0 14px 18px rgba(0,0,0,.45); }
+.logo span:last-child { -webkit-text-stroke: 3px #2a1d3f; background: linear-gradient(#fff3a0, #ffc93a 45%, #ff7d1e); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 1px 0 #2a1d3f) drop-shadow(0 2px 0 #2a1d3f) drop-shadow(0 3px 0 #2a1d3f) drop-shadow(0 5px 0 #b34a0c) drop-shadow(0 6px 0 #2a1d3f) drop-shadow(0 14px 14px rgba(0,0,0,.4)); }
+.tag { color: #e9f3ff; font-weight: 700; text-shadow: 0 2px 0 #2a1d3f, 0 0 10px rgba(0,0,0,.5); }
+button.play { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 1.5rem; padding: 14px 20px; color: #0d3a1c; background: linear-gradient(#b8ff8a, #52d65a 55%, #2fa646); border-color: #e4ffd0; border-bottom-color: #1a7a32; text-shadow: 0 1px 0 rgba(255,255,255,.55); box-shadow: 0 6px 0 #14562a, 0 12px 22px rgba(0,0,0,.4); animation: playpulse 1.8s ease-in-out infinite; }
+button.play svg { width: 1.2em; height: 1.2em; fill: #0d3a1c; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+@keyframes playpulse { 50% { transform: scale(1.035); } }
+.menu-row button { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .78rem; padding: 9px 4px; background: linear-gradient(#5b6bd6, #3a46a8); border-color: #a8b4ff; border-bottom-color: #1f2870; }
+.menu-row button svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #1f2870); }
+.menu-row button:hover:not(:disabled) { transform: translateY(-3px) rotate(-1.5deg); }
+.menu-foot { gap: 6px; flex-wrap: wrap; }
+.foot-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.foot-btns button { font-size: .72rem; padding: 5px 8px; }
+#screen-menu .stat { background: rgba(20,14,50,.7); }
+.reduced-fx *, .reduced-fx *::before { animation-duration: 0s !important; }

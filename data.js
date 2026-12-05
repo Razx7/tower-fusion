@@ -4,8 +4,10 @@
    DONNÉES DU JEU — tours, ennemis, mondes, sorts, améliorations, succès.
    Distances en cases. Cadence = secondes entre deux tirs.
    ===================================================================== */
-const TILE = 64, COLS = 10, ROWS = 8;
-const W = COLS * TILE, H = ROWS * TILE;
+// La carte de base fait 10×8 cases ; sur un écran plus large (ou plus haut) la grille s'agrandit
+// avec des cases d'herbe constructibles autour, et le chemin est prolongé jusqu'au bord (voir applyLayout).
+const TILE = 64, BASE_COLS = 10, BASE_ROWS = 8;
+let COLS = BASE_COLS, ROWS = BASE_ROWS, W = COLS * TILE, H = ROWS * TILE, PADX = 0, PADY = 0;
 
 const CONFIG = {
   startGold: 150,
@@ -80,6 +82,31 @@ const CONFIG = {
     },
   },
 
+  // Tours hybrides : deux tours DIFFÉRENTES de niveau 3 (a + b) se fusionnent en une tour spéciale.
+  // Une seule puissance (équivalente à un niveau 4+). shoot : comportement de tir géré dans game.js.
+  hybrids: {
+    tempete: {
+      name: 'Tempête', a: 'ralentissante', b: 'foudre', color: '#7fd0ff', shoot: 'storm',
+      description: 'Éclairs en chaîne qui figent chaque ennemi touché.',
+      stats: { damage: 120, rate: 0.7, range: 3.5, chain: 6, chainRange: 1.7, freeze: 1.0 },
+    },
+    peste: {
+      name: 'Peste', a: 'explosive', b: 'poison', color: '#9be05a', shoot: 'plague',
+      description: 'Obus qui explosent en nuage toxique : zone + poison puissant.',
+      stats: { damage: 190, rate: 1.1, range: 3.5, splash: 1.5, dps: 60, dotTime: 5 },
+    },
+    rail: {
+      name: 'Rail', a: 'rapide', b: 'sniper', color: '#ff8a5a', shoot: 'rail',
+      description: 'Rayon perforant qui traverse tous les ennemis alignés.',
+      stats: { damage: 480, rate: 1.3, range: 6.2, width: 0.32, crit: 0.2 },
+    },
+    tesla: {
+      name: 'Tesla toxique', a: 'foudre', b: 'poison', color: '#c8ff7a', shoot: 'tesla',
+      description: 'Chaîne de 7 éclairs qui empoisonnent chaque cible.',
+      stats: { damage: 85, rate: 0.6, range: 3.5, chain: 7, chainRange: 1.8, dps: 45, dotTime: 4 },
+    },
+  },
+
   // cost = « poids » dans le budget d'une vague
   enemies: {
     normal:    { name: 'Gelée',        hp: 45,  speed: 1.3, armor: 0, gold: 4,  score: 10, livesCost: 1, radius: 0.27, slowResist: 0,   gem: 0.02, cost: 1 },
@@ -139,7 +166,7 @@ const CONFIG = {
 
   spells: {
     meteor:   { name: 'Météore',     desc: 'Frappe une zone : 450 dégâts.',               cost: 8,  cd: 25, target: true },
-    freeze:   { name: 'Gel total',   desc: 'Fige tous les ennemis pendant 4 s.',          cost: 8,  cd: 40 },
+    freeze:   { name: 'Gel total',   desc: 'Fige tous les ennemis, boss compris, pendant 4 s.',          cost: 8,  cd: 40 },
     goldrain: { name: 'Pluie d\'or', desc: 'Or des ennemis ×2 pendant 12 s.',             cost: 10, cd: 45 },
     heal:     { name: 'Réparation',  desc: 'Rend 4 vies au château.',                     cost: 14, cd: 60 },
   },
@@ -154,7 +181,79 @@ const CONFIG = {
     gems:   { name: 'Chasseur de gemmes', desc: '+15 % de gemmes trouvées', per: 0.15, max: 5, costs: [12, 20, 32, 46, 66] },
   },
 
+  // ---- Cartes bonus : toutes les 3 vagues, on en choisit 1 parmi 3 (valables pour la partie en cours) ----
+  // mods : 'dmg' 'range' 'rate' 'loot' 'hero' 'heroCd' 'heroXp' 'regen' valent pour tout le monde ;
+  //        'type.dmg' 'type.range' 'type.rate' 'type.splash' 'type.time' 'type.dps' 'type.chain' visent une tour.
+  // tag : famille de la carte (deux cartes d'une même famille déclenchent un combo, voir synergies).
+  // instant : effet immédiat ('gold', 'lives'). max : nombre de fois que la carte peut être prise.
+  rarities: {
+    commune: { name: 'Commune', weight: 60, color: '#b9c2d6', max: 3 },
+    rare:    { name: 'Rare',    weight: 30, color: '#5aa9ff', max: 2 },
+    epique:  { name: 'Épique',  weight: 10, color: '#d68cff', max: 1 },
+  },
+  tags: {
+    arme:   { name: 'Arsenal',  glyph: '⚔' }, vue:    { name: 'Longue vue', glyph: '◎' }, or:     { name: 'Fortune', glyph: '$' },
+    feu:    { name: 'Brasier',  glyph: '✹' }, froid:  { name: 'Hiver',     glyph: '❄' }, poison: { name: 'Fléau',   glyph: '☠' },
+    foudre: { name: 'Orage',    glyph: 'ϟ' }, heros:  { name: 'Légende',   glyph: '♛' }, soin:   { name: 'Refuge',  glyph: '♥' },
+  },
+  cards: [
+    { id: 'aff',   rarity: 'commune', tag: 'arme',   name: 'Affûtage',          desc: '+8 % de dégâts',                         mods: { dmg: 0.08 } },
+    { id: 'gach',  rarity: 'commune', tag: 'arme',   name: 'Gâchette facile',   desc: '+8 % de cadence de tir',                 mods: { rate: 0.08 } },
+    { id: 'vue',   rarity: 'commune', tag: 'vue',    name: 'Jumelles',          desc: '+6 % de portée',                         mods: { range: 0.06 } },
+    { id: 'bourse',rarity: 'commune', tag: 'or',     name: 'Bourse pleine',     desc: '+70 or tout de suite',                   instant: { gold: 70 } },
+    { id: 'pill',  rarity: 'commune', tag: 'or',     name: 'Pillards',          desc: '+12 % d\'or par ennemi',                mods: { loot: 0.12 } },
+    { id: 'rep',   rarity: 'commune', tag: 'soin',   name: 'Réparations',       desc: '+3 vies tout de suite',                  instant: { lives: 3 } },
+    { id: 'obus',  rarity: 'commune', tag: 'feu',    name: 'Obus renforcés',    desc: 'Mortiers : +15 % de dégâts',             mods: { 'explosive.dmg': 0.15 } },
+    { id: 'glace', rarity: 'commune', tag: 'froid',  name: 'Cristaux polis',    desc: 'Glace : ralentissement +20 % plus long', mods: { 'ralentissante.time': 0.2 } },
+    { id: 'fiole', rarity: 'commune', tag: 'poison', name: 'Grande fiole',      desc: 'Venin : +20 % de poison',                mods: { 'poison.dps': 0.2 } },
+    { id: 'fil',   rarity: 'commune', tag: 'foudre', name: 'Câbles de cuivre',  desc: 'Foudre : +15 % de dégâts',               mods: { 'foudre.dmg': 0.15 } },
+    { id: 'med',   rarity: 'commune', tag: 'heros',  name: 'Médaille',          desc: 'Gardien : +15 % de dégâts',              mods: { hero: 0.15 } },
+    { id: 'pyro',  rarity: 'rare',    tag: 'feu',    name: 'Pyromane',          desc: 'Mortiers : +30 % de dégâts, +12 % de zone', mods: { 'explosive.dmg': 0.3, 'explosive.splash': 0.12 } },
+    { id: 'givre', rarity: 'rare',    tag: 'froid',  name: 'Givre profond',     desc: 'Glace : ralentissement +45 % plus long', mods: { 'ralentissante.time': 0.45 } },
+    { id: 'alamb', rarity: 'rare',    tag: 'poison', name: 'Alambic',           desc: 'Venin : +40 % de poison',                mods: { 'poison.dps': 0.4 } },
+    { id: 'para',  rarity: 'rare',    tag: 'foudre', name: 'Paratonnerre',      desc: 'Foudre : +2 rebonds',                    mods: { 'foudre.chain': 2 } },
+    { id: 'entr',  rarity: 'rare',    tag: 'heros',  name: 'Entraînement',      desc: 'Gardien : +35 % de dégâts, capacité −15 % de recharge', mods: { hero: 0.35, heroCd: 0.15 } },
+    { id: 'oeil',  rarity: 'rare',    tag: 'vue',    name: 'Visée parfaite',    desc: 'Sniper : +35 % de dégâts, +10 % de portée', mods: { 'sniper.dmg': 0.35, 'sniper.range': 0.1 } },
+    { id: 'baril', rarity: 'rare',    tag: 'arme',   name: 'Barillet rotatif',  desc: 'Gatling : +40 % de cadence',             mods: { 'rapide.rate': 0.4 } },
+    { id: 'fren',  rarity: 'epique',  tag: 'arme',   name: 'Frénésie',          desc: '+18 % de cadence et +10 % de dégâts',    mods: { rate: 0.18, dmg: 0.1 } },
+    { id: 'midas', rarity: 'epique',  tag: 'or',     name: 'Roi Midas',         desc: '+30 % d\'or par ennemi et +120 or',     mods: { loot: 0.3 }, instant: { gold: 120 } },
+    { id: 'leg',   rarity: 'epique',  tag: 'heros',  name: 'Légende vivante',   desc: 'Gardien : +80 % de dégâts, expérience ×2', mods: { hero: 0.8, heroXp: 1 } },
+    { id: 'arsenal',rarity: 'epique', tag: 'arme',   name: 'Arsenal complet',   desc: '+15 % de dégâts et +10 % de portée',     mods: { dmg: 0.15, range: 0.1 } },
+    { id: 'sanct', rarity: 'epique',  tag: 'soin',   name: 'Sanctuaire',        desc: '+1 vie à la fin de chaque vague',        mods: { regen: 1 } },
+    { id: 'elem',  rarity: 'epique',  tag: 'foudre', name: 'Maître des éléments', desc: 'Foudre : +3 rebonds. Glace : +60 % de durée', mods: { 'foudre.chain': 3, 'ralentissante.time': 0.6 } },
+  ],
+  // Combos : n cartes de la même famille activent un bonus de plus
+  synergies: {
+    arme:   [{ n: 2, desc: '+10 % de dégâts', mods: { dmg: 0.1 } }, { n: 3, desc: '+20 % de dégâts et +10 % de cadence', mods: { dmg: 0.2, rate: 0.1 } }],
+    vue:    [{ n: 2, desc: '+8 % de portée', mods: { range: 0.08 } }],
+    or:     [{ n: 2, desc: '+15 % d\'or', mods: { loot: 0.15 } }, { n: 3, desc: '+35 % d\'or', mods: { loot: 0.35 } }],
+    feu:    [{ n: 2, desc: 'Mortiers : +25 % de dégâts', mods: { 'explosive.dmg': 0.25 } }],
+    froid:  [{ n: 2, desc: 'Glace : +30 % de durée, +10 % de portée', mods: { 'ralentissante.time': 0.3, 'ralentissante.range': 0.1 } }],
+    poison: [{ n: 2, desc: 'Venin : +30 % de poison, +10 % de zone', mods: { 'poison.dps': 0.3, 'poison.splash': 0.1 } }],
+    foudre: [{ n: 2, desc: 'Foudre : +1 rebond, +20 % de dégâts', mods: { 'foudre.chain': 1, 'foudre.dmg': 0.2 } }, { n: 3, desc: 'Foudre : +2 rebonds', mods: { 'foudre.chain': 2 } }],
+    heros:  [{ n: 2, desc: 'Gardien : +25 % de dégâts, −15 % de recharge', mods: { hero: 0.25, heroCd: 0.15 } }, { n: 3, desc: 'Gardien : expérience ×2', mods: { heroXp: 1 } }],
+    soin:   [{ n: 2, desc: '+1 vie à la fin de chaque vague', mods: { regen: 1 } }],
+  },
+  cardEvery: 3,
+  // Vague risquée : proposée avant certaines vagues (n % every === offset), jamais sur un boss ni la dernière vague
+  risk: { every: 3, offset: 2, count: 1.5, hp: 1.35, gold: 40, goldPerWave: 12, gems: 2, score: 2 },          // une carte à choisir toutes les N vagues
+  rerollCost: 2,         // gemmes pour relancer les 3 propositions (une fois par choix)
+
+  // Héros : un gardien déplaçable qui gagne de l'expérience pendant la partie (niveau 1 à 5)
+  hero: {
+    name: 'Gardien', color: '#ffd24a', maxLevel: 5, xpToLevel: [10, 30, 60, 110],
+    ability: { name: 'Onde de choc', desc: 'Frappe tous les ennemis autour du gardien.' },
+    levels: [
+      { range: 2.0, damage: 16, rate: 0.70, abDamage: 110, abRadius: 2.0, abCd: 16, abFreeze: 0 },
+      { range: 2.2, damage: 26, rate: 0.65, abDamage: 190, abRadius: 2.2, abCd: 15, abFreeze: 0 },
+      { range: 2.4, damage: 40, rate: 0.60, abDamage: 300, abRadius: 2.4, abCd: 14, abFreeze: 1.0 },
+      { range: 2.6, damage: 62, rate: 0.55, abDamage: 460, abRadius: 2.7, abCd: 12, abFreeze: 1.5 },
+      { range: 2.9, damage: 95, rate: 0.50, abDamage: 700, abRadius: 3.0, abCd: 10, abFreeze: 2.2 },
+    ],
+  },
+
   chest: { cost: 25 },
+  recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
 };
 
 /* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
@@ -168,8 +267,10 @@ const ACHIEVEMENTS = [
   { id: 'w1',    name: 'Première victoire', desc: 'Gagner un monde',        goal: 1,    gems: 10, prog: (s) => s.stats.wins },
   { id: 'w4',    name: 'Conquérant',      desc: 'Terminer les 4 mondes',    goal: 4,    gems: 40, prog: (s) => CONFIG.worlds.slice(0, 4).filter((w) => (s.worlds[w.id] || {}).stars > 0).length },
   { id: 'b3',    name: 'Tueur de boss',   desc: 'Vaincre 3 boss',           goal: 3,    gems: 15, prog: (s) => s.stats.bosses },
-  { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => CONFIG.worlds.reduce((a, w) => a + ((s.worlds[w.id] || {}).stars || 0), 0) },
+  { id: 'st12',  name: 'Étoilé',          desc: 'Obtenir 12 étoiles',       goal: 12,   gems: 30, prog: (s) => totalStars(s) },
   { id: 'inf15', name: 'Survivant du Vide', desc: 'Atteindre la vague 15 dans le Vide', goal: 15, gems: 25, prog: (s) => (s.worlds.vide || {}).best || 0 },
+  { id: 'rec4',   name: 'Grand alchimiste', desc: 'Découvrir les 4 recettes hybrides', goal: 4, gems: 20, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => s.recipes && s.recipes[k]).length },
+  { id: 'hero5',  name: 'Gardien légendaire', desc: 'Amener le gardien au niveau 5', goal: 1, gems: 15, prog: (s) => s.stats.hero5 || 0 },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];
 
@@ -179,7 +280,34 @@ const ACHIEVEMENTS = [
 function rng(seed) {
   return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 }
+// Définition d'une tour (normale ou hybride)
+const towerDef = (type) => CONFIG.towers[type] || CONFIG.hybrids[type];
+// Recette de fusion pour deux types de tours différents (ou undefined)
+function findRecipe(a, b) {
+  for (const id of Object.keys(CONFIG.hybrids)) {
+    const h = CONFIG.hybrids[id];
+    if ((h.a === a && h.b === b) || (h.a === b && h.b === a)) return id;
+  }
+}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Défi du jour : la date (locale) choisit le monde, la graine des cartes et une règle spéciale.
+   Tout le monde a donc la même partie toute la journée. */
+const DAILY_RULES = [
+  { id: 'nogat',  name: 'Sans Gatling',  desc: 'La tour Gatling est interdite.', ban: 'rapide' },
+  { id: 'poor',   name: 'Fauchés',       desc: 'Tu commences avec 40 % d\'or en moins.', goldMul: 0.6 },
+  { id: 'tough',  name: 'Colosses',      desc: 'Les ennemis ont 30 % de vie en plus.', hpMul: 1.3 },
+  { id: 'fragile',name: 'Cœur fragile',  desc: 'Le château n\'a que la moitié des vies.', livesMul: 0.5 },
+  { id: 'fast',   name: 'Course folle',  desc: 'Les ennemis avancent 20 % plus vite.', speedMul: 1.2 },
+];
+const DAILY_REWARD = { base: 15, perStar: 5 };
+function dailyChallenge(key) {
+  let h = 2166136261;
+  for (const ch of key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; h ^= h >>> 16; h >>>= 0;
+  const worlds = CONFIG.worlds.map((w, i) => i).filter((i) => CONFIG.worlds[i].waves !== Infinity);
+  return { key, world: worlds[h % worlds.length], seed: h, rule: DAILY_RULES[(h >>> 8) % DAILY_RULES.length] };
+}
 
 function isBossWave(wd, n) {
   return wd.waves === Infinity ? n % 10 === 0 : n === wd.waves;

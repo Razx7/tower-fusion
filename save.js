@@ -14,11 +14,14 @@ function defaultSave() {
     towers: { rapide: 1, explosive: 1, ralentissante: 1 },
     spells: { meteor: 2, freeze: 1, goldrain: 0, heal: 0 },
     worlds: {},
-    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0 },
+    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, hero5: 0 },
     ach: {},
-    daily: { last: '', streak: 0 },
+    recipes: {},       // recettes hybrides découvertes
+    daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
     sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet
+    fx: { reduced: false, shake: true, autoAsked: false },   // effets visuels
     seenHow: false,
+    tuto: false,       // tutoriel terminé ou passé
   };
 }
 
@@ -53,7 +56,9 @@ const worldRec = (id) => SAVE.worlds[id] || (SAVE.worlds[id] = { stars: 0, best:
 function addGems(n) { SAVE.gems = Math.max(0, SAVE.gems + n); saveSoon(); }
 function worldUnlocked(i) { return i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
 function towerUnlocked(type) { return !!SAVE.towers[type]; }
-function totalStars() { return CONFIG.worlds.reduce((a, w) => a + worldRec(w.id).stars, 0); }
+// Le mode infini (Le Vide) ne donne pas d'étoiles : on l'exclut, même si une ancienne sauvegarde en contient une
+const starWorlds = () => CONFIG.worlds.filter((w) => w.waves !== Infinity);
+function totalStars(sv) { sv = sv || SAVE; return starWorlds().reduce((a, w) => a + ((sv.worlds[w.id] || {}).stars || 0), 0); }
 
 // Renvoie la liste des succès qui viennent d'être débloqués
 function checkAchievements() {
@@ -67,6 +72,13 @@ function checkAchievements() {
   }
   if (fresh.length) saveSoon();
   return fresh;
+}
+
+// Défi du jour : état de la journée en cours
+function dailyState() {
+  const key = todayKey();
+  if (!SAVE.daily.ch || SAVE.daily.ch.key !== key) SAVE.daily.ch = { key, best: 0, won: false };
+  return SAVE.daily.ch;
 }
 
 // Cadeau quotidien
