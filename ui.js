@@ -60,6 +60,7 @@ function updateHud() {
 /* ---------- Boutique de tours ---------- */
 const cards = {};
 function drawIcon(cv, type, size, level) {
+  cv.oncontextrestored = () => drawIcon(cv, type, size, level);   // icône effacée par le navigateur : on la redessine
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = size * dpr; cv.height = size * dpr;
   const c = cv.getContext('2d');
@@ -74,10 +75,14 @@ function buildHeroCard(wrap) {
   card.setAttribute('aria-label', 'Gardien (gratuit, un seul)');
   card.title = 'Un gardien déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
   const cv = document.createElement('canvas');
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  cv.width = 44 * dpr; cv.height = 44 * dpr;
-  const c = cv.getContext('2d'); c.scale(dpr, dpr);
-  drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+  const paintHero = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = 44 * dpr; cv.height = 44 * dpr;
+    const c = cv.getContext('2d'); c.scale(dpr, dpr);
+    drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0);
+  };
+  paintHero();
+  cv.oncontextrestored = paintHero;
   card.appendChild(cv);
   const txt = document.createElement('div'); txt.className = 'card-text';
   txt.innerHTML = '<span class="card-name">Gardien</span><span class="card-cost">Gratuit</span>';
@@ -313,6 +318,7 @@ function tickTuto() {
 /* ---------- Choix de chemin (vague risquée) ---------- */
 function requestWave() {
   if (!S || S.mode !== 'build' || S.paused) return;
+  if (S.cardAt) { S.cardAt = 0; openCardChoice(); return; }   // choisir sa carte avant de relancer
   const n = S.wave + 1;
   if (!riskAvailable(n)) { startWave(); return; }
   const r = CONFIG.risk, rg = r.gold + r.goldPerWave * n;
@@ -322,6 +328,11 @@ function requestWave() {
 function chooseWave(risky) { S.paused = false; hideScreens(); startWave(risky); }
 
 /* ---------- Cartes bonus ---------- */
+function tickCardOffer() {
+  if (!S.cardAt || S.mode !== 'build' || S.paused || currentScreen || performance.now() < S.cardAt) return;
+  S.cardAt = 0;
+  openCardChoice();
+}
 function openCardChoice() {
   if (!S || S.demo || S.cardOffer) return;
   S.cardOffer = offerCards();
@@ -614,6 +625,7 @@ function toMenu() {
 
 function openPause() {
   if (!S || S.demo || (S.mode !== 'build' && S.mode !== 'wave')) return;
+  if (currentScreen && currentScreen !== 'pause') return;     // un autre écran (aide, vague risquée…) est déjà ouvert
   S.paused = true; drag = null; updateHud(); show('pause'); refreshSoundLabels();
 }
 function closePause() { if (S) S.paused = false; hideScreens(); updateHud(); }
@@ -633,7 +645,7 @@ function toLogical(clientX, clientY, lift = 0) {
 }
 
 function onShopDown(e, type) {
-  if (!canPlay()) return;
+  if (!canPlay() || (drag && drag.moved)) return;     // un autre doigt glisse déjà quelque chose
   e.preventDefault();
   hideInfo(); S.casting = null; refreshSpells();
   SFX.play('click');
@@ -641,7 +653,7 @@ function onShopDown(e, type) {
 }
 
 function onCanvasDown(e) {
-  if (!canPlay()) return;
+  if (!canPlay() || (drag && drag.moved)) return;
   e.preventDefault();
   const p = toLogical(e.clientX, e.clientY);
   if (S.casting) {
@@ -726,8 +738,19 @@ function watchPerf(dt) {
     toast('Effets réduits activés pour fluidifier le jeu (modifiable dans Pause)', 'warn');
   }
 }
+// Une erreur dans une image ne doit jamais arrêter la boucle : on la signale et on continue
+let frameErrors = 0;
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  requestAnimationFrame(frame);
+  try { step(now); } catch (e) {
+    frameErrors++;
+    if (frameErrors <= 3) { console.error(e); showError(e); }
+    // L'image a pu s'arrêter entre save() et restore() : on remet le canvas à zéro (échelle comprise)
+    try { canvas.width = canvas.width; resize(); } catch (e2) { /* rien */ }
+  }
+}
+function step(now) {
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   last = now;
   if (S && !S.paused && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
     acc += dt * S.speed;
@@ -737,9 +760,19 @@ function frame(now) {
   }
   render();
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
-  if (S && !S.demo) { tickSpells(); tickTuto(); }
+  if (S && !S.demo) { tickSpells(); tickTuto(); tickCardOffer(); }
   watchPerf(dt);
-  requestAnimationFrame(frame);
+}
+
+// Perte du contexte graphique : le navigateur efface les canvas et remet leur transformation à zéro.
+// On recalcule la mise à l'échelle et on redessine le fond et les icônes de la boutique.
+function recoverCanvases() {
+  if (!S) return;
+  canvas.width = canvas.width;     // remet le contexte à zéro avant de réappliquer l'échelle
+  resize(); buildBackground();
+  const ctx2 = canvas.getContext('2d'); ctx2.globalAlpha = 1; ctx2.globalCompositeOperation = 'source-over';
+  for (const cv of document.querySelectorAll('#shop-cards canvas')) if (cv.oncontextrestored) cv.oncontextrestored();
+  THUMBS.length = 0;               // miniatures des mondes : regénérées à la prochaine ouverture
 }
 
 function init() {
@@ -850,7 +883,10 @@ function init() {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && S && !S.demo && S.mode === 'wave') openPause();
+    if (!document.hidden) recoverCanvases();     // au retour sur l'onglet, le navigateur a pu effacer les canvas
   });
+  canvas.addEventListener('contextrestored', recoverCanvases);
+  window.addEventListener('pageshow', recoverCanvases);
   window.addEventListener('pointerdown', function once() { applyMusic(); window.removeEventListener('pointerdown', once); });
 
   updateHud(); refreshShop(); refreshSpells();

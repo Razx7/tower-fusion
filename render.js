@@ -80,8 +80,12 @@ function buildBackground() {
   const k = 2, th = theme(), id = WORLD.theme;
   document.getElementById('stage').style.background = th.stage;
   
+  if (bgCanvas) { bgCanvas.width = 0; bgCanvas.height = 0; }   // libère tout de suite la mémoire de l'ancien fond
   bgCanvas = document.createElement('canvas');
   bgCanvas.width = W * k; bgCanvas.height = H * k;
+  // Le navigateur peut effacer un canvas (mémoire graphique saturée, onglet en arrière-plan) : on le redessine
+  const mine = bgCanvas;
+  mine.addEventListener('contextrestored', () => { if (bgCanvas === mine) buildBackground(); });
   const c = bgCanvas.getContext('2d');
   c.scale(k, k);
   const r = rng(WORLD.seed * 13 + 5);

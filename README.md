@@ -46,6 +46,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - `ui.js` : interface, écrans, saisie souris et tactile.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.
 - `audio.js` : sons et musique (Web Audio).
+- `errors.js` : affiche à l'écran les erreurs éventuelles (avec un bouton « Recharger ») au lieu de laisser le jeu figé.
 - `index.html`, `style.css` : la page et le style.
 
 Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
