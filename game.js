@@ -160,6 +160,7 @@ function startWave(risky) {
   }
   S.spawnQueue.sort((a, b) => a.time - b.time);
   const boss = groups.some((g) => CONFIG.enemies[g.type].boss);
+  if (!S.demo) SFX.mood(boss || S.risk ? 'boss' : 'battle');
   if (boss) { toast('Attention : un boss approche !', 'warn'); SFX.play('boss'); S.shake = 0.5; }
   else if (S.risk) { toast('Vague RISQUÉE ' + S.wave + ' !', 'warn'); SFX.play('boss'); }
   else { toast('Vague ' + S.wave); SFX.play('wave'); }
@@ -208,6 +209,7 @@ function placeEnemy(e) {
 }
 
 function endWave() {
+  if (!S.demo) { SFX.mood('build'); SFX.play('clear'); }
   const bonus = CONFIG.waveBonusGold + CONFIG.waveBonusGoldPerWave * S.wave;
   S.gold += bonus;
   S.score += CONFIG.scorePerWave * S.wave;
@@ -842,7 +844,7 @@ function hybridMerge(target, src, id) {
     if (!S.demo && S.wave <= 8) sv.l5early = (sv.l5early || 0) + 1;
     if (S.tier === 2) sv.l5night = (sv.l5night || 0) + 1;
   }
-  SFX.play('merge4');
+  SFX.play('hybrid');
   toast('FUSION HYBRIDE ! ' + def.name + ' ' + lvl + ' étoiles', 'merge');
   if (!SAVE.recipes[id]) {
     SAVE.recipes[id] = true; addGems(CONFIG.recipeGems);
@@ -939,7 +941,7 @@ function heroXp(n) {
   if (!h || h.level >= CONFIG.hero.maxLevel) return;
   h.xp += n * (1 + mod('heroXp'));
   while (h.level < CONFIG.hero.maxLevel && h.xp >= CONFIG.hero.xpToLevel[h.level - 1]) {
-    h.level++; h.lvFx = 1;
+    h.level++; h.lvFx = 1; SFX.play('levelup');
     refreshHeroStats(h);
     const cx = h.x + 0.5, cy = h.y + 0.5;
     burst(cx, cy, '#ffe27a', 24, 3.2, 0.8);

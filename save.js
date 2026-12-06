@@ -21,7 +21,8 @@ function defaultSave() {
     heroes: {},        // héros achetés avec des gemmes
     recipes: {},       // recettes hybrides découvertes
     daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
-    sound: 2,          // 2 = tout, 1 = bruitages seuls, 0 = muet
+    sound: 2,          // ancien réglage (2 = tout, 1 = bruitages, 0 = muet), gardé pour migrer les anciennes sauvegardes
+    audio: { master: 0.8, music: 0.7, sfx: 0.9, musicOn: true, sfxOn: true },   // réglages audio
     fx: { reduced: false, shake: true, autoAsked: false },   // effets visuels
     seenHow: false,
     tuto: false,       // tutoriel terminé ou passé
@@ -36,8 +37,9 @@ function loadSave() {
   if (raw && typeof raw === 'object') {
     for (const k of Object.keys(d)) {
       if (raw[k] === undefined) continue;
-      SAVE[k] = (d[k] && typeof d[k] === 'object') ? Object.assign({}, d[k], raw[k]) : raw[k];
+      SAVE[k] = (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? Object.assign({}, d[k], raw[k]) : raw[k];
     }
+    if (raw.audio === undefined && typeof raw.sound === 'number') { SAVE.audio.sfxOn = raw.sound >= 1; SAVE.audio.musicOn = raw.sound >= 2; }   // migration de l'ancien réglage
   } else {
     // Migration : ancien meilleur score
     try {

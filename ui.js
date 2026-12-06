@@ -19,6 +19,7 @@ const ICONS = {
 /* ---------- Messages ---------- */
 let toastTimer = 0;
 function toast(msg, kind) {
+  if (msg.startsWith('Succès :')) SFX.play('achieve');
   const el = $('toast');
   el.textContent = msg;
   el.className = 'show ' + (kind || '');
@@ -27,8 +28,7 @@ function toast(msg, kind) {
 }
 
 /* ---------- HUD ---------- */
-const SOUND_ICON = ['∅', '♩', '♪'];
-const SOUND_LABEL = ['Son : coupé', 'Son : bruitages', 'Son : tout'];
+const audioOn = () => SAVE.audio.sfxOn || SAVE.audio.musicOn;
 function updateHud() {
   if (!S) return;
   $('gold').textContent = S.gold;
@@ -56,8 +56,8 @@ function updateHud() {
   $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
   $('btn-pause').setAttribute('aria-label', S.paused ? 'Reprendre' : 'Pause');
   $('btn-auto').setAttribute('aria-pressed', S.auto ? 'true' : 'false');
-  $('btn-sound').textContent = SOUND_ICON[SAVE.sound];
-  $('btn-sound').setAttribute('aria-label', SOUND_LABEL[SAVE.sound]);
+  $('btn-sound').textContent = audioOn() ? '♪' : '∅';
+  $('btn-sound').setAttribute('aria-label', audioOn() ? 'Son : activé' : 'Son : coupé');
 }
 
 /* ---------- Boutique de tours ---------- */
@@ -293,10 +293,13 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'heroes', 'risk', 'how', 'pause', 'end'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'heroes', 'risk', 'how', 'pause', 'end', 'audio'];
 let currentScreen = 'menu';
 function show(name) {
+  const prev = currentScreen;
   currentScreen = name;
+  if (prev && prev !== name && name !== 'end') SFX.play(name === 'menu' ? 'close' : 'open');
+  SFX.duck(name === 'pause' ? 600 : 0, name === 'pause' ? 0.35 : 1);
   for (const id of SCREEN_IDS) $('screen-' + id).hidden = id !== name;
   document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
   if (name === 'menu') refreshMenu();
@@ -304,6 +307,7 @@ function show(name) {
   if (name === 'shop') renderShop();
   if (name === 'ach') renderAch();
   if (name === 'recipes') renderRecipes();
+  if (name === 'audio') renderAudio();
 }
 /* ---------- Tutoriel jouable : guide la première fusion ---------- */
 const TUTO_TEXT = [
@@ -432,6 +436,7 @@ function renderCards() {
     : '<p>Les bonus durent jusqu\'à la fin de la partie. Prends deux cartes de la même famille pour déclencher un combo !</p>';
 }
 function hideScreens() {
+  if (currentScreen === 'pause') SFX.duck(0, 1);
   currentScreen = null;
   for (const id of SCREEN_IDS) $('screen-' + id).hidden = true;
 }
@@ -442,9 +447,9 @@ function refreshMenu() {
   const ch = dailyChallenge(todayKey()), cs = dailyState();
   $('btn-challenge').innerHTML = '<b>Défi du jour · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '</b><small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
   $('shop-badge').hidden = SAVE.gems < 8;
-  $('btn-sound2').textContent = SOUND_LABEL[SAVE.sound];
+  $('btn-sound2').textContent = 'Audio';
 }
-function refreshSoundLabels() { $('btn-sound3').textContent = SOUND_LABEL[SAVE.sound]; refreshMenu(); }
+function refreshSoundLabels() { $('btn-sound3').textContent = 'Réglages audio'; refreshMenu(); }
 
 /* ---------- Choix du monde ---------- */
 const THUMBS = [];
@@ -522,7 +527,7 @@ function renderHeroes() {
     if (!ok) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(10,12,24,0.55)'; c.fillRect(0, 0, 132, 132); c.globalCompositeOperation = 'source-over'; }
     b.addEventListener('click', () => {
       if (!ok) {
-        if (buyHero(d.id)) { SFX.play('merge'); toast(d.name + ' débloqué !', 'gem'); }
+        if (buyHero(d.id)) { SFX.play('unlock'); toast(d.name + ' débloqué !', 'gem'); }
         else { SFX.play('error'); toast('Il te faut ' + d.cost + ' gemmes (ou finis ' + (w ? w.name : 'plus de mondes') + ')', 'warn'); return; }
       }
       SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderHeroes();
@@ -534,7 +539,7 @@ const DECK_MAX = 6;
 let prepWorld = 0, prepTier = 0;
 function getDeck() {
   const own = TOWER_TYPES.filter((t) => towerUnlocked(t));
-  let d = (SAVE.deck || []).filter((t) => own.includes(t));
+  let d = (Array.isArray(SAVE.deck) ? SAVE.deck : Object.values(SAVE.deck || {})).filter((t) => own.includes(t));
   d = d.filter((t, n) => d.indexOf(t) === n).slice(0, DECK_MAX);
   return d.length ? d : own.slice(0, DECK_MAX);
 }
@@ -646,7 +651,7 @@ function renderShop() {
       shopChips(row, [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income])]);
       if (have) row.querySelector('.k-foot').innerHTML = '<span class="owned">Possédée ✓</span>';
       else row.querySelector('.k-foot').appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
-        addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('merge'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
+        addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('unlock'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
       }));
       body.appendChild(row);
     }
@@ -692,7 +697,7 @@ function openChestUi(box) {
   document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = true; });
   setTimeout(() => {
     out.textContent = res.text; out.className = 'chest-res big';
-    SFX.play(res.big ? 'win' : 'gem');
+    SFX.play(res.big ? 'jackpot' : 'gem');
     document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
     document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = false; });
     const btn = box.querySelector('.buy'); if (btn) btn.disabled = SAVE.gems < CONFIG.chest.cost;
@@ -794,7 +799,11 @@ function showEnd(r) {
 /* =====================================================================
    FLUX DE JEU
    ===================================================================== */
-function applyMusic() { SFX.music(SAVE.sound >= 2, WORLD.theme); }
+function applyMusic() {
+  const menu = $('app').classList.contains('in-menu');
+  SFX.music(SAVE.audio.musicOn, menu ? 'menu' : WORLD.theme);
+  SFX.mood(menu ? 'menu' : 'build');
+}
 function refreshFxLabels() {
   const rd = FX.reduced, sh = !(SAVE.fx.shake === false);
   for (const id of ['btn-fx2', 'btn-fx3']) $(id).textContent = 'Effets : ' + (rd ? 'réduits' : 'complets');
@@ -802,11 +811,42 @@ function refreshFxLabels() {
 }
 function toggleFx() { SAVE.fx.reduced = !SAVE.fx.reduced; saveSoon(); SFX.play('click'); if (typeof buildBackground === 'function') buildBackground(); refreshFxLabels(); }
 function toggleShake() { SAVE.fx.shake = SAVE.fx.shake === false; saveSoon(); SFX.play('click'); refreshFxLabels(); }
+// Coupe ou rétablit tout le son d'un geste (bouton du HUD)
 function cycleSound() {
-  SAVE.sound = (SAVE.sound + 2) % 3;
-  saveSoon();
-  SFX.ensure(); applyMusic(); SFX.play('click');
+  const on = !audioOn();
+  SAVE.audio.musicOn = on; SAVE.audio.sfxOn = on;
+  saveSoon(); SFX.ensure(); SFX.apply(); applyMusic(); SFX.play('click');
   updateHud(); refreshSoundLabels();
+}
+/* ---------- Réglages audio ---------- */
+let audioFrom = 'menu';
+const VOL_KEYS = ['master', 'music', 'sfx'];
+function renderAudio() {
+  for (const k of VOL_KEYS) { const r = $('vol-' + k); r.value = Math.round(SAVE.audio[k] * 100); r.nextElementSibling.textContent = r.value + ' %'; }
+  $('btn-music-on').textContent = 'Musique : ' + (SAVE.audio.musicOn ? 'activée' : 'coupée');
+  $('btn-sfx-on').textContent = 'Effets sonores : ' + (SAVE.audio.sfxOn ? 'activés' : 'coupés');
+  $('btn-music-on').classList.toggle('off', !SAVE.audio.musicOn); $('btn-sfx-on').classList.toggle('off', !SAVE.audio.sfxOn);
+}
+function openAudio() { audioFrom = currentScreen === 'pause' ? 'pause' : 'menu'; show('audio'); }
+function initAudioUi() {
+  for (const k of VOL_KEYS) {
+    const r = $('vol-' + k);
+    r.addEventListener('input', () => { SAVE.audio[k] = r.value / 100; r.nextElementSibling.textContent = r.value + ' %'; SFX.ensure(); SFX.apply(); saveSoon(); });
+    r.addEventListener('change', () => { if (k !== 'music') SFX.play(k === 'sfx' ? 'coin' : 'click'); });
+  }
+  $('btn-music-on').addEventListener('click', () => { SAVE.audio.musicOn = !SAVE.audio.musicOn; saveSoon(); SFX.ensure(); SFX.apply(); applyMusic(); SFX.play('click'); renderAudio(); updateHud(); });
+  $('btn-sfx-on').addEventListener('click', () => { SAVE.audio.sfxOn = !SAVE.audio.sfxOn; saveSoon(); SFX.ensure(); SFX.apply(); SFX.play('click'); renderAudio(); updateHud(); });
+  $('btn-audio-back').addEventListener('click', () => { SFX.play('click'); show(audioFrom); });
+  $('btn-sound2').addEventListener('click', () => { SFX.play('click'); openAudio(); });
+  $('btn-sound3').addEventListener('click', () => { SFX.play('click'); openAudio(); });
+  // Survol des éléments interactifs (souris uniquement : pas de survol au tactile)
+  let lastHover = null;
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || !e.target.closest) return;
+    const b = e.target.closest('button:not(:disabled), .card, .k, .hcard, .dtile, .tcard, .hpick, .medal, .world');
+    if (b && b !== lastHover) SFX.play('hover');
+    lastHover = b;
+  }, { passive: true });
 }
 
 let CUR_TIER = 0;
@@ -1043,9 +1083,8 @@ function init() {
   $('btn-fx2').addEventListener('click', toggleFx); $('btn-fx3').addEventListener('click', toggleFx);
   $('btn-shake2').addEventListener('click', toggleShake); $('btn-shake3').addEventListener('click', toggleShake);
   refreshFxLabels();
-  $('btn-sound2').addEventListener('click', cycleSound);
   $('btn-sound').addEventListener('click', cycleSound);
-  $('btn-sound3').addEventListener('click', cycleSound);
+  initAudioUi();
 
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
