@@ -492,7 +492,7 @@ function renderWorlds() {
     b.addEventListener('click', () => {
       SFX.play('click');
       if (locked) { toast('Termine « ' + CONFIG.worlds[i - 1].name + ' » pour débloquer ce monde', 'warn'); return; }
-      if (tierCleared(w.id) >= 1 && w.waves !== Infinity || (TEST_MODE && w.waves !== Infinity)) openTier(i); else startRun(i);
+      openTier(i);
     });
     grid.appendChild(b);
   });
@@ -530,6 +530,73 @@ function renderHeroes() {
     g.appendChild(b);
   });
 }
+const DECK_MAX = 6;
+let prepWorld = 0, prepTier = 0;
+function getDeck() {
+  const own = TOWER_TYPES.filter((t) => towerUnlocked(t));
+  let d = (SAVE.deck || []).filter((t) => own.includes(t));
+  d = d.filter((t, n) => d.indexOf(t) === n).slice(0, DECK_MAX);
+  return d.length ? d : own.slice(0, DECK_MAX);
+}
+function openTier(i) {
+  prepWorld = i; prepTier = 0;
+  SAVE.deck = getDeck();
+  renderPrep();
+  show('tier');
+}
+function renderPrep() {
+  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+  const w = CONFIG.worlds[prepWorld], i = prepWorld;
+  $('tier-title').textContent = w.name;
+  const tiersBox = $('prep-tiers'), list = $('tier-list');
+  tiersBox.hidden = w.waves === Infinity; list.innerHTML = '';
+  if (!tierUnlocked(i, prepTier)) prepTier = 0;
+  CONFIG.tiers.forEach((T, t) => {
+    const ok = tierUnlocked(i, t), done = tierCleared(w.id) > t;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tcard' + (ok ? '' : ' locked') + (prepTier === t ? ' on' : '');
+    b.style.setProperty('--tc', T.color);
+    const bonus = t ? 'PV ×' + T.hp + ' · nombre ×' + T.count + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Les règles de base';
+    b.innerHTML = '<b></b><small></small>';
+    b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
+    b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name;
+    b.addEventListener('click', () => { SFX.play('click'); if (!ok) { toast('Termine d\'abord ' + CONFIG.tiers[t - 1].name, 'warn'); return; } prepTier = t; renderPrep(); });
+    list.appendChild(b);
+  });
+  const hb = $('prep-heroes'); hb.innerHTML = '';
+  for (const d of CONFIG.heroes) {
+    if (!heroUnlocked(d.id)) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hpick' + (SAVE.hero === d.id ? ' on' : '');
+    b.style.setProperty('--hc', d.color);
+    b.innerHTML = '<canvas width="72" height="72"></canvas><span></span>';
+    b.querySelector('span').textContent = d.name;
+    drawHero(b.querySelector('canvas').getContext('2d'), 36, 33, 72, 5, -Math.PI / 4, 0.4, 0, 0, d.id);
+    b.addEventListener('click', () => { SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderPrep(); });
+    hb.appendChild(b);
+  }
+  const db = $('prep-deck'); db.innerHTML = '';
+  const deck = getDeck(); SAVE.deck = deck;
+  $('deck-count').textContent = deck.length + ' / ' + DECK_MAX;
+  for (const type of TOWER_TYPES) {
+    if (!towerUnlocked(type)) continue;
+    const def = CONFIG.towers[type], on = deck.includes(type);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dtile' + (on ? ' on' : '');
+    b.style.setProperty('--tc', def.color);
+    b.innerHTML = '<canvas></canvas><b></b><small></small>';
+    drawIcon(b.querySelector('canvas'), type, 48);
+    b.querySelector('b').textContent = def.name;
+    b.querySelector('small').textContent = def.cost + ' or';
+    b.addEventListener('click', () => {
+      const d = getDeck();
+      if (on) { if (d.length <= 1) { toast('Garde au moins une tour', 'warn'); return; } SAVE.deck = d.filter((t) => t !== type); }
+      else { if (d.length >= DECK_MAX) { SFX.play('error'); toast('Deck plein : ' + DECK_MAX + ' tours maximum', 'warn'); return; } SAVE.deck = d.concat(type); }
+      saveSoon(); SFX.play('click'); renderPrep();
+    });
+    db.appendChild(b);
+  }
+}
+
+/* ---------- Boutique permanente ---------- */
 let shopTab = 'up';
 const UP_ICON = { gold: '<i class="coin"></i>', lives: '<i class="heart">♥</i>', gems: GEM, power: '⚔', vision: '◎', loot: '$', sell: '⚖' };
 const UP_COL = { gold: '#ffcb3d', lives: '#ff5a6a', gems: '#5ee7ff', power: '#ff8a3d', vision: '#8f9bff', loot: '#5fe0a0', sell: '#c79bff' };
@@ -748,13 +815,15 @@ function startRun(i, daily, forceTuto, tier) {
   hideScreens();
   $('app').classList.remove('in-menu');
   CUR_TIER = daily ? 0 : (tier || 0);
+  const tuto = !daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow));
   newGame(i, false, daily ? { daily, seed: daily.seed } : { tier: CUR_TIER });
+  S.deck = (daily || tuto) ? null : getDeck(); refreshShop();
   if (CUR_TIER) toast('Mode ' + CONFIG.tiers[CUR_TIER].name + ' : ennemis plus nombreux et plus résistants', 'warn');
   const tb = $('tier-badge'); tb.hidden = !CUR_TIER; if (CUR_TIER) { tb.textContent = CONFIG.tiers[CUR_TIER].name; tb.style.background = CONFIG.tiers[CUR_TIER].color; }
   resize(); buildBackground();
   if (repaintHeroCard) repaintHeroCard();
   applyMusic();
-  if (!daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow))) startTuto();
+  if (tuto) startTuto();
   else if (!SAVE.seenHow) { S.paused = true; show('how'); updateHud(); }
 }
 
@@ -949,7 +1018,7 @@ function init() {
     SAVE.seenHow = true; saveSoon(); SFX.play('click');
     if (S && !S.demo) { S.paused = false; hideScreens(); updateHud(); } else show('menu');
   });
-  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { SFX.play('click'); show('menu'); }));
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { SFX.play('click'); show(currentScreen === 'tier' ? 'worlds' : 'menu'); }));
   document.querySelectorAll('#screen-shop .tab').forEach((t) => t.addEventListener('click', () => { shopTab = t.dataset.tab; SFX.play('click'); renderShop(); }));
   $('btn-daily').addEventListener('click', () => {
     const r = claimDaily();
@@ -981,7 +1050,7 @@ function init() {
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
   $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
-  $('btn-tier-cancel').addEventListener('click', () => { SFX.play('click'); show('worlds'); });
+  $('btn-prep-go').addEventListener('click', () => { SFX.play('click'); startRun(prepWorld, null, false, prepTier); });
   $('btn-risk-cancel').addEventListener('click', () => { SFX.play('click'); S.paused = false; hideScreens(); updateHud(); });
   $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });

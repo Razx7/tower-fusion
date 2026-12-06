@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#120f26">
   <title>Tower Fusion</title>
-  <link rel="stylesheet" href="style.css?v=202612060025">
+  <link rel="stylesheet" href="style.css?v=202612060030">
 </head>
 <body>
   <div id="app" class="in-menu">
@@ -124,11 +124,12 @@
     </section>
 
     <section id="screen-tier" class="screen" hidden>
-      <div class="panel risk">
-        <h2 id="tier-title">Difficulté</h2>
-        <p>Plus c'est dur, plus les gemmes sont généreuses.</p>
-        <div id="tier-list" class="stack"></div>
-        <button id="btn-tier-cancel" class="ghost" type="button">Retour</button>
+      <div class="sheet prep">
+        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2 id="tier-title">Préparation</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="prep-sec" id="prep-tiers"><h3>Difficulté</h3><div id="tier-list"></div></div>
+        <div class="prep-sec"><h3>Héros <span>1 au choix</span></h3><div id="prep-heroes"></div></div>
+        <div class="prep-sec"><h3>Deck de tours <span id="deck-count">0 / 6</span></h3><div id="prep-deck"></div></div>
+        <button id="btn-prep-go" class="big play" type="button">Lancer la partie</button>
       </div>
     </section>
 
@@ -204,25 +205,25 @@
     </section>
   </div>
 
-  <script src="errors.js?v=202612060025"></script>
-  <script src="data.js?v=202612060025"></script>
-  <script src="save.js?v=202612060025"></script>
-  <script src="audio.js?v=202612060025"></script>
-  <script src="gfx.js?v=202612060025"></script>
-  <script src="game.js?v=202612060025"></script>
-  <script src="models.js?v=202612060025"></script>
-  <script src="ascension.js?v=202612060025"></script>
-  <script src="bestiary.js?v=202612060025"></script>
-  <script src="bestiary2.js?v=202612060025"></script>
-  <script src="scenery.js?v=202612060025"></script>
-  <script src="worlds.js?v=202612060025"></script>
-  <script src="mondes2.js?v=202612060025"></script>
-  <script src="chateaux.js?v=202612060025"></script>
-  <script src="towers2.js?v=202612060025"></script>
-  <script src="hybrids2.js?v=202612060025"></script>
-  <script src="heroes.js?v=202612060025"></script>
-  <script src="heroart.js?v=202612060025"></script>
-  <script src="render.js?v=202612060025"></script>
-  <script src="ui.js?v=202612060025"></script>
+  <script src="errors.js?v=202612060030"></script>
+  <script src="data.js?v=202612060030"></script>
+  <script src="save.js?v=202612060030"></script>
+  <script src="audio.js?v=202612060030"></script>
+  <script src="gfx.js?v=202612060030"></script>
+  <script src="game.js?v=202612060030"></script>
+  <script src="models.js?v=202612060030"></script>
+  <script src="ascension.js?v=202612060030"></script>
+  <script src="bestiary.js?v=202612060030"></script>
+  <script src="bestiary2.js?v=202612060030"></script>
+  <script src="scenery.js?v=202612060030"></script>
+  <script src="worlds.js?v=202612060030"></script>
+  <script src="mondes2.js?v=202612060030"></script>
+  <script src="chateaux.js?v=202612060030"></script>
+  <script src="towers2.js?v=202612060030"></script>
+  <script src="hybrids2.js?v=202612060030"></script>
+  <script src="heroes.js?v=202612060030"></script>
+  <script src="heroart.js?v=202612060030"></script>
+  <script src="render.js?v=202612060030"></script>
+  <script src="ui.js?v=202612060030"></script>
 </body>
 </html>

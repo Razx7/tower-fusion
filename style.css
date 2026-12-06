@@ -561,3 +561,31 @@ button.tier.locked { filter: grayscale(.8) brightness(.7); }
   .tabs .tab { padding: 8px 2px; font-size: .78rem; } .tabs .tab i { display: none; }
   .v-big b { font-size: 1.9rem; }
 }
+
+/* ===== Préparation de partie : difficulté, héros, deck ===== */
+.prep { width: min(98%, 860px); background: radial-gradient(120% 60% at 50% 0%, #5446c8 0%, transparent 60%), linear-gradient(#3a2f86, #261e63); }
+.prep-sec { margin-bottom: 14px; }
+.prep-sec h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; padding: 4px 12px; border-left: 5px solid var(--gold); border-radius: 10px; background: linear-gradient(90deg, rgba(255,203,61,.18), transparent); font-size: .92rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); text-shadow: var(--stroke-text); }
+.prep-sec h3 span { font-size: .78rem; color: var(--muted); text-shadow: none; }
+#tier-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tcard { display: flex; flex-direction: column; gap: 3px; align-items: center; padding: 12px 8px; border-radius: 18px; border: 3px solid var(--ink); color: #fff; background: linear-gradient(165deg, color-mix(in srgb, var(--tc) 55%, #2b2370), #231b5c); box-shadow: var(--bevel), var(--lift); font: inherit; cursor: pointer; }
+.tcard b { font-family: var(--display); font-size: 1.1rem; text-shadow: var(--stroke-text); }
+.tcard small { font-size: .7rem; font-weight: 700; opacity: .9; text-align: center; }
+.tcard.locked { filter: grayscale(.8) brightness(.7); }
+.tcard.on { outline: 4px solid var(--gold); outline-offset: 2px; transform: translateY(-2px); }
+#prep-heroes { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; }
+.hpick { flex: none; display: flex; flex-direction: column; align-items: center; width: 84px; padding: 6px 4px; border-radius: 16px; border: 3px solid var(--ink); background: var(--well); color: var(--text); font: inherit; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.hpick canvas { width: 62px; height: 62px; }
+.hpick.on { background: color-mix(in srgb, var(--hc) 35%, #231b5c); border-color: var(--hc); box-shadow: 0 0 14px color-mix(in srgb, var(--hc) 70%, transparent); }
+#prep-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.dtile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 16px; border: 3px solid var(--ink); background: var(--well); color: var(--text); font: inherit; cursor: pointer; opacity: .6; }
+.dtile canvas { width: 48px; height: 48px; }
+.dtile b { font-size: .78rem; } .dtile small { font-size: .68rem; color: var(--muted); font-weight: 700; }
+.dtile.on { opacity: 1; border-color: var(--tc); background: linear-gradient(165deg, color-mix(in srgb, var(--tc) 40%, #2b2370), #231b5c); box-shadow: 0 0 12px color-mix(in srgb, var(--tc) 55%, transparent); }
+.dtile.on::after { content: "✓"; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: #063d22; font-size: .72rem; font-weight: 900; border: 2px solid var(--ink); }
+#btn-prep-go { width: 100%; margin-top: 4px; font-size: 1.2rem; }
+@media (max-width: 560px) {
+  #tier-list { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tcard { padding: 8px 4px; } .tcard b { font-size: .9rem; } .tcard small { font-size: .58rem; }
+  #prep-deck { grid-template-columns: repeat(3, 1fr); }
+}

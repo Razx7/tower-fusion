@@ -707,7 +707,7 @@ function addText(x, y, text, color) { S.texts.push({ x, y, text, color, rise: 0.
 /* =====================================================================
    CONSTRUCTION, FUSION, VENTE
    ===================================================================== */
-const towerAllowed = (type) => towerUnlocked(type) && !(S && S.rules && S.rules.ban === type);
+const towerAllowed = (type) => towerUnlocked(type) && !(S && S.rules && S.rules.ban === type) && !(S && S.deck && !S.deck.includes(type));
 function canPlay() { return S && !S.demo && (S.mode === 'build' || S.mode === 'wave') && !S.paused; }
 
 function evaluateDrop(src, x, y) {
