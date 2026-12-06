@@ -28,6 +28,9 @@ function ascOrbiter(c, type, u, t, i, col) {
   } else if (type === 'sniper') {               // viseur
     c.strokeStyle = '#fff3c0'; c.lineWidth = 1.4 * u; circle(c, 0, 0, 4 * u); c.stroke();
     c.beginPath(); c.moveTo(-6 * u, 0); c.lineTo(6 * u, 0); c.moveTo(0, -6 * u); c.lineTo(0, 6 * u); c.stroke();
+  } else if (type !== 'poison') {                // autres tours : gemme de leur couleur
+    c.rotate(t * 2 + i); c.beginPath(); c.moveTo(0, -5.5 * u); c.lineTo(4 * u, 0); c.lineTo(0, 5.5 * u); c.lineTo(-4 * u, 0); c.closePath(); inked(c, col, 1.4 * u);
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.moveTo(0, -4 * u); c.lineTo(1.6 * u, -0.6 * u); c.lineTo(-1.4 * u, -0.6 * u); c.closePath(); c.fill();
   } else {                                      // bulle de poison
     circle(c, 0, 0, 4 * u); inked(c, 'rgba(150,240,100,0.85)', 1.3 * u);
     c.fillStyle = 'rgba(255,255,255,0.8)'; circle(c, -1.4 * u, -1.4 * u, 1.1 * u); c.fill();

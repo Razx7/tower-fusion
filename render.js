@@ -272,6 +272,7 @@ function render() {
     ctx.restore();
   }
 
+  drawZones(ctx, time);
   // Morts en cours (gelées qui éclatent)
   for (const g of S.ghosts) {
     if (g.e) { drawEnemy(ctx, g.e, time, 1 - g.life / g.max); continue; }

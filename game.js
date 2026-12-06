@@ -78,7 +78,7 @@ function newGame(worldIdx, demo, opts) {
     risk: false, time: 0, waveTime: 0, spawnQueue: [], autoTimer: 0,
     seed: opts.seed || Math.floor(Math.random() * 1e9), cards: [], mods: {}, cardOffer: null, rerolled: false,
     hero: null, heroId: (typeof SAVE !== 'undefined' && SAVE.hero) || 'knight', buffUntil: 0, towers: [], grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
-    ghosts: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [], delayed: [],
+    ghosts: [], zones: [], enemies: [], projectiles: [], particles: [], texts: [], bolts: [], beams: [], meteors: [], rings: [], delayed: [],
     nextId: 1, speed: 1, paused: false, auto: false,
     selected: null, armed: null, casting: null, cursor: null,
     cd: { meteor: 0, freeze: 0, goldrain: 0, heal: 0 },
@@ -346,12 +346,14 @@ function update(dt) {
   }
 
   // Tours
+  updateAuras();
   for (const t of S.towers) {
     const st = t.st;
-    t.cd -= dt * (S.buffUntil > S.time ? 1.7 : 1);
+    t.cd -= dt * (S.buffUntil > S.time ? 1.7 : 1) * (1 + (t.aura || 0));
     t.flash = Math.max(0, t.flash - dt);
     t.mergeFx = Math.max(0, t.mergeFx - dt);
     if (drag && drag.tower === t && drag.moved) continue;
+    if (st.aura || st.income) { if (t.stun <= S.time) towerSupport(t, st, dt); continue; }
     const target = pickTarget(t, st);
     if (!target) continue;
     const cx = t.x + 0.5, cy = t.y + 0.5;
@@ -395,6 +397,7 @@ function update(dt) {
   for (const q of S.beams) q.life -= dt;
   for (const q of S.rings) q.life -= dt;
 
+  updateZones(dt);
   S.enemies = S.enemies.filter((e) => !e.dead);
   S.projectiles = S.projectiles.filter((p) => !p.done);
   S.particles = S.particles.filter((q) => q.life > 0);
@@ -467,6 +470,7 @@ function fire(t, target, st) {
   const cx = t.x + 0.5 + Math.cos(t.angle) * 0.3, cy = t.y + 0.5 + Math.sin(t.angle) * 0.3;
   const type = t.type;
   if (t.hybrid) return fireHybrid(t, target, st, cx, cy);
+  if (FIRE2[type]) return FIRE2[type](t, target, st, cx, cy);
   if (type === 'foudre') return fireLightning(t, target, st, cx, cy, st.stunTime ? (e) => freezeEnemy(e, st.stunTime) : undefined);   // niveau 5 : paralyse chaque ennemi touché
   if (type === 'sniper') return fireSniper(t, target, st, cx, cy);
   S.projectiles.push({ kind: type, level: t.level, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: PROJ_SPEED[type], st, age: 0, trail: [] });

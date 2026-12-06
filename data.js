@@ -339,7 +339,7 @@ const ACHIEVEMENTS = [
   { id: 'night1', name: 'Cauchemar',      desc: 'Finir un monde en Cauchemar', goal: 1,  gems: 50, prog: (s) => CONFIG.worlds.filter((w) => ((s.worlds[w.id] || {}).tier || 0) >= 3).length },
   { id: 'l5x5',  name: 'Ascensionniste',  desc: 'Créer 5 tours niveau 5',   goal: 5,    gems: 30, prog: (s) => s.stats.lvl5 || 0 },
   { id: 'l5x25', name: 'Panthéon',        desc: 'Créer 25 tours niveau 5',  goal: 25,   gems: 80, prog: (s) => s.stats.lvl5 || 0 },
-  { id: 'l5base', name: 'Maîtres des armes', desc: 'Amener chaque tour de base au niveau 5', goal: 6, gems: 40, prog: (s) => Object.keys(CONFIG.towers).filter((k) => (s.stats.ascTypes || {})[k]).length },
+  { id: 'l5base', name: 'Maîtres des armes', desc: 'Amener chaque tour de base au niveau 5', goal: 6, gems: 40, prog: (s) => ['rapide', 'explosive', 'ralentissante', 'foudre', 'sniper', 'poison'].filter((k) => (s.stats.ascTypes || {})[k]).length },
   { id: 'l5hyb', name: 'Alchimiste ultime', desc: 'Amener chaque hybride au niveau 5', goal: 4, gems: 40, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => (s.stats.ascTypes || {})[k]).length },
   { id: 'l5team', name: 'Armée d\'élite', desc: '3 tours niveau 5 en même temps', goal: 3, gems: 35, prog: (s) => s.stats.max5 || 0 },
   { id: 'l5fast', name: 'Ascension express', desc: 'Créer une tour niveau 5 avant la vague 9', goal: 1, gems: 40, prog: (s) => s.stats.l5early || 0 },

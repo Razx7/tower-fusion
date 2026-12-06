@@ -14,6 +14,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 
 - **10 mondes** : Prairie, Désert, Glacier, Volcan, **Jungle, Plage, Cirque, Marécage, Savane**, et **Le Vide** (mode infini). Chaque monde a son décor animé, son chemin, ses obstacles, son ambiance (feuilles, sable, neige, braises, confettis, lucioles, poussière…), sa musique, son boss et son château.
 - **6 tours** : Gatling, Mortier, Glace au départ ; **Foudre** (éclair en chaîne), **Sniper** (portée immense, critiques) et **Venin** (poison) à débloquer avec des gemmes. Chacune évolue jusqu'au niveau 4 par fusion. Chaque tour peut viser la première cible, la plus solide ou la plus proche.
+- **11 tours supplémentaires** (à débloquer avec des gemmes, 5 niveaux et Ascension chacune) : **Lance-flammes** (cône de feu), **Totem** (les tours proches tirent plus vite), **Séisme** (frappe et ralentit autour de lui), **Laser** (rayon qui monte en puissance sur la même cible), **Éventail** (shurikens sur plusieurs ennemis), **Gravité** (ramène les ennemis en arrière), **Mine d'or** (produit de l'or), **Filet** (immobilise), **Grêle** (pluie de coups au hasard), **Geyser** (flaque de lave) et **Goudron** (mare qui ralentit). Soit 17 tours au total ; code dans `towers2.js`.
 - **18 ennemis + 10 boss** : Gelée, Éclaireur, Golem, Chauve-souris (vole en ligne droite), Troll (se régénère), Garde (bouclier), Mitose (se divise), Moucheron, puis un boss par monde avec un pouvoir (invoque, carapace, rage, enflamme tes tours, téléportation). Les 5 nouveaux mondes ont chacun 2 créatures et 1 boss : Singe voltigeur, Perroquet pirate, Roi Gorille ; Crabe cuirassé, Mouette pillarde, Kraken des sables ; Clown farceur, Jongleur bouclier, Monsieur Loyal ; Rainette bondissante, Crapaud des marais, Hydre ; Hyène rieuse, Rhinocéros, Lion d'or.
 - **Gemmes** : elles tombent des ennemis, des boss, des étoiles gagnées et du cadeau quotidien.
 - **Animations** : les tours respirent, reculent à chaque tir, rebondissent à la pose et à la fusion, tremblent quand elles sont étourdies. Les héros respirent, se fendent à chaque attaque, sautent quand ils lancent leur capacité ou passent un niveau. Les ennemis apparaissent en rebondissant et meurent en gonflant, tournant puis s'évanouissant.
@@ -84,7 +85,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 - **Fusionner** : glisse une tour sur une autre tour du même type et du même niveau. Les cases dorées montrent les fusions possibles.
 - **Déplacer / vendre / changer de cible** : touche une tour.
 - **Hybride** : glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent (case violette).
-- Clavier : `Espace` lance la vague, `1`–`6` choisissent une tour, `H` la capacité du héros, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
+- Clavier : `Espace` lance la vague, `1`–`9` et `0` choisissent une tour, `H` la capacité du héros, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
 - Bouton **Auto** : enchaîne les vagues tout seul.
 - Le plateau s'adapte à l'écran (cases d'herbe en plus sur les écrans larges) ; bouton **⛶** pour le plein écran.
 - **Effets réduits** et **Secousses** (menu / pause) pour les téléphones lents.
@@ -93,6 +94,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
+- `towers2.js` : les 11 tours supplémentaires (données, tirs, zones, dessin).
 - `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 14 héros.
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.

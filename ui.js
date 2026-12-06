@@ -112,7 +112,7 @@ function buildShop() {
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', 'Tour ' + def.name + ', ' + def.cost + ' or');
     const l1 = def.levels[0];
-    card.title = def.name + ' — ' + def.description + ' (dégâts ' + l1.damage + ', portée ' + l1.range + ')';
+    card.title = def.name + ' — ' + def.description + (l1.damage ? ' (dégâts ' + l1.damage + ', portée ' + l1.range + ')' : '');
     card.style.setProperty('--tc', def.color);
     const cv = document.createElement('canvas');
     drawIcon(cv, type, 44);
@@ -123,7 +123,7 @@ function buildShop() {
     txt.querySelector('.card-name').textContent = def.name;
     txt.querySelector('.card-cost span').textContent = def.cost;
     card.appendChild(txt);
-    const k = document.createElement('kbd'); k.textContent = i + 1; card.appendChild(k);
+    if (i < 10) { const k = document.createElement('kbd'); k.textContent = (i + 1) % 10; card.appendChild(k); }
     card.addEventListener('pointerdown', (e) => onShopDown(e, type));
     wrap.appendChild(card);
     cards[type] = card;
@@ -585,7 +585,7 @@ function renderShop() {
       row.querySelector('h4').textContent = def.name + (have ? ' · possédée' : '');
       row.querySelector('p').textContent = def.description;
       const l1 = def.levels[0], l4 = def.levels[def.levels.length - 1];
-      shopChips(row, [['Coût', def.cost + ' or'], ['Dégâts', l1.damage + ' → ' + l4.damage], ['Portée', l1.range + ' → ' + l4.range]]);
+      shopChips(row, [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income]), ['Portée', l1.range + ' → ' + l4.range]]);
       if (!have) row.appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
         addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('merge'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
       }));
@@ -1010,8 +1010,8 @@ function init() {
     else if (k === 'p') openPause();
     else if (k === 'f') $('btn-speed').click();
     else if (k === 'h') { if (S.hero) castHero(); else { S.armed = S.armed === 'hero' ? null : 'hero'; refreshShop(); } }
-    else if (/^[1-6]$/.test(k)) {
-      const type = TOWER_TYPES[+k - 1];
+    else if (/^[0-9]$/.test(k)) {
+      const type = TOWER_TYPES[(+k + 9) % 10];
       if (type && towerAllowed(type) && S.gold >= CONFIG.towers[type].cost) { S.armed = S.armed === type ? null : type; refreshShop(); }
     }
   });
