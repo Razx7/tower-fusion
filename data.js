@@ -10,6 +10,7 @@ const TILE = 64, BASE_COLS = 10, BASE_ROWS = 8;
 let COLS = BASE_COLS, ROWS = BASE_ROWS, W = COLS * TILE, H = ROWS * TILE, PADX = 0, PADY = 0;
 
 const CONFIG = {
+  hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
   startGold: 150,
   startLives: 20,
   sellRefund: 0.6,

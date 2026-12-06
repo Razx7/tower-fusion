@@ -123,8 +123,9 @@ function refreshTowerStats(t) {
   const mul = (suffix) => keys.reduce((a, key) => a * (1 + mod(key + '.' + suffix)), 1);
   const st = Object.assign({}, base);
   st.range = base.range * S.rangeMul * (1 + mod('range')) * mul('range');
-  if (base.damage) st.damage = base.damage * S.dmgMul * (1 + mod('dmg')) * mul('dmg');
-  if (base.dps) st.dps = base.dps * S.dmgMul * (1 + mod('dmg')) * mul('dps');
+  const hb = t.hybrid ? CONFIG.hybridBoost : 1;       // les hybrides frappent plus fort (+15 %)
+  if (base.damage) st.damage = base.damage * hb * S.dmgMul * (1 + mod('dmg')) * mul('dmg');
+  if (base.dps) st.dps = base.dps * hb * S.dmgMul * (1 + mod('dmg')) * mul('dps');
   st.rate = base.rate / ((1 + mod('rate')) * mul('rate'));
   if (base.splash) st.splash = base.splash * mul('splash');
   if (base.slowTime) st.slowTime = base.slowTime * mul('time');
