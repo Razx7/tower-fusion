@@ -113,7 +113,7 @@ function placeDemoTowers() {
 }
 
 // Stats de base d'un type de tour à un niveau (les hybrides n'ont qu'une puissance)
-function baseStats(type, level) { const d = towerDef(type); return d.stats ? (level >= 5 && d.stats5 ? d.stats5 : d.stats) : d.levels[level - 1]; }
+function baseStats(type, level) { const d = towerDef(type); return d.stats ? (level >= 5 && d.stats5 ? d.stats5 : level <= 3 && d.stats3 ? d.stats3 : d.stats) : d.levels[level - 1]; }
 
 const mod = (key) => (S.mods && S.mods[key]) || 0;
 function refreshTowerStats(t) {
@@ -353,7 +353,7 @@ function update(dt) {
     t.flash = Math.max(0, t.flash - dt);
     t.mergeFx = Math.max(0, t.mergeFx - dt);
     if (drag && drag.tower === t && drag.moved) continue;
-    if (st.aura || st.income) { if (t.stun <= S.time) towerSupport(t, st, dt); continue; }
+    if ((st.aura || st.income) && !st.damage) { if (t.stun <= S.time) towerSupport(t, st, dt); continue; }
     const target = pickTarget(t, st);
     if (!target) continue;
     const cx = t.x + 0.5, cy = t.y + 0.5;
@@ -362,7 +362,7 @@ function update(dt) {
     t.angle += clamp(diff, -12 * dt, 12 * dt);
     t.angle = Math.atan2(Math.sin(t.angle), Math.cos(t.angle));
     if (t.stun > S.time) continue;
-    if (t.cd <= 0) { t.cd = st.rate; t.flash = 0.1; fire(t, target, st); }
+    if (t.cd <= 0) { t.cd = st.rate; t.flash = (FIRE2[t.type] || t.hybrid) ? 0.22 : 0.1; fire(t, target, st); }
   }
 
   if (S.hero) updateHero(S.hero, dt);
@@ -524,6 +524,7 @@ function freezeEnemy(e, secs) { e.frozenUntil = Math.max(e.frozenUntil, S.time +
 // Tours hybrides : chaque recette a son propre tir
 function fireHybrid(t, target, st, cx, cy) {
   const shoot = CONFIG.hybrids[t.type].shoot;
+  if (FIRE2H[shoot]) return FIRE2H[shoot](t, target, st, cx, cy);
   if (shoot === 'storm') {
     fireLightning(t, target, st, cx, cy, (e) => { freezeEnemy(e, st.freeze); burst(e.x, e.y, '#bff7ff', 5, 1.6, 0.4); }, '#9fe6ff');
     if (st.thunder && (t.shots = (t.shots || 0) + 1) % st.thunder === 0) {      // niveau 5 : coup de tonnerre sur tous les ennemis à portée
@@ -732,8 +733,8 @@ function evaluateDrop(src, x, y) {
   if (!there) return { ok: true, action: 'move' };
   if (there.type !== t.type) {
     const rid = findRecipe(t.type, there.type);
-    if (rid && t.level === 3 && there.level === 3) return { ok: true, action: 'hybrid', target: there, recipe: rid };
-    return { ok: false, reason: rid ? 'Hybride : il faut deux tours de niveau 3' : 'Fusion : il faut deux tours identiques' };
+    if (rid && t.level === there.level && t.level >= 3 && t.level <= 5) return { ok: true, action: 'hybrid', target: there, recipe: rid };
+    return { ok: false, reason: rid ? 'Hybride : il faut deux tours de même niveau (3, 4 ou 5 étoiles)' : 'Fusion : il faut deux tours identiques' };
   }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
   if ((there.hybrid && !CONFIG.hybrids[there.type].stats5) || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
@@ -821,7 +822,8 @@ function mergeInto(target, addedValue) {
 // Fusion hybride : la tour visée devient la tour spéciale, l'autre disparaît
 function hybridMerge(target, src, id) {
   const def = CONFIG.hybrids[id];
-  target.type = id; target.hybrid = true; target.level = CONFIG.hybridLevel;
+  const lvl = target.level;                       // l'hybride garde le niveau des deux tours (3, 4 ou 5 étoiles)
+  target.type = id; target.hybrid = true; target.level = lvl;
   target.spent += src.spent; target.mergeFx = 1; target.cd = 0.2; target.mode = 'first';
   refreshTowerStats(target);
   const cx = target.x + 0.5, cy = target.y + 0.5;
@@ -830,8 +832,18 @@ function hybridMerge(target, src, id) {
   S.rings.push({ x: cx, y: cy, r: 2.4, life: 1.0, max: 1.0, color: '#ff9bf5' });
   S.shake = Math.max(S.shake, 0.5); S.flash = 0.4; S.flashColor = def.color;
   SAVE.stats.merges++; S.mergesRun++;
+  const sv = SAVE.stats;
+  if (lvl === 3) sv.hyb3 = (sv.hyb3 || 0) + 1;
+  if (lvl >= 4) sv.lvl4 = Math.max(sv.lvl4, 1);
+  if (lvl >= 5) {
+    sv.hyb5 = (sv.hyb5 || 0) + 1; sv.lvl5 = (sv.lvl5 || 0) + 1;
+    sv.ascTypes = sv.ascTypes || {}; sv.ascTypes[id] = 1;
+    sv.max5 = Math.max(sv.max5 || 0, S.towers.filter((o) => o.level >= 5).length);
+    if (!S.demo && S.wave <= 8) sv.l5early = (sv.l5early || 0) + 1;
+    if (S.tier === 2) sv.l5night = (sv.l5night || 0) + 1;
+  }
   SFX.play('merge4');
-  toast('FUSION HYBRIDE ! ' + def.name, 'merge');
+  toast('FUSION HYBRIDE ! ' + def.name + ' ' + lvl + ' étoiles', 'merge');
   if (!SAVE.recipes[id]) {
     SAVE.recipes[id] = true; addGems(CONFIG.recipeGems);
     setTimeout(() => toast('Nouvelle recette : ' + def.name + ' (+' + CONFIG.recipeGems + ' gemmes)', 'gem'), 1500);

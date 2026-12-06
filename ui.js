@@ -260,6 +260,10 @@ function showInfo(t) {
   if (st.dps) chips.push(['Poison', Math.round(st.dps) + '/s']);
   if (st.freeze) chips.push(['Fige', st.freeze + ' s']);
   if (st.freezeChance) chips.push(['Gel', Math.round(st.freezeChance * 100) + ' %']);
+  if (st.aura) chips.push(['Bonus', '+' + Math.round(st.aura * 100) + ' %']);
+  if (st.hits) chips.push(['Cibles', st.hits]);
+  if (st.pull) chips.push(['Recul', st.pull]);
+  if (st.bounty) chips.push(['Prime', st.bounty + ' or']);
   if (st.salvo) chips.push(['Rafale', '1/' + st.salvo]);
   if (st.aftershock) chips.push(['Écho', Math.round(st.aftershock * 100) + ' %']);
   if (st.stunTime) chips.push(['Choc', st.stunTime + ' s']);
@@ -273,9 +277,9 @@ function showInfo(t) {
   let hint = t.level < CONFIG.maxLevel
     ? 'Glisse-la sur une autre tour ' + def.name + ' niv. ' + t.level + ' pour fusionner.'
     : 'Ascension : niveau maximum atteint.';
-  if (t.hybrid) hint = def.description + (t.level === 4 && def.stats5 ? ' Une autre ' + def.name + ' identique la fait passer à 5 étoiles.' : '');
+  if (t.hybrid) hint = def.description + (t.level < 5 && def.stats5 ? ' Une autre ' + def.name + ' identique de même niveau la fait monter d\'une étoile.' : '');
   else if (t.level === 4) hint += ' Une autre tour niveau 4 identique la fait passer à 5 étoiles (Ascension).';
-  else if (t.level === 3) hint += ' Ou sur une autre tour de niveau 3 pour tenter une fusion hybride (voir Recettes).';
+  else if (t.level >= 3) hint += ' Ou sur une autre tour de même niveau pour tenter une fusion hybride (voir Recettes).';
   $('info-hint').textContent = hint;
   $('btn-sell').innerHTML = 'Vendre <i class="coin"></i>+' + sellValue(t);
   $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
@@ -676,7 +680,7 @@ function renderRecipes() {
     row.querySelector('h4').textContent = seen ? h.name : '???';
     row.querySelector('p').textContent = seen
       ? h.description
-      : A.name + ' niv. 3 + ' + B.name + ' niv. 3. Fais la fusion pour découvrir la tour.';
+      : A.name + ' + ' + B.name + ' de même niveau (3, 4 ou 5 étoiles). Fais la fusion pour découvrir la tour.';
     list.appendChild(row);
   }
 }

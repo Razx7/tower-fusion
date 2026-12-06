@@ -20,7 +20,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Animations** : les tours respirent, reculent à chaque tir, rebondissent à la pose et à la fusion, tremblent quand elles sont étourdies. Les héros respirent, se fendent à chaque attaque, sautent quand ils lancent leur capacité ou passent un niveau. Les ennemis apparaissent en rebondissant et meurent en gonflant, tournant puis s'évanouissant.
 - **Boutique** (4 onglets) : 7 améliorations permanentes avec aperçu du niveau suivant, tours (caractéristiques niveau 1 → 4), sorts à l'unité ou en pack ×3, et un **coffre mystère**. En jeu, la barre d'achat colore chaque tour et indique l'or qui manque.
 - **4 sorts** : Météore, Gel total, Pluie d'or, Réparation.
-- **Fusion hybride** : deux tours **différentes de niveau 3** glissées l'une sur l'autre donnent une tour spéciale. 4 recettes : Glace + Foudre = **Tempête**, Mortier + Venin = **Peste**, Gatling + Sniper = **Rail**, Venin + Foudre = **Tesla**. Le **Livre des recettes** (menu) garde les recettes découvertes ; chaque première découverte donne des gemmes.
+- **Fusion hybride** : deux tours **différentes de même niveau (3, 4 ou 5 étoiles)** glissées l'une sur l'autre donnent une tour spéciale **du même niveau**. Deux hybrides identiques montent ensuite d'une étoile. **19 recettes** : les 4 d'origine (Glace + Foudre = **Tempête**, Mortier + Venin = **Peste**, Gatling + Sniper = **Rail**, Venin + Foudre = **Tesla**) et 15 nouvelles : Lance-flammes + Venin = **Napalm**, Lance-flammes + Goudron = **Poix ardente**, Totem + Gatling = **Commandant**, Mine d'or + Sniper = **Chasseur de primes**, Séisme + Mortier = **Cataclysme**, Séisme + Gravité = **Singularité**, Laser + Foudre = **Arc plasma**, Laser + Glace = **Cryo-laser**, Éventail + Venin = **Serpent**, Gravité + Glace = **Zéro absolu**, Filet + Venin = **Veuve noire**, Grêle + Foudre = **Cumulonimbus**, Grêle + Glace = **Blizzard**, Geyser + Mortier = **Volcan**, Goudron + Foudre = **Court-circuit**. Le **Livre des recettes** (menu) garde les recettes découvertes ; chaque première découverte donne des gemmes.
 - **Héros** : choisis ton personnage avant de jouer (bouton « Héros » du menu). 14 héros : Chevalier (gratuit), Archère, Mage, Ingénieur, Pyromane (feu), Marin (eau), Glacière (glace), Tempête (foudre), Druide (nature), Golem (terre), Ombre, Lumière, Pirate et Sage du vent. Chacun a sa propre attaque, une capacité active (touche `H`), un passif pour les tours et 5 niveaux d'expérience. Débloque-les avec des gemmes ou en terminant certains mondes. Le héros est gratuit, déplaçable en le glissant, et un seul par partie.
 - **Cartes bonus** : toutes les 3 vagues, choisis 1 carte parmi 3 (communes, rares, épiques). Deux ou trois cartes d'une même famille déclenchent un **combo**. Une relance par choix (2 gemmes). Les bonus durent jusqu'à la fin de la partie.
 - **Choix de chemin** : avant certaines vagues (2, 5, 8…), tu peux lancer une version **risquée** (+50 % d'ennemis, +35 % de vie) pour plus d'or, des gemmes et un score doublé.
@@ -28,10 +28,10 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Tutoriel jouable** : à la première partie, 4 étapes guident la pose de deux tours et la première fusion. On peut le refaire depuis **Aide**.
 - **Ascension (5 étoiles)** : deux tours de base niveau 4 identiques fusionnent en niveau 5 (≈ ×2,3 de dégâts, portée accrue, nouveau design ; chaque tour a un effet propre : Gatling = rafale sur 3 ennemis tous les 8 tirs, Mortier = seconde déflagration, Glace = 18 % de gel, Foudre = chaque ennemi touché est paralysé 0,5 s, Sniper = le tir traverse les ennemis alignés, Venin = le poison se propage à la mort). Les hybrides passent aussi au niveau 5 en fusionnant deux hybrides identiques : Tempête = tonnerre sur tous les ennemis à portée tous les 5 tirs, Peste = le nuage toxique se reforme, Rail = trois rayons en éventail, Tesla toxique = le poison se propage à la mort. Sept succès liés au niveau 5 : Ascension, Ascensionniste (5), Panthéon (25), Maîtres des armes (6 tours de base), Alchimiste ultime (4 hybrides), Armée d'élite (3 en même temps), Ascension express (avant la vague 9) et Ascension cauchemardesque.
 - **Difficultés** : chaque monde (hors Vide) se rejoue en **Difficile** (ennemis ×1,45 PV, ×1,25 en nombre, 80 % des vies, gemmes ×1,6) puis **Cauchemar** (×2,2 PV, ×1,6 en nombre, 50 % des vies, gemmes ×3). Difficile s'ouvre en finissant le mode Normal du monde, Cauchemar en finissant Difficile ; grosse prime de gemmes à la première victoire. Réglages dans `CONFIG.tiers`. Succès « Dur à cuire » et « Cauchemar ».
-- **Étoiles** (3 par monde selon les vies restantes), **29 succès** (liste plus bas), cadeau quotidien avec série.
+- **Étoiles** (3 par monde selon les vies restantes), **32 succès** (liste plus bas), cadeau quotidien avec série.
 - Bruitages et petite musique générés en code (bouton ♪ pour couper).
 
-## Succès (29, 865 gemmes en tout)
+## Succès (32, 975 gemmes en tout)
 
 Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
@@ -60,7 +60,10 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 | Armée d'élite | 3 tours niveau 5 en même temps | 35 |
 | Ascension express | Créer une tour niveau 5 avant la vague 9 | 40 |
 | Ascension cauchemardesque | Créer une tour niveau 5 en mode Cauchemar | 60 |
-| Grand alchimiste | Découvrir les 4 recettes hybrides | 20 |
+| Grand alchimiste | Découvrir les 4 premières recettes hybrides | 20 |
+| Maître des recettes | Découvrir les 19 recettes hybrides | 60 |
+| Fusion précoce | Créer une hybride à 3 étoiles | 10 |
+| Hybride ascendante | Créer une hybride directement à 5 étoiles | 40 |
 | Héros légendaire | Amener un héros au niveau 5 | 15 |
 | Recruteur | Débloquer 5 héros | 10 |
 | Collectionneur | Débloquer les 14 héros | 50 |
@@ -94,7 +97,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
-- `towers2.js` : les 11 tours supplémentaires (données, tirs, zones, dessin).
+- `towers2.js` : les 11 tours supplémentaires (données, tirs, zones, dessin) ; `hybrids2.js` : les 15 nouvelles hybrides et les niveaux 3 des hybrides.
 - `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 14 héros.
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
 - `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.

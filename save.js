@@ -14,7 +14,7 @@ function defaultSave() {
     towers: { rapide: 1, explosive: 1, ralentissante: 1 },
     spells: { meteor: 2, freeze: 1, goldrain: 0, heal: 0 },
     worlds: {},
-    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, lvl5: 0, ascTypes: {}, max5: 0, l5early: 0, l5night: 0, hero5: 0, hero5Types: {}, casts: 0 },
+    stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, lvl5: 0, ascTypes: {}, max5: 0, l5early: 0, l5night: 0, hero5: 0, hero5Types: {}, casts: 0, hyb3: 0, hyb5: 0 },
     ach: {},
     hero: 'knight',    // héros choisi
     heroes: {},        // héros achetés avec des gemmes
