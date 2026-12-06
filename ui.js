@@ -502,20 +502,24 @@ function renderWorlds() {
 function renderHeroes() {
   document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
   const g = $('hero-grid'); g.innerHTML = '';
-  for (const d of CONFIG.heroes) {
+  CONFIG.heroes.forEach((d, n) => {
     const ok = heroUnlocked(d.id), sel = SAVE.hero === d.id;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'hero-pick' + (sel ? ' on' : '') + (ok ? '' : ' locked');
-    b.style.setProperty('--hc', d.color);
-    b.innerHTML = '<canvas width="96" height="96"></canvas><b></b><small class="bl"></small><small class="ab"></small><small class="pa"></small><em></em>';
-    b.querySelector('b').textContent = d.name;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hcard' + (sel ? ' on' : '') + (ok ? '' : ' locked');
+    b.style.setProperty('--hc', d.color); b.style.setProperty('--n', n);
+    b.innerHTML = '<span class="h-rib"></span><div class="h-stage"><canvas width="132" height="132"></canvas></div><b class="h-name"></b><small class="bl"></small>'
+      + '<div class="h-skill"><i class="key">H</i><span><u class="abn"></u><em class="abd"></em></span></div>'
+      + '<div class="h-skill pas"><i class="key">✦</i><span><u>Passif</u><em class="pad"></em></span></div><span class="h-cta"></span>';
+    b.querySelector('.h-rib').textContent = sel ? 'Équipé' : ok ? 'Libre' : 'Verrou';
+    b.querySelector('.h-name').textContent = d.name;
     b.querySelector('.bl').textContent = d.blurb;
-    b.querySelector('.ab').textContent = 'Capacité (H) : ' + d.ab.name + ' — ' + d.ab.desc;
-    b.querySelector('.pa').textContent = 'Passif : ' + d.passive.desc;
+    b.querySelector('.abn').textContent = d.ab.name;
+    b.querySelector('.abd').textContent = d.ab.desc;
+    b.querySelector('.pad').textContent = d.passive.desc;
     const w = d.world ? CONFIG.worlds.find((x) => x.id === d.world) : null;
-    b.querySelector('em').textContent = sel ? 'Choisi ✓' : ok ? 'Choisir' : d.cost + ' gemmes' + (w ? ' ou finir ' + w.name : '');
+    b.querySelector('.h-cta').innerHTML = sel ? 'Choisi ✓' : ok ? 'Choisir' : d.cost + ' ' + GEM + (w ? ' <small>ou finir ' + w.name + '</small>' : '');
     const cv = b.querySelector('canvas'), c = cv.getContext('2d');
-    drawHero(c, 48, 44, 96, ok ? 5 : 1, -Math.PI / 4, 0.4, 0, 0, d.id);
-    if (!ok) { c.fillStyle = 'rgba(10,12,24,0.55)'; c.fillRect(0, 0, 96, 96); }
+    drawHero(c, 66, 60, 132, ok ? 5 : 1, -Math.PI / 4, 0.4, 0, 0, d.id);
+    if (!ok) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(10,12,24,0.55)'; c.fillRect(0, 0, 132, 132); c.globalCompositeOperation = 'source-over'; }
     b.addEventListener('click', () => {
       if (!ok) {
         if (buyHero(d.id)) { SFX.play('merge'); toast(d.name + ' débloqué !', 'gem'); }
@@ -524,39 +528,25 @@ function renderHeroes() {
       SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderHeroes();
     });
     g.appendChild(b);
-  }
-}
-function openTier(i) {
-  const w = CONFIG.worlds[i], list = $('tier-list');
-  $('tier-title').textContent = w.name + ' : quelle difficulté ?';
-  list.innerHTML = '';
-  CONFIG.tiers.forEach((T, t) => {
-    const ok = tierUnlocked(i, t), done = tierCleared(w.id) > t;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'big tier' + (ok ? '' : ' locked');
-    b.style.setProperty('--tc', T.color);
-    const bonus = t ? 'ennemis ×' + T.hp + ' PV, ×' + T.count + ' en nombre, ' + Math.round(T.lives * 100) + ' % des vies · gemmes ×' + T.gems : 'Les règles de base';
-    b.innerHTML = '<b></b><small></small>';
-    b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
-    b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name + ' pour débloquer';
-    b.addEventListener('click', () => { SFX.play('click'); if (!ok) { toast('Termine d\'abord ' + CONFIG.tiers[t - 1].name, 'warn'); return; } startRun(i, null, false, t); });
-    list.appendChild(b);
   });
-  show('tier');
 }
-
-/* ---------- Boutique permanente ---------- */
 let shopTab = 'up';
 const UP_ICON = { gold: '<i class="coin"></i>', lives: '<i class="heart">♥</i>', gems: GEM, power: '⚔', vision: '◎', loot: '$', sell: '⚖' };
+const UP_COL = { gold: '#ffcb3d', lives: '#ff5a6a', gems: '#5ee7ff', power: '#ff8a3d', vision: '#8f9bff', loot: '#5fe0a0', sell: '#c79bff' };
 function shopSection(body, title, hint) {
   const h = document.createElement('div'); h.className = 'sec';
   h.innerHTML = '<h3></h3><span></span>'; h.querySelector('h3').textContent = title; h.querySelector('span').textContent = hint || '';
   body.appendChild(h);
 }
+function shopCard(cls, ac, ico) {
+  const k = document.createElement('div'); k.className = 'k ' + cls; if (ac) k.style.setProperty('--ac', ac);
+  k.innerHTML = '<div class="k-ico">' + (ico || '') + '</div><div class="k-body"><h4></h4><p></p></div><div class="k-foot"></div>';
+  return k;
+}
 function shopChips(row, chips) {
   const wrap = document.createElement('div'); wrap.className = 'chips';
   for (const [k, v] of chips) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = k + ' <b></b>'; c.querySelector('b').textContent = v; wrap.appendChild(c); }
-  row.querySelector('.r-main').appendChild(wrap);
+  row.querySelector('.k-body').appendChild(wrap);
 }
 function renderShop() {
   document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
@@ -567,12 +557,11 @@ function renderShop() {
     shopSection(body, 'Améliorations permanentes', 'valables pour toutes les parties');
     for (const id of Object.keys(CONFIG.upgrades)) {
       const u = CONFIG.upgrades[id], lv = upLevel(id), max = lv >= u.max, cost = u.costs[lv];
-      const row = document.createElement('div'); row.className = 'row up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : ''));
-      row.innerHTML = '<div class="r-ico">' + (UP_ICON[id] || '★') + '</div>'
-        + '<div class="r-main"><h4></h4><p></p><div class="pips">' + Array.from({ length: u.max }, (_, n) => '<i class="' + (n < lv ? 'on' : '') + '"></i>').join('') + '</div></div>';
+      const row = shopCard('up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : '')), UP_COL[id] || '#8f9bff', UP_ICON[id] || '★');
+      row.querySelector('.k-body').insertAdjacentHTML('beforeend', '<div class="pips">' + Array.from({ length: u.max }, (_, n) => '<i class="' + (n < lv ? 'on' : '') + '"></i>').join('') + '</div>');
       row.querySelector('h4').textContent = u.name + (lv ? ' · niv. ' + lv : '');
       row.querySelector('p').textContent = u.desc + (lv ? ' — actuel : ' + fmtBonus(id, lv) : '') + (max ? '' : ' — prochain : ' + fmtBonus(id, lv + 1));
-      row.appendChild(buyButton(max ? 'MAX' : cost, max || SAVE.gems < cost, () => {
+      row.querySelector('.k-foot').appendChild(buyButton(max ? 'MAX' : cost, max || SAVE.gems < cost, () => {
         addGems(-cost); SAVE.up[id] = lv + 1; SFX.play('coin'); renderShop(); refreshMenu();
       }));
       body.appendChild(row);
@@ -582,15 +571,14 @@ function renderShop() {
     shopSection(body, 'Arsenal', owned + ' / ' + TOWER_TYPES.length + ' tours');
     for (const type of TOWER_TYPES) {
       const def = CONFIG.towers[type], have = towerUnlocked(type);
-      const row = document.createElement('div'); row.className = 'row tw' + (have ? ' done' : (SAVE.gems >= def.unlock ? ' can' : ' locked'));
-      row.style.setProperty('--tc', def.color);
-      row.innerHTML = '<div class="r-ico"><canvas></canvas></div><div class="r-main"><h4></h4><p></p></div>';
-      drawIcon(row.querySelector('canvas'), type, 46);
-      row.querySelector('h4').textContent = def.name + (have ? ' · possédée' : '');
+      const row = shopCard('tw' + (have ? ' done' : (SAVE.gems >= def.unlock ? ' can' : ' locked')), def.color, '<canvas></canvas>');
+      drawIcon(row.querySelector('canvas'), type, 64);
+      row.querySelector('h4').textContent = def.name;
       row.querySelector('p').textContent = def.description;
       const l1 = def.levels[0], l4 = def.levels[def.levels.length - 1];
-      shopChips(row, [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income]), ['Portée', l1.range + ' → ' + l4.range]]);
-      if (!have) row.appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
+      shopChips(row, [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income])]);
+      if (have) row.querySelector('.k-foot').innerHTML = '<span class="owned">Possédée ✓</span>';
+      else row.querySelector('.k-foot').appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
         addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('merge'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
       }));
       body.appendChild(row);
@@ -599,18 +587,18 @@ function renderShop() {
     shopSection(body, 'Sorts', 'consommés en partie, rechargés ici');
     for (const id of SPELL_IDS) {
       const sp = CONFIG.spells[id], pack = Math.round(sp.cost * 2.6);
-      const row = document.createElement('div'); row.className = 'row sp' + (SAVE.gems >= sp.cost ? ' can' : '');
-      row.innerHTML = '<div class="r-ico ico">' + ICONS[id] + '</div><div class="r-main"><h4></h4><p></p></div><div class="buys"></div>';
-      row.querySelector('h4').textContent = sp.name + ' · ' + SAVE.spells[id] + ' en réserve';
+      const row = shopCard('sp' + (SAVE.gems >= sp.cost ? ' can' : ''), sp.color || '#8f9bff', ICONS[id]);
+      row.querySelector('.k-ico').insertAdjacentHTML('beforeend', '<span class="stock">×' + SAVE.spells[id] + '</span>');
+      row.querySelector('h4').textContent = sp.name;
       row.querySelector('p').textContent = sp.desc + ' Recharge ' + sp.cd + ' s.';
-      const bx = row.querySelector('.buys');
+      const bx = row.querySelector('.k-foot'); bx.classList.add('buys');
       bx.appendChild(buyButton(sp.cost, SAVE.gems < sp.cost, () => { addGems(-sp.cost); SAVE.spells[id]++; SFX.play('coin'); renderShop(); refreshMenu(); }, '×1 ·'));
       bx.appendChild(buyButton(pack, SAVE.gems < pack, () => { addGems(-pack); SAVE.spells[id] += 3; SFX.play('coin'); toast('Pack de 3 ' + sp.name + ' !', 'merge'); renderShop(); refreshMenu(); }, '×3 ·'));
       body.appendChild(row);
     }
   } else {
     const box = document.createElement('div'); box.className = 'chest';
-    box.innerHTML = '<div class="chest-box" role="button" tabindex="0">🎁</div><p>Coffre mystère : gemmes, jackpot ou sorts.</p><div class="chest-res" id="chest-res"></div>';
+    box.innerHTML = '<div class="rays"></div><div class="chest-box" role="button" tabindex="0">🎁</div><h3>Coffre mystère</h3><p>Gemmes, jackpot ou sorts : tente ta chance !</p><div class="chest-res" id="chest-res"></div>';
     box.appendChild(buyButton(CONFIG.chest.cost, SAVE.gems < CONFIG.chest.cost, () => openChestUi(box), 'Ouvrir'));
     body.appendChild(box);
   }
@@ -646,43 +634,68 @@ function openChestUi(box) {
 }
 
 /* ---------- Succès ---------- */
+let achFilter = 'all';
 function renderAch() {
   const list = $('ach-list');
   list.innerHTML = '';
-  for (const a of ACHIEVEMENTS) {
-    const done = !!SAVE.ach[a.id], cur = Math.min(a.prog(SAVE), a.goal);
-    const row = document.createElement('div'); row.className = 'row' + (done ? ' done' : '');
-    row.innerHTML = '<div class="r-main"><h4></h4><p></p><div class="bar"><i></i></div></div><div class="buy stat"></div>';
-    row.querySelector('h4').textContent = a.name;
-    row.querySelector('p').textContent = a.desc + ' (' + cur + '/' + a.goal + ')';
-    row.querySelector('.bar i').style.width = (cur / a.goal * 100) + '%';
-    row.querySelector('.buy').innerHTML = '+' + a.gems + ' ' + GEM;
-    list.appendChild(row);
+  const doneN = ACHIEVEMENTS.filter((a) => SAVE.ach[a.id]).length, won = ACHIEVEMENTS.filter((a) => SAVE.ach[a.id]).reduce((n, a) => n + a.gems, 0);
+  const top = document.createElement('div'); top.className = 'v-top';
+  top.innerHTML = '<div class="v-big"><b>' + doneN + '</b><small>/ ' + ACHIEVEMENTS.length + '</small></div><div class="v-meter"><span>Succès accomplis</span><div class="bar"><i style="width:' + (doneN / ACHIEVEMENTS.length * 100) + '%"></i></div></div><div class="v-won">+' + won + ' ' + GEM + '<small>gagnées</small></div>';
+  list.appendChild(top);
+  const f = document.createElement('div'); f.className = 'tabs v-filter';
+  for (const [k, t] of [['all', 'Tous'], ['todo', 'En cours'], ['done', 'Accomplis']]) {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'tab' + (achFilter === k ? ' on' : ''); bt.textContent = t;
+    bt.addEventListener('click', () => { achFilter = k; SFX.play('click'); renderAch(); });
+    f.appendChild(bt);
   }
+  list.appendChild(f);
+  const grid = document.createElement('div'); grid.className = 'v-grid medals';
+  for (const a of ACHIEVEMENTS) {
+    const done = !!SAVE.ach[a.id], cur = Math.min(a.prog(SAVE), a.goal), pc = Math.round(cur / a.goal * 100);
+    if ((achFilter === 'todo' && done) || (achFilter === 'done' && !done)) continue;
+    const m = document.createElement('div'); m.className = 'medal' + (done ? ' done' : '');
+    m.style.setProperty('--p', pc);
+    m.innerHTML = '<div class="m-ring"><div class="m-core"></div></div><h4></h4><p></p><span class="m-rw"></span>';
+    m.querySelector('.m-core').textContent = done ? '★' : pc + '%';
+    m.querySelector('h4').textContent = a.name;
+    m.querySelector('p').textContent = a.desc + (done ? '' : ' (' + cur + '/' + a.goal + ')');
+    m.querySelector('.m-rw').innerHTML = '+' + a.gems + ' ' + GEM;
+    grid.appendChild(m);
+  }
+  list.appendChild(grid);
 }
-
 /* ---------- Livre des recettes ---------- */
+let recFilter = 'all';
 function renderRecipes() {
   const list = $('recipe-list');
   list.innerHTML = '';
   const ids = Object.keys(CONFIG.hybrids);
   const known = ids.filter((id) => SAVE.recipes[id]).length;
-  $('recipe-count').textContent = known + '/' + ids.length + ' découvertes';
+  $('recipe-count').textContent = known + '/' + ids.length;
+  const f = document.createElement('div'); f.className = 'tabs v-filter';
+  for (const [k, t] of [['all', 'Toutes'], ['seen', 'Découvertes'], ['new', 'Mystères']]) {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'tab' + (recFilter === k ? ' on' : ''); bt.textContent = t;
+    bt.addEventListener('click', () => { recFilter = k; SFX.play('click'); renderRecipes(); });
+    f.appendChild(bt);
+  }
+  list.appendChild(f);
+  const grid = document.createElement('div'); grid.className = 'v-grid recipes';
   for (const id of ids) {
     const h = CONFIG.hybrids[id], seen = !!SAVE.recipes[id];
+    if ((recFilter === 'seen' && !seen) || (recFilter === 'new' && seen)) continue;
     const A = CONFIG.towers[h.a], B = CONFIG.towers[h.b];
-    const row = document.createElement('div'); row.className = 'row recipe' + (seen ? ' done' : '');
-    row.innerHTML = '<div class="r-ico"><canvas></canvas></div><span class="op">+</span><div class="r-ico"><canvas></canvas></div><span class="op">=</span><div class="r-ico res"><canvas></canvas></div><div class="r-main"><h4></h4><p></p></div>';
+    const row = document.createElement('div'); row.className = 'rcard' + (seen ? ' done' : '');
+    row.style.setProperty('--ca', A.color); row.style.setProperty('--cb', B.color);
+    row.innerHTML = '<div class="rc-eq"><div class="orb"><canvas></canvas></div><span class="op">+</span><div class="orb"><canvas></canvas></div><span class="op">⇒</span><div class="orb res"><canvas></canvas></div></div><h4></h4><p></p>';
     const cvs = row.querySelectorAll('canvas');
-    drawIcon(cvs[0], h.a, 46, 3); drawIcon(cvs[1], h.b, 46, 3);
-    if (seen) drawIcon(cvs[2], id, 46, 4);
-    else { cvs[2].width = cvs[2].height = 46; const c = cvs[2].getContext('2d'); c.fillStyle = '#7d72b8'; c.font = 'bold 30px ' + FONT; c.textAlign = 'center'; c.fillText('?', 23, 34); }
+    drawIcon(cvs[0], h.a, 52, 3); drawIcon(cvs[1], h.b, 52, 3);
+    if (seen) drawIcon(cvs[2], id, 68, 4);
+    else { cvs[2].width = cvs[2].height = 68; const c = cvs[2].getContext('2d'); c.fillStyle = '#9c90e0'; c.font = 'bold 42px ' + FONT; c.textAlign = 'center'; c.fillText('?', 34, 50); }
     row.querySelector('h4').textContent = seen ? h.name : '???';
-    row.querySelector('p').textContent = seen
-      ? h.description
-      : A.name + ' + ' + B.name + ' de même niveau (3, 4 ou 5 étoiles). Fais la fusion pour découvrir la tour.';
-    list.appendChild(row);
+    row.querySelector('p').textContent = seen ? h.description : A.name + ' + ' + B.name + ' (même niveau, 3 à 5 ★).';
+    grid.appendChild(row);
   }
+  list.appendChild(grid);
 }
 
 /* ---------- Fin de partie ---------- */
