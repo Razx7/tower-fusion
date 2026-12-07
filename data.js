@@ -31,7 +31,7 @@ const CONFIG = {
     // gold = or gagné ; lives = vies ; gems = gemmes de fin de partie (pas multiplié par la base)
     { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    bossHp: 1,    count: 1,    speed: 1,    armorMul: 1, armorAdd: 1,    lives: 1,   gold: 1,   gems: 1 },
     { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.2,  bossHp: 1.2,  count: 1.1,  speed: 1.04, armorMul: 1, armorAdd: 1.2, lives: 0.9,  gold: 1.15, gems: 1.6 },
-    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 1.4,  bossHp: 1.4,  count: 1.2,  speed: 1.08, armorMul: 1, armorAdd: 1.4, lives: 0.75, gold: 1.3,  gems: 3 },
+    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 1.5,  bossHp: 1.5,  count: 1.5,  speed: 1.08, armorMul: 1, armorAdd: 1.5, lives: 0.75, gold: 1.3,  gems: 3 },
   ],
 
   towers: {
