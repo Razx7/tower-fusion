@@ -901,10 +901,11 @@ function offerCards() {
     if (c.tag === 'heros' && !S.hero) w *= 0.25;
     const keys = Object.keys(c.mods || {}).map((k) => k.split('.')[0]);
     const towers = keys.filter((k) => CONFIG.towers[k]);
-    if (towers.length) w *= towers.some(towerAllowed) ? (towers.some(owns) ? 3.2 : 2) : 0.04;
+    if (towers.length) w *= towers.some(towerAllowed) ? (towers.some(owns) ? 3.2 : 2) : 0;       // tour hors deck : jamais proposée
     if (keys.includes('hybrid')) w *= S.towers.some((o) => o.hybrid) ? 3 : hybridOk() ? 0.8 : 0;
     return w;
   };
+  for (let i = pool.length - 1; i >= 0; i--) if (weight(pool[i]) <= 0) pool.splice(i, 1);    // poids nul : jamais proposée
   const picks = [];
   while (picks.length < 3 && pool.length) {
     const total = pool.reduce((a, c) => a + weight(c), 0);
