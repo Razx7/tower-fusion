@@ -7,6 +7,67 @@
    ===================================================================== */
 const sway = (time, p, a) => Math.sin(time * 1.6 + p.ph) * (FX.reduced ? 0 : a);
 
+
+/* ---------- PONTON : chemin en planches (Plage, Marécage) ----------
+   Un seul tracé continu : ombre, contour encré, longerons sur les bords, fond sombre entre les planches.
+   Planches en travers, réparties pour tomber pile entre deux coudes ; chaque coude reçoit un palier
+   (planches dans le sens de l'arrivée, cadre et poteaux) pour un raccord net. */
+function deckStroke(c, pts, w, col, dx, dy, join) {
+  c.strokeStyle = col; c.lineWidth = w; c.lineJoin = join || 'miter'; c.miterLimit = 4; c.lineCap = 'butt';
+  c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + (dx || 0), y + (dy || 0)));
+  if (EXTRA_PATH) EXTRA_PATH.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + (dx || 0), y + (dy || 0)));
+  c.stroke();
+}
+function deckHash(n) { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); }
+function boardwalk(c, pts, o) {
+  const W = TILE * o.width, rail = o.rail, iw = W - rail * 2, hw = W / 2, nSeg = PATH_SEGS.length;
+  deckStroke(c, pts, W + 9, o.shadow, 3, 6, 'round');
+  deckStroke(c, pts, W + 5, INK);
+  deckStroke(c, pts, W + 1.5, o.railCol);
+  deckStroke(c, pts, iw, o.under);
+  let k = 0;
+  PATH_SEGS.forEach((s, i) => {
+    const ax = s.a.x * TILE, ay = s.a.y * TILE, len = s.len * TILE;
+    const s0 = i > 0 ? hw : 0, s1 = len - (i < nSeg - 1 ? hw : 0), m = Math.max(1, Math.round((s1 - s0) / o.pitch)), pitch = (s1 - s0) / m;
+    c.save(); c.translate(ax, ay); c.rotate(Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x));
+    for (let j = 0; j < m; j++, k++) {
+      const x0 = s0 + j * pitch + 0.9, pw = pitch - 1.8, h = deckHash(k), pad = h < 0.25 ? 1.5 : 0;
+      c.save(); c.translate(x0 + pw / 2, 0); c.rotate((deckHash(k + 50) - 0.5) * 0.035);
+      c.beginPath(); roundRect(c, -pw / 2, -iw / 2 + pad, pw, iw - pad * 2, 2.4);
+      inked(c, o.cols[(h * o.cols.length) | 0], 1);
+      c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(-pw / 2 + 1.2, -iw / 2 + pad + 1.5, pw * 0.35, iw - pad * 2 - 3);   // reflet sur l'arête
+      c.strokeStyle = 'rgba(50,25,5,0.3)'; c.lineWidth = 0.8; c.beginPath();                                                 // veine du bois
+      c.moveTo(pw * 0.1, -iw * 0.3 + h * 3); c.lineTo(pw * 0.1, iw * 0.05 + h * 4); c.stroke();
+      c.fillStyle = o.nail; for (const yy of [-iw / 2 + pad + 3.2, iw / 2 - pad - 3.2]) { c.beginPath(); c.arc(0, yy, 1.1, 0, 6.283); c.fill(); }
+      if (o.moss && h > 0.62) { c.fillStyle = o.moss; c.beginPath(); c.ellipse(0, (h - 0.8) * iw * 2, pw * 0.5, 2.6 + h * 2, 0, 0, 6.283); c.fill(); }
+      c.restore();
+    }
+    c.restore();
+  });
+  // paliers de coude
+  PATH_SEGS.forEach((s, i) => {
+    if (!i) return;
+    const px = s.a.x * TILE, py = s.a.y * TILE, pr = PATH_SEGS[i - 1];
+    const ang = Math.atan2(pr.b.y - pr.a.y, pr.b.x - pr.a.x), side = W - 1, n = 4, bh = side / n;
+    c.save(); c.translate(px, py); c.rotate(ang);
+    c.fillStyle = o.under; c.fillRect(-side / 2, -side / 2, side, side);
+    for (let j = 0; j < n; j++) {   // planches parallèles à l'arrivée
+      const y0 = -side / 2 + rail * 0.4 + j * (side - rail * 0.8) / n, ph = (side - rail * 0.8) / n - 1.6;
+      c.beginPath(); roundRect(c, -side / 2 + rail * 0.4, y0 + 0.8, side - rail * 0.8, ph, 2.4);
+      inked(c, o.cols[(deckHash(i * 7 + j) * o.cols.length) | 0], 1);
+      c.fillStyle = 'rgba(255,255,255,0.14)'; c.fillRect(-side / 2 + rail * 0.4 + 2, y0 + 1.6, side - rail * 0.8 - 4, 1.8);
+      c.fillStyle = o.nail; for (const xx of [-side / 2 + rail * 0.4 + 4, side / 2 - rail * 0.4 - 4]) { c.beginPath(); c.arc(xx, y0 + 0.8 + ph / 2, 1.1, 0, 6.283); c.fill(); }
+    }
+    c.strokeStyle = INK; c.lineWidth = 1.4; c.strokeRect(-side / 2, -side / 2, side, side);                // cadre du palier
+    c.strokeStyle = o.railCol; c.lineWidth = rail * 0.6; c.strokeRect(-side / 2 + rail * 0.3, -side / 2 + rail * 0.3, side - rail * 0.6, side - rail * 0.6);
+    for (const [qx, qy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {   // poteaux d'angle
+      c.beginPath(); c.arc(qx * side / 2, qy * side / 2, rail * 0.95, 0, 6.283); inked(c, o.post, 1.4);
+      c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.arc(qx * side / 2 - 0.8, qy * side / 2 - 0.8, rail * 0.4, 0, 6.283); c.fill();
+    }
+    c.restore();
+  });
+}
+
 /* ---------- JUNGLE : lianes, ruines moussues, grandes fleurs ---------- */
 // Évite que les planches de deux tronçons se croisent dans les coudes : on saute celles trop proches d'un coude…
 function cornerGap(d, m) { for (const s of PATH_SEGS) if (s.start > 0 && Math.abs(d - s.start) < m) return true; return false; }
@@ -109,17 +170,8 @@ const PLAGE = {
     });
   },
   path(c, pts, r) {
-    pathStroke(c, pts, TILE * 1.1, 'rgba(120,90,50,0.3)');
-    pathStroke(c, pts, TILE * 0.98, INK);
-    pathStroke(c, pts, TILE * 0.88, '#a8764a');
-    // planches de bois
-    for (let d = 0; d < PATH_LEN; d += 0.34) {
-      if (cornerGap(d, 0.46)) continue;
-      const p = pathSide(d, 0), pp = pathPos(d), w = TILE * 0.82;
-      c.save(); c.translate(p.x, p.y); c.rotate(Math.atan2(pp.dy, pp.dx) + Math.PI / 2);
-      c.beginPath(); roundRect(c, -w / 2, -TILE * 0.075, w, TILE * 0.15, 3); inked(c, ((d * 3) | 0) % 2 ? '#c0905a' : '#b07e48', 1); c.restore();
-    }
-    cornerPlanks(c, TILE * 0.84, ['#c0905a', '#b07e48'], '#5a3a1a', 3);
+    boardwalk(c, pts, { width: 0.86, rail: 4.5, pitch: TILE * 0.3, shadow: 'rgba(120,90,50,0.34)', railCol: '#8a5a30', under: '#4e3018', post: '#a06c3c', nail: '#4a2c12',
+      cols: ['#e0b074', '#d09c60', '#e8bc80', '#c8905a'] });
   },
   shadows(c) { propShadows(c, 0.3); },
   light(c) { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,240,180,0.18)'); g.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); },
@@ -244,17 +296,8 @@ const MARAIS = {
     });
   },
   path(c, pts, r) {
-    pathStroke(c, pts, TILE * 1.1, 'rgba(10,20,10,0.4)');
-    pathStroke(c, pts, TILE * 0.98, INK);
-    pathStroke(c, pts, TILE * 0.88, '#5a4a2e');
-    for (let d = 0; d < PATH_LEN; d += 0.3) {  // rondins
-      if (cornerGap(d, 0.44)) continue;
-      const p = pathSide(d, 0), pp = pathPos(d), w = TILE * 0.78;
-      c.save(); c.translate(p.x, p.y); c.rotate(Math.atan2(pp.dy, pp.dx) + Math.PI / 2 + (((d * 7) % 1) - 0.5) * 0.12);
-      c.beginPath(); roundRect(c, -w / 2, -TILE * 0.07, w, TILE * 0.14, 6); inked(c, ((d * 3) | 0) % 2 ? '#8a6a3c' : '#7a5c34', 1);
-      c.fillStyle = 'rgba(80,140,60,0.5)'; c.fillRect(-w / 2 + 4, -TILE * 0.05, 8, 3); c.restore();
-    }
-    cornerPlanks(c, TILE * 0.8, ['#8a6a3c', '#7a5c34'], '#2a1a08', 5);
+    boardwalk(c, pts, { width: 0.84, rail: 4.5, pitch: TILE * 0.3, shadow: 'rgba(10,20,10,0.4)', railCol: '#3e3120', under: '#1c140a', post: '#4a3a24', nail: '#1a1208',
+      cols: ['#7d6a45', '#6e5d3c', '#887350', '#62523a'], moss: 'rgba(90,150,60,0.55)' });
   },
   shadows(c) { propShadows(c, 0.35); },
   light(c) { vignette(c, 'rgba(10,25,10,0.5)', 0.4); },
