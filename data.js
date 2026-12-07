@@ -470,6 +470,12 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07m', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Vitesse ×5, jeu en arrière-plan, Vide plus dur',
+    items: ['Nouvelles vitesses de jeu ×4 et ×5 (bouton de vitesse ou touche F).',
+      'La partie continue maintenant quand vous changez d’onglet ou de fenêtre : plus de pause automatique.',
+      'Le mode infini « Le Vide » devient de plus en plus difficile : PV exponentiels, plus d’ennemis, armure et vitesse qui montent, boucliers après la vague 20 et boss plus coriaces.',
+      'Bruits de tir des tours : volume réduit de 60 %.',
+      'Plage et Marécage : chemin en planches entièrement redessiné (longerons, planches régulières, paliers de coude avec poteaux).'] },
   { id: '2026-12-07l', date: '7 déc. 2026', tag: 'Graphismes', title: 'Une âme pour chaque carte',
     items: ['Chaque monde a maintenant sa vie propre : papillons et pétales en Prairie, tourbillons de chaleur et vautours dans le Désert, aurores boréales sur le Glacier, bulles et fissures de lave au Volcan, rayons de soleil dans la Jungle, vagues et mouettes à la Plage, lucioles dans le Marécage, troupeaux en Savane, étoiles filantes dans Le Vide…',
       'Étalonnage des couleurs par monde (chaud, froid, brumeux) et détails de sol propres à chaque décor. Les animations se coupent avec « Effets réduits ».'] },
