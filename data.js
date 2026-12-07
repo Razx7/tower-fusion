@@ -143,6 +143,18 @@ const CONFIG = {
     diviseur:  { name: 'Mitose',       hp: 90,  speed: 1.1, armor: 0, gold: 7,  score: 30, livesCost: 2, radius: 0.31, slowResist: 0,   gem: 0.05, cost: 4, splits: 'essaim' },
     essaim:    { name: 'Moucheron',    hp: 16,  speed: 2.0, armor: 0, gold: 1,  score: 3,  livesCost: 1, radius: 0.15, slowResist: 0,   gem: 0.004, cost: 0.5 },
 
+    // ---- Créatures propres aux mondes d'origine (dessins : bestiary3.js) ----
+    lapin:      { name: 'Lapin enragé',      hp: 34,  speed: 2.5,  armor: 0, gold: 4,  score: 16, livesCost: 1, radius: 0.23, slowResist: 0,   gem: 0.02, cost: 1.3 },
+    abeille:    { name: 'Abeille guerrière', hp: 58,  speed: 1.7,  armor: 0, gold: 6,  score: 21, livesCost: 1, radius: 0.22, slowResist: 0,   gem: 0.04, cost: 2, flying: true },
+    scorpion:   { name: 'Scorpion des dunes', hp: 160, speed: 0.95, armor: 6, gold: 10, score: 28, livesCost: 2, radius: 0.31, slowResist: 0.2, gem: 0.05, cost: 3.2 },
+    momie:      { name: 'Momie ensevelie',   hp: 135, speed: 0.95, armor: 2, gold: 9,  score: 31, livesCost: 2, radius: 0.31, slowResist: 0.1, gem: 0.05, cost: 3.2, regen: 0.04 },
+    loup:       { name: 'Loup des neiges',   hp: 60,  speed: 2.4,  armor: 1, gold: 8,  score: 24, livesCost: 1, radius: 0.26, slowResist: 0.15, gem: 0.04, cost: 2.2 },
+    bonhomme:   { name: 'Bonhomme de neige', hp: 100, speed: 1.1,  armor: 1, gold: 8,  score: 32, livesCost: 2, radius: 0.31, slowResist: 0.5, gem: 0.05, cost: 4, splits: 'essaim' },
+    salamandre: { name: 'Salamandre de feu', hp: 75,  speed: 2.2,  armor: 1, gold: 8,  score: 28, livesCost: 1, radius: 0.27, slowResist: 0.3, gem: 0.04, cost: 2.4 },
+    magmoid:    { name: 'Golem de magma',    hp: 300, speed: 0.8,  armor: 9, gold: 13, score: 48, livesCost: 3, radius: 0.35, slowResist: 0.4, gem: 0.07, cost: 5.5 },
+    spectre:    { name: 'Spectre',           hp: 90,  speed: 1.7,  armor: 0, gold: 9,  score: 32, livesCost: 1, radius: 0.27, slowResist: 0.1, gem: 0.05, cost: 2.6, flying: true },
+    orbe:       { name: 'Œil du Vide',       hp: 120, speed: 1.2,  armor: 2, gold: 11, score: 40, livesCost: 2, radius: 0.29, slowResist: 0.2, gem: 0.06, cost: 4.5, shield: 1.0 },
+
     // Boss (un par monde) — ability : pouvoir spécial
     roi:    { name: 'Roi Gelée',       boss: true, hp: 9000,  speed: 0.5,  armor: 12, gold: 150, score: 1000, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'summon' },
     scarab: { name: 'Scarabée royal',  boss: true, hp: 15000, speed: 0.55, armor: 16, gold: 220, score: 1500, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'carapace' },
