@@ -22,9 +22,9 @@ const CONFIG = {
   scorePerLifeAtVictory: 50,
   // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
   // hp : vie des ennemis (boss compris) · count : nombre d'ennemis · speed : vitesse · lives : vies · gold : or par ennemi · gems : gemmes gagnées
-  // Difficulté de base (mode Normal) : 3,5 × plus dur qu'à l'origine. Pour régler le jeu, changer ces valeurs :
+  // Difficulté de base (mode Normal) : 2,45 × plus dur qu'à l'origine (3,5 × − 30 %). Pour régler le jeu, changer ces valeurs :
   // Difficile et Cauchemar suivent automatiquement (ils sont des multiples de cette base).
-  difficulty: { hp: 3.5, bossHp: 4.2, count: 2.8, speed: 1.35, armorMul: 1.5, armorAdd: 3, gold: 1.5 },
+  difficulty: { hp: 2.45, bossHp: 2.94, count: 1.96, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 1.5 },
   tiers: [
     // Chaque palier est un MULTIPLE de la difficulté de base (CONFIG.difficulty, appliquée après la définition de CONFIG) :
     // hp / bossHp = PV ; count = nombre d'ennemis par vague ; speed = vitesse ; armorMul = × armure ; armorAdd = armure en plus (× hp du palier) ;
