@@ -470,6 +470,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07j', date: '7 déc. 2026', tag: 'Graphismes', title: 'Les 12 nouvelles créatures retravaillées',
+    items: ['Chacune a désormais du caractère : la Harpie moqueuse et sa crête, le Nuage d\'orage qui lance des éclairs, le Vampire dandy au monocle avec sa chauve-souris, la Citrouille qui cligne de l\'œil, le Mineur et sa lampe, le Prisme qui projette un arc-en-ciel…',
+      'Plus de détails : accessoires, expressions, mouvements secondaires, lueurs et petites particules.'] },
   { id: '2026-12-07i', date: '7 déc. 2026', tag: 'Nouveauté', title: '12 nouvelles créatures pour les 3 nouvelles cartes',
     items: ['Cité des Nuages : Harpie, Nuage d\'orage, Gargouille, Sylphe. Cimetière : Squelette, Zombie, Vampire, Citrouille hantée. Cavernes de Cristal : Mineur, Ver de roche, Prisme, Araignée de cristal.',
       'Chacune apparaît à une vague précise de sa carte, dans le même style que les créatures précédentes.'] },
