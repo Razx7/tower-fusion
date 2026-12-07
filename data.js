@@ -470,10 +470,13 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07l', date: '7 déc. 2026', tag: 'Graphismes', title: 'Une âme pour chaque carte',
+    items: ['Chaque monde a maintenant sa vie propre : papillons et pétales en Prairie, tourbillons de chaleur et vautours dans le Désert, aurores boréales sur le Glacier, bulles et fissures de lave au Volcan, rayons de soleil dans la Jungle, vagues et mouettes à la Plage, lucioles dans le Marécage, troupeaux en Savane, étoiles filantes dans Le Vide…',
+      'Étalonnage des couleurs par monde (chaud, froid, brumeux) et détails de sol propres à chaque décor. Les animations se coupent avec « Effets réduits ».'] },
   { id: '2026-12-07k', date: '7 déc. 2026', tag: 'Interface', title: 'Nouvelle interface : plus claire, plus lisible',
     items: ['Barre du haut refaite : or, vies, vague et gemmes en pastilles lisibles, avec une barre de progression dorée de la partie.',
       'Dock du bas : cartes de tours plus nettes, sorts ronds avec leur compteur, bouton de vague mis en avant (rouge qui pulse pour un boss).',
-      'Menu, écrans et panneaux repensés dans un style « verre de nuit » ; la version précédente reste récupérable (branche claude/epic-lamport-osd61s).'] },
+      'Menu, écrans et panneaux repensés dans un style « verre de nuit » ; l'ancienne version reste récupérable (commit 370d819).'] },
   { id: '2026-12-07j', date: '7 déc. 2026', tag: 'Graphismes', title: 'Les 12 nouvelles créatures retravaillées',
     items: ['Chacune a désormais du caractère : la Harpie moqueuse et sa crête, le Nuage d\'orage qui lance des éclairs, le Vampire dandy au monocle avec sa chauve-souris, la Citrouille qui cligne de l\'œil, le Mineur et sa lampe, le Prisme qui projette un arc-en-ciel…',
       'Plus de détails : accessoires, expressions, mouvements secondaires, lueurs et petites particules.'] },

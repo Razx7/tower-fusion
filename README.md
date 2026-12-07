@@ -140,4 +140,7 @@ Le dossier `.claude/` contient la configuration pour Claude Code : des « Skills
 3. Après une minute, l'adresse du jeu s'affiche en haut de cette page.
 
 ## Interface (refonte)
-`refonte.css` est chargée après `style.css` et redéfinit le look (HUD, dock, menu, panneaux). Pour revenir à l'ancien aspect, retirer la balise `<link>` de `refonte.css` dans `index.html`, ou restaurer la branche `claude/epic-lamport-osd61s` (état d'avant la refonte).
+`refonte.css` est chargée après `style.css` et redéfinit le look (HUD, dock, menu, panneaux). Pour revenir à l'ancien aspect, retirer la balise `<link>` de `refonte.css` dans `index.html`, ou restaurer le commit `370d819` (état d'avant la refonte).
+
+## Ambiance des mondes
+`ambiance.js` enveloppe les scènes existantes (`SCENES`) : détails de sol (fond en cache), étalonnage des couleurs et animations de vie (papillons, aurores, lucioles, étoiles filantes…) propres à chaque monde. Les animations sont coupées avec « Effets réduits ». Pour ajuster un monde, modifier `AMBI_GROUND` / `AMBI_GRADE` / `AMBI_HIGH`.
