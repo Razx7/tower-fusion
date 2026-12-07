@@ -561,7 +561,7 @@ function renderPrep() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tcard' + (ok ? '' : ' locked') + (prepTier === t ? ' on' : '');
     b.style.setProperty('--tc', T.color);
-    const bonus = t ? 'PV ×' + T.hp + ' · nombre ×' + T.count + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Les règles de base';
+    const bonus = t ? 'PV ×' + T.hp + (T.bossHp !== T.hp ? ' (boss ×' + T.bossHp + ')' : '') + ' · nombre ×' + T.count + (T.speed >= 1.2 ? ' · vitesse +' + Math.round((T.speed - 1) * 100) + ' %' : '') + (T.armorAdd ? ' · armure renforcée' : '') + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Les règles de base';
     b.innerHTML = '<b></b><small></small>';
     b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
     b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name;

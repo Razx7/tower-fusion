@@ -179,7 +179,7 @@ function spawnEnemy(type, opts) {
     if (S.risk) scale *= CONFIG.risk.hp;
   }
   if (S.rules.hpMul) scale *= S.rules.hpMul;
-  if (S.T && S.T.hp !== 1 && !S.demo) scale *= S.T.hp;
+  if (S.T && !S.demo) scale *= (def.boss ? S.T.bossHp : S.T.hp);
   if (S.demo) scale = 0.3;
   const hp = Math.round(def.hp * scale);
   const e = {
@@ -651,7 +651,7 @@ function hurt(e, amount, o) {
   o = o || {};
   let d = amount;
   if (!o.dot) {
-    const armor = o.pierce ? e.def.armor * 0.25 : e.def.armor;
+    const ea = e.def.armor * S.T.armorMul + S.T.armorAdd, armor = o.pierce ? ea * 0.25 : ea;       // armure du palier de difficulté comprise
     d = Math.max(amount * 0.25, amount - armor);
     if (e.shield > 0) { const a = Math.min(e.shield, d); e.shield -= a; d -= a; e.shieldHit = S.time; }
     e.hitFlash = 0.08;

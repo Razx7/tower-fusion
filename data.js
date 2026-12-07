@@ -23,9 +23,12 @@ const CONFIG = {
   // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
   // hp : vie des ennemis (boss compris) · count : nombre d'ennemis · speed : vitesse · lives : vies · gold : or par ennemi · gems : gemmes gagnées
   tiers: [
-    { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    count: 1,   speed: 1,    lives: 1,   gold: 1,    gems: 1 },
-    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, count: 1.25, speed: 1.08, lives: 0.8, gold: 1.1,  gems: 1.6 },
-    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  count: 1.6, speed: 1.16, lives: 0.5, gold: 1.2,  gems: 3 },
+    // Réglages de difficulté : hp = PV des ennemis, bossHp = PV des boss (sinon hp), count = nombre d'ennemis par vague,
+    // speed = vitesse, armorMul / armorAdd = armure (armure × armorMul + armorAdd), lives = vies, gold / gems = récompenses
+    { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    bossHp: 1,   count: 1,   speed: 1,    armorMul: 1,   armorAdd: 0, lives: 1,   gold: 1,    gems: 1 },
+    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, bossHp: 1.45, count: 1.25, speed: 1.08, armorMul: 1, armorAdd: 0, lives: 0.8, gold: 1.1,  gems: 1.6 },
+    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  bossHp: 2.2, count: 1.6, speed: 1.16, armorMul: 1,   armorAdd: 0, lives: 0.5, gold: 1.2,  gems: 3 },
+    { id: 3, name: 'Chaos ×2,5', color: '#b05cff', hp: 2.5, bossHp: 3,   count: 2,   speed: 1.25, armorMul: 1.5, armorAdd: 2, lives: 0.5, gold: 1.35, gems: 4.5 },
   ],
 
   towers: {
