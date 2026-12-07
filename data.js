@@ -476,7 +476,7 @@ const NEWS = [
   { id: '2026-12-07k', date: '7 déc. 2026', tag: 'Interface', title: 'Nouvelle interface : plus claire, plus lisible',
     items: ['Barre du haut refaite : or, vies, vague et gemmes en pastilles lisibles, avec une barre de progression dorée de la partie.',
       'Dock du bas : cartes de tours plus nettes, sorts ronds avec leur compteur, bouton de vague mis en avant (rouge qui pulse pour un boss).',
-      'Menu, écrans et panneaux repensés dans un style « verre de nuit » ; l'ancienne version reste récupérable (commit 370d819).'] },
+      'Menu, écrans et panneaux repensés dans un style « verre de nuit » ; l\'ancienne version reste récupérable (commit 370d819).'] },
   { id: '2026-12-07j', date: '7 déc. 2026', tag: 'Graphismes', title: 'Les 12 nouvelles créatures retravaillées',
     items: ['Chacune a désormais du caractère : la Harpie moqueuse et sa crête, le Nuage d\'orage qui lance des éclairs, le Vampire dandy au monocle avec sa chauve-souris, la Citrouille qui cligne de l\'œil, le Mineur et sa lampe, le Prisme qui projette un arc-en-ciel…',
       'Plus de détails : accessoires, expressions, mouvements secondaires, lueurs et petites particules.'] },
