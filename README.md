@@ -93,7 +93,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - **Construire** : glisse une tour de la boutique sur une case libre (ou touche la tour, puis la case).
 - **Fusionner** : glisse une tour sur une autre tour du même type et du même niveau. Les cases dorées montrent les fusions possibles.
-- **Déplacer / vendre / changer de cible** : touche une tour.
+- **Déplacer / vendre / changer de cible** : touche une tour. Le panneau affiche ses **DPS** (dégâts par seconde estimés sur une cible : tirs, nombre de cibles et poison/zone compris), sans calcul à faire.
 - **Hybride** : glisse une tour de niveau 3 sur une autre tour de niveau 3 d'un type différent (case violette).
 - Clavier : `Espace` lance la vague, `1`–`9` et `0` choisissent une tour, `H` la capacité du héros, `F` change la vitesse (×1, ×2, ×3), `P` pause, `Échap` annule.
 - Bouton **Auto** : enchaîne les vagues tout seul.

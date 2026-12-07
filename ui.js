@@ -251,6 +251,8 @@ function showInfo(t) {
   const def = towerDef(t.type), st = t.st;
   infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.hybrid ? t.level - 2 : t.level, t.hybrid ? 3 : CONFIG.maxLevel);   // hybride : 1 à 3 étoiles
   const chips = [];
+  const dps = ((st.damage || 0) / st.rate) * (st.hits || 1) + (st.dps || 0);   // estimation sur une cible : tirs + poison/zone
+  if (dps > 0) chips.push(['DPS', Math.round(dps) + '/s']);
   if (st.damage) chips.push(['Dégâts', Math.round(st.damage)]);
   chips.push(['Tirs/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]);
   if (st.splash) chips.push(['Zone', st.splash]);
