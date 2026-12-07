@@ -36,6 +36,7 @@ function updateHud() {
   $('wave').textContent = WORLD.waves === Infinity ? String(S.wave) : S.wave + '/' + WORLD.waves;
   $('gems').textContent = SAVE.gems;
   $('score').textContent = S.score;
+  $('hud').style.setProperty('--wp', WORLD.waves === Infinity ? ((S.wave % 10) / 10).toFixed(3) : Math.min(1, S.wave / WORLD.waves).toFixed(3));
   const btn = $('btn-wave'), nw = $('next-wave');
   const next = S.wave + 1;
   if (S.mode === 'build') {

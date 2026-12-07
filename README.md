@@ -138,3 +138,6 @@ Le dossier `.claude/` contient la configuration pour Claude Code : des « Skills
 1. Sur GitHub, ouvre le dépôt `tower-fusion`, puis **Settings → Pages**.
 2. Choisis **Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 3. Après une minute, l'adresse du jeu s'affiche en haut de cette page.
+
+## Interface (refonte)
+`refonte.css` est chargée après `style.css` et redéfinit le look (HUD, dock, menu, panneaux). Pour revenir à l'ancien aspect, retirer la balise `<link>` de `refonte.css` dans `index.html`, ou restaurer la branche `claude/epic-lamport-osd61s` (état d'avant la refonte).
