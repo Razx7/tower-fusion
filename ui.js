@@ -1031,14 +1031,26 @@ function step(now) {
   if (S && !S.paused && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
     acc += dt * S.speed;
     let n = 0;
-    while (acc >= STEP && n++ < 8) { update(STEP); acc -= STEP; }
-    if (n >= 8) acc = 0;
+    while (acc >= STEP && n++ < 16) { update(STEP); acc -= STEP; }
+    if (n >= 16) acc = 0;
   }
   render();
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
   if (S && !S.demo) { tickSpells(); tickTuto(); tickCardOffer(); }
   watchPerf(dt);
 }
+
+// Onglet en arrière-plan : requestAnimationFrame s'arrête, la partie continue donc grâce à un minuteur
+// (le navigateur le ralentit à ~1 s : on rattrape le temps écoulé, sans dessin)
+setInterval(() => {
+  if (!document.hidden || !S || S.paused) return;
+  if (!(S.mode === 'build' || S.mode === 'wave')) return;
+  const now = performance.now(), dt = Math.min(5, Math.max(0, (now - last) / 1000));
+  last = now;
+  let n = 0, t = dt * S.speed;
+  while (t >= STEP && n++ < 1500) { update(STEP); t -= STEP; }
+  acc = 0;
+}, 250);
 
 // Perte du contexte graphique : le navigateur efface les canvas et remet leur transformation à zéro.
 // On recalcule la mise à l'échelle et on redessine le fond et les icônes de la boutique.
@@ -1113,7 +1125,7 @@ function init() {
   $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
   $('btn-prep-go').addEventListener('click', () => { SFX.play('click'); startRun(prepWorld, null, false, prepTier); });
   $('btn-risk-cancel').addEventListener('click', () => { SFX.play('click'); S.paused = false; hideScreens(); updateHud(); });
-  $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; SFX.play('click'); updateHud(); });
+  $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed >= 5 ? 1 : S.speed + 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });
   $('btn-pause').addEventListener('click', () => { if (S && S.cardOffer) return; SFX.play('click'); if (S && S.paused && currentScreen === 'pause') closePause(); else openPause(); });
   $('btn-reroll').addEventListener('click', () => {
@@ -1163,7 +1175,6 @@ function init() {
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && S && !S.demo && S.mode === 'wave') openPause();
     if (!document.hidden) recoverCanvases();     // au retour sur l'onglet, le navigateur a pu effacer les canvas
   });
   canvas.addEventListener('contextrestored', recoverCanvases);
