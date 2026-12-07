@@ -75,7 +75,7 @@ Object.assign(CONFIG.towers, {
   },
   mine: {
     name: 'Mine d\'or', cost: 120, color: '#ffcb3d', unlock: 90,
-    description: 'Ne tire pas : produit de l\'or toutes les 6 secondes.',
+    description: 'Ne tire pas : produit de l\'or toutes les 6 secondes, uniquement pendant une vague.',
     levels: [
       { income: 3,  every: 6, rate: 1, range: 1.2 },
       { income: 5,  every: 6, rate: 1, range: 1.2 },
@@ -219,6 +219,7 @@ function zoneShot(t, target, st, cx, cy, kind) {
 // Soutien et économie : appelé à la place du tir
 function towerSupport(t, st, dt) {
   if (st.income) {
+    if (S.mode !== 'wave') return;                 // la mine ne produit (et ne charge) rien hors vague
     t.inc = (t.inc || 0) + dt;
     if (t.inc >= st.every) {
       t.inc -= st.every; t.flash = 0.1;

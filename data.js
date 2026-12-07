@@ -350,7 +350,7 @@ const ACHIEVEMENTS = [
   { id: 'l5x5',  name: 'Ascensionniste',  desc: 'Créer 5 tours niveau 5',   goal: 5,    gems: 30, prog: (s) => s.stats.lvl5 || 0 },
   { id: 'l5x25', name: 'Panthéon',        desc: 'Créer 25 tours niveau 5',  goal: 25,   gems: 80, prog: (s) => s.stats.lvl5 || 0 },
   { id: 'l5base', name: 'Maîtres des armes', desc: 'Amener chaque tour de base au niveau 5', goal: 6, gems: 40, prog: (s) => ['rapide', 'explosive', 'ralentissante', 'foudre', 'sniper', 'poison'].filter((k) => (s.stats.ascTypes || {})[k]).length },
-  { id: 'l5hyb', name: 'Alchimiste ultime', desc: 'Amener chaque hybride au niveau 5', goal: 4, gems: 40, prog: (s) => ['tempete', 'peste', 'rail', 'tesla'].filter((k) => (s.stats.ascTypes || {})[k]).length },
+  { id: 'l5hyb', name: 'Alchimiste ultime', desc: 'Amener chaque hybride à 3 étoiles (niveau max)', goal: 4, gems: 40, prog: (s) => ['tempete', 'peste', 'rail', 'tesla'].filter((k) => (s.stats.ascTypes || {})[k]).length },
   { id: 'l5team', name: 'Armée d\'élite', desc: '3 tours niveau 5 en même temps', goal: 3, gems: 35, prog: (s) => s.stats.max5 || 0 },
   { id: 'l5fast', name: 'Ascension express', desc: 'Créer une tour niveau 5 avant la vague 9', goal: 1, gems: 40, prog: (s) => s.stats.l5early || 0 },
   { id: 'l5night', name: 'Ascension cauchemardesque', desc: 'Créer une tour niveau 5 en mode Cauchemar', goal: 1, gems: 60, prog: (s) => s.stats.l5night || 0 },
@@ -368,8 +368,8 @@ const ACHIEVEMENTS = [
   { id: 'h5x10',  name: 'Légende vivante', desc: 'Amener 10 héros différents au niveau 5', goal: 10, gems: 60, prog: (s) => Object.keys(s.stats.hero5Types || {}).length },
   { id: 'hcast',  name: 'Maître des capacités', desc: 'Utiliser 100 fois la capacité d\'un héros', goal: 100, gems: 15, prog: (s) => s.stats.casts || 0 },
   { id: 'rec19',  name: 'Maître des recettes', desc: 'Découvrir les 19 recettes hybrides', goal: 19, gems: 60, prog: (s) => Object.keys(CONFIG.hybrids).filter((k) => s.recipes && s.recipes[k]).length },
-  { id: 'hyb3',   name: 'Fusion précoce',   desc: 'Créer une hybride à 3 étoiles', goal: 1, gems: 10, prog: (s) => s.stats.hyb3 || 0 },
-  { id: 'hyb5',   name: 'Hybride ascendante', desc: 'Créer une hybride directement à 5 étoiles', goal: 1, gems: 40, prog: (s) => s.stats.hyb5 || 0 },
+  { id: 'hyb3',   name: 'Fusion précoce',   desc: 'Créer une hybride à 1 étoile (tours niveau 3)', goal: 1, gems: 10, prog: (s) => s.stats.hyb3 || 0 },
+  { id: 'hyb5',   name: 'Hybride ascendante', desc: 'Créer une hybride directement à 3 étoiles (tours niveau 5)', goal: 1, gems: 40, prog: (s) => s.stats.hyb5 || 0 },
   { id: 'g10',   name: 'Habitué',         desc: 'Lancer 10 parties',        goal: 10,   gems: 5,  prog: (s) => s.stats.games },
 ];
 

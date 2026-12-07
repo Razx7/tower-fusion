@@ -816,7 +816,7 @@ function mergeInto(target, addedValue) {
   SAVE.stats.merges++; S.mergesRun++; saveSoon();
   SFX.play(lv >= 4 ? 'merge4' : 'merge');
   const tn = towerDef(target.type).name;
-  toast(lv === CONFIG.maxLevel ? 'ASCENSION ! ' + tn + ' 5 étoiles' : lv === 4 ? 'FUSION ULTIME ! ' + tn + ' niveau 4' : 'Fusion ! ' + tn + ' niveau ' + lv, 'merge');
+  toast(target.hybrid ? 'Hybride ' + tn + ' : ' + (lv - 2) + (lv === 3 ? ' étoile' : ' étoiles') + (lv === CONFIG.maxLevel ? ' (max)' : '') : lv === CONFIG.maxLevel ? 'ASCENSION ! ' + tn + ' 5 étoiles' : lv === 4 ? 'FUSION ULTIME ! ' + tn + ' niveau 4' : 'Fusion ! ' + tn + ' niveau ' + lv, 'merge');
   if (S.selected === target) showInfo(target);
   const fresh = checkAchievements();
   fresh.forEach((a, i) => setTimeout(() => toast('Succès : ' + a.name + ' (+' + a.gems + ' gemmes)', 'gem'), 1200 + i * 1900));
@@ -846,7 +846,7 @@ function hybridMerge(target, src, id) {
     if (S.tier === 2) sv.l5night = (sv.l5night || 0) + 1;
   }
   SFX.play('hybrid');
-  toast('FUSION HYBRIDE ! ' + def.name + ' ' + lvl + ' étoiles', 'merge');
+  toast('FUSION HYBRIDE ! ' + def.name + ' ' + (lvl - 2) + (lvl === 3 ? ' étoile' : ' étoiles'), 'merge');
   if (!SAVE.recipes[id]) {
     SAVE.recipes[id] = true; addGems(CONFIG.recipeGems);
     setTimeout(() => toast('Nouvelle recette : ' + def.name + ' (+' + CONFIG.recipeGems + ' gemmes)', 'gem'), 1500);

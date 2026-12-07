@@ -249,7 +249,7 @@ function showInfo(t) {
   $('btn-sell').hidden = false; $('btn-mode').hidden = false;
   S.selected = t;
   const def = towerDef(t.type), st = t.st;
-  infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.level, CONFIG.maxLevel);
+  infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.hybrid ? t.level - 2 : t.level, t.hybrid ? 3 : CONFIG.maxLevel);   // hybride : 1 à 3 étoiles
   const chips = [];
   if (st.damage) chips.push(['Dégâts', Math.round(st.damage)]);
   chips.push(['Tirs/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]);
@@ -765,7 +765,7 @@ function renderRecipes() {
     if (seen) drawIcon(cvs[2], id, 68, 4);
     else { cvs[2].width = cvs[2].height = 68; const c = cvs[2].getContext('2d'); c.fillStyle = '#9c90e0'; c.font = 'bold 42px ' + FONT; c.textAlign = 'center'; c.fillText('?', 34, 50); }
     row.querySelector('h4').textContent = seen ? h.name : '???';
-    row.querySelector('p').textContent = seen ? h.description : A.name + ' + ' + B.name + ' (même niveau, 3 à 5 ★).';
+    row.querySelector('p').textContent = seen ? h.description : A.name + ' + ' + B.name + ' (tours de même niveau 3 à 5 ★ : hybride de 1 à 3 ★).';
     grid.appendChild(row);
   }
   list.appendChild(grid);
