@@ -538,7 +538,7 @@ function drawEntrance(c, th, id) {
   if (id === 'void') {
     c.beginPath(); c.ellipse(4, 0, TILE * 0.36, TILE * 0.56, 0, 0, 6.283); inked(c, '#2a1650', 3);
   } else {
-    const rock = { ice: '#a9c3db', sand: '#c98a4e', lava: '#4a3a40', jungle: '#7d8a68', beach: '#c9a46a', circus: '#a03a5a', swamp: '#5a5a3a', savanna: '#b8854a' }[id] || '#8f97a6';
+    const rock = { ice: '#a9c3db', sand: '#c98a4e', lava: '#4a3a40', jungle: '#7d8a68', beach: '#c9a46a', circus: '#a03a5a', swamp: '#5a5a3a', savanna: '#b8854a', sky: '#e8e4f0', crypt: '#5a5670', crystal: '#4a6a9a' }[id] || '#8f97a6';
     for (const [ox, oy, rr] of [[2, -TILE * 0.5, 13], [10, -TILE * 0.28, 11], [12, 0, 10], [10, TILE * 0.28, 11], [2, TILE * 0.5, 13]]) {
       circle(c, ox, oy, rr); inked(c, volume(c, ox, oy, rr, rock, 0.3, -0.3), 2);
     }

@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await ctx.addInitScript((t) => { window.__TIER = t; }, TIER);
   await ctx.addInitScript(() => localStorage.setItem('towerFusion.save.v2', JSON.stringify({gems:5000, tuto:true, seenHow:true,
     towers:{rapide:1,explosive:1,ralentissante:1,electrique:1,laser:1,poison:1,sniper:1,feu:1},
-    up:{}, worlds:Object.fromEntries(['prairie','desert','glacier','volcan','jungle','plage','cirque','marais','savane'].map(k=>[k,{stars:3,best:1}]))})));
+    up:{}, worlds:Object.fromEntries(['prairie','desert','glacier','volcan','jungle','plage','cirque','marais','savane','ciel','crypte','cristal'].map(k=>[k,{stars:3,best:1}]))})));
   const p = await ctx.newPage();
   p.on('pageerror', e => { errs.push(e.message); console.log('PAGEERROR', e.message, e.stack.split('\n').slice(0,5).join(' | ')); });
   await p.goto('file://' + require('path').resolve(__dirname, '..', 'index.html'));

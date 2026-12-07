@@ -205,6 +205,9 @@ const CONFIG = {
     scarab: { name: 'Scarabée royal',  boss: true, hp: 15000, speed: 0.55, armor: 16, gold: 220, score: 1500, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'carapace' },
     yeti:   { name: 'Yéti ancestral',  boss: true, hp: 22000, speed: 0.5,  armor: 18, gold: 300, score: 2000, livesCost: 18, radius: 0.54, slowResist: 0.7, ability: 'rage' },
     dragon: { name: 'Dragon de lave',  boss: true, hp: 32000, speed: 0.55, armor: 22, gold: 420, score: 3000, livesCost: 20, radius: 0.58, slowResist: 0.6, ability: 'flame' },
+    griffon:   { name: 'Griffon royal',     boss: true, hp: 60000, speed: 0.58, armor: 30, gold: 720, score: 5600, livesCost: 25, radius: 0.58, slowResist: 0.65, ability: 'summon' },
+    faucheuse: { name: 'La Faucheuse',      boss: true, hp: 67000, speed: 0.55, armor: 32, gold: 780, score: 6000, livesCost: 26, radius: 0.58, slowResist: 0.65, ability: 'blink' },
+    colosse:   { name: 'Colosse de cristal', boss: true, hp: 75000, speed: 0.5,  armor: 36, gold: 840, score: 6600, livesCost: 28, radius: 0.6, slowResist: 0.7, ability: 'carapace' },
     voidlord: { name: 'Seigneur du Vide', boss: true, hp: 30000, speed: 0.55, armor: 20, gold: 400, score: 3000, livesCost: 20, radius: 0.55, slowResist: 0.6, ability: 'blink' },
     // ---- Créatures des nouveaux mondes (dessins : bestiary2.js) ----
     singe:    { name: 'Singe voltigeur',   hp: 70,  speed: 1.9,  armor: 1, gold: 7,  score: 28, livesCost: 1, radius: 0.25, slowResist: 0.1, gem: 0.04, cost: 2.2 },
@@ -287,6 +290,27 @@ const CONFIG = {
       path: [[-1, 6], [1, 6], [1, 2], [3, 2], [3, 5], [6, 5], [6, 1], [8, 1], [8, 4], [10, 4]],
       blocks: [[4, 1], [2, 0], [5, 3], [7, 3], [9, 2], [0, 4], [4, 7], [9, 7]],
       roster: [['normal', 1], ['hyene', 1], ['rhino', 3], ['vautour', 4], ['bouclier', 5], ['regen', 6], ['diviseur', 9]],
+    },
+    {
+      id: 'ciel', name: 'Cité des Nuages', bonusGold: 240, theme: 'sky', waves: 22, hpGrowth: 0.5, diff: 1.52, boss: 'griffon', seed: 9, gemsStar: 24,
+      blurb: 'Îles flottantes, colonnes dorées et rapaces du vent.',
+      path: [[-1, 6], [2, 6], [2, 2], [5, 2], [5, 5], [7, 5], [7, 1], [10, 1]],
+      blocks: [[0, 3], [3, 4], [4, 0], [6, 3], [8, 3], [9, 6], [1, 1]],
+      roster: [['normal', 1], ['mouette', 1], ['volant', 2], ['vautour', 3], ['ballon', 4], ['perroquet', 5], ['bouclier', 6], ['essaim', 7], ['feufollet', 8]],
+    },
+    {
+      id: 'crypte', name: 'Cimetière', bonusGold: 260, theme: 'crypt', waves: 24, hpGrowth: 0.5, diff: 1.6, boss: 'faucheuse', seed: 10, gemsStar: 26,
+      blurb: 'Tombes, brume et âmes en peine : ils ne reposent pas.',
+      path: [[-1, 1], [1, 1], [1, 5], [3, 5], [3, 2], [6, 2], [6, 6], [8, 6], [8, 3], [10, 3]],
+      blocks: [[0, 3], [2, 3], [4, 4], [5, 0], [7, 4], [9, 1], [9, 5]],
+      roster: [['normal', 1], ['spectre', 1], ['momie', 2], ['feufollet', 3], ['loup', 4], ['diablotin', 5], ['regen', 6], ['resistant', 7], ['diviseur', 8]],
+    },
+    {
+      id: 'cristal', name: 'Cavernes de Cristal', bonusGold: 280, theme: 'crystal', waves: 26, hpGrowth: 0.5, diff: 1.68, boss: 'colosse', seed: 11, gemsStar: 28,
+      blurb: 'Gemmes lumineuses, échos et gardiens de pierre vive.',
+      path: [[-1, 4], [2, 4], [2, 1], [4, 1], [4, 6], [6, 6], [6, 2], [8, 2], [8, 5], [10, 5]],
+      blocks: [[0, 1], [1, 6], [3, 3], [5, 4], [7, 0], [7, 7], [9, 3]],
+      roster: [['normal', 1], ['rapide', 1], ['cristal', 2], ['orbe', 3], ['magmoid', 4], ['pingouin', 5], ['bouclier', 6], ['regen', 7], ['essaim', 8], ['diviseur', 9]],
     },
     {
       id: 'vide', name: 'Le Vide', bonusGold: 120, theme: 'void', waves: Infinity, hpGrowth: 0.34, diff: 1.5, boss: 'voidlord', seed: 5, gemsStar: 0,
@@ -430,6 +454,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07g', date: '7 déc. 2026', tag: 'Nouveauté', title: '3 nouvelles cartes et Le Vide ouvert dès le départ',
+    items: ['Cité des Nuages (22 vagues, boss Griffon royal), Cimetière (24 vagues, boss La Faucheuse) et Cavernes de Cristal (26 vagues, boss Colosse de cristal) : décors, châteaux, musiques et créatures dédiés.',
+      'Le mode infini « Le Vide » est accessible dès le début, sans avoir terminé aucune carte.'] },
   { id: '2026-12-07f', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Fin des blocages : gel, étourdissement et ralentissement limités',
     items: ['Tempête, Veuve noire, Cataclysme, Blizzard et le Filet pouvaient figer les ennemis en permanence. Un gel ne se prolonge plus et l\'ennemi y résiste 3 s ensuite.',
       'Ralentissement plafonné à 65 % (Poix ardente, Court-circuit, Blizzard, Cryo-laser…).',

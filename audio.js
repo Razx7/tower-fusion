@@ -26,6 +26,9 @@ const SFX = (() => {
     circus:  { bpm: 126, root: 233, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 3, 4, 0], kit: 'pop' },
     swamp:   { bpm: 88,  root: 131, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 3, 4], kit: 'heavy' },
     savanna: { bpm: 104, root: 165, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 6, 5, 6], kit: 'tribal' },
+    sky:     { bpm: 118, root: 247, scale: [0, 2, 4, 7, 9],        prog: [0, 3, 4, 5], kit: 'pop' },
+    crypt:   { bpm: 84,  root: 123, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 2, 4], kit: 'heavy' },
+    crystal: { bpm: 92,  root: 220, scale: [0, 2, 4, 6, 7, 11],    prog: [0, 4, 1, 3], kit: 'soft' },
     void:    { bpm: 100, root: 165, scale: [0, 2, 4, 6, 8, 10],    prog: [0, 2, 4, 1], kit: 'soft' },
   };
   // Intensité : niveau de chaque couche (pad, basse, arpège, mélodie, batterie)

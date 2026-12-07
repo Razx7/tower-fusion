@@ -66,6 +66,9 @@ const THEMES = {
   circus:  { stage: '#5a2a6e', a: '#7a3d8e', b: '#70358a', edge: '#2a1236', p1: '#e8c15a', p2: '#f2d37a', amb: 'confetti', castle: ['#ff5a6a', '#f2f2f2', '#ffd23f'], cave: '#1d0f2a' },
   swamp:   { stage: '#2f3d2a', a: '#47583a', b: '#3f4f34', edge: '#141c10', p1: '#5f5236', p2: '#74663f', amb: 'firefly', castle: ['#6b5a3c', '#4a3d28', '#b6e05a'], cave: '#0e140a' },
   savanna: { stage: '#c9a54a', a: '#d8b660', b: '#d1ae58', edge: '#6a4a1c', p1: '#a8793a', p2: '#bd8f4c', amb: 'sand', castle: ['#d9a35a', '#b27a3a', '#ffcb3d'], cave: '#3a2410' },
+  sky:     { stage: '#9fd4f5', a: '#b5e0fa', b: '#a9daf6', edge: '#3a78b8', p1: '#f2e3b8', p2: '#fff6dc', amb: 'leaf', castle: ['#fff6e0', '#e8dcc0', '#ffcb3d'], cave: '#3a6a9a' },
+  crypt:   { stage: '#2a2640', a: '#3a3552', b: '#34304c', edge: '#0e0b1c', p1: '#6a6180', p2: '#7d7396', amb: 'firefly', castle: ['#8c8aa0', '#6a6880', '#8affc0'], cave: '#120e20' },
+  crystal: { stage: '#1c3058', a: '#2c4a7a', b: '#264270', edge: '#0a1230', p1: '#4a5a9a', p2: '#66789e', amb: 'spark', castle: ['#8fc8f0', '#6a9ad0', '#c070ff'], cave: '#0a1228' },
   void:  { stage: '#1d1538', a: '#2a2049', b: '#2f2454', edge: '#9a6bff', p1: '#43357f', p2: '#53449a', amb: 'spark', castle: ['#6f5bb5', '#4b3c8a', '#ff7be8'], cave: '#0d0818' },
 };
 const theme = () => THEMES[WORLD.theme];
@@ -76,7 +79,7 @@ function enemyColor(type) {
     singe: '#a0663a', perroquet: '#e8402e', crabe: '#e8643a', mouette: '#f4f4f4', clown: '#ff5a8a', jongleur: '#3fa7ff', grenouille: '#5fc04a', crapaud: '#8a9a4a', hyene: '#b89a5a', rhino: '#8d8d99',
     gorille: '#4a4a52', kraken: '#e0709a', loyal: '#c8233a', hydre: '#4aa86a', lion: '#e8a93a',
     lapin: '#d8d0c8', abeille: '#ffd02a', scorpion: '#d8a050', momie: '#e8dcb8', loup: '#9fb4c8', bonhomme: '#f4f8ff', salamandre: '#e0502a', magmoid: '#3a2a30', spectre: '#a98aff', orbe: '#b04ad0', serpent: '#4aa83a', tortue: '#5a8a6a', ballon: '#ff4a6a', feufollet: '#4ae0a0', vautour: '#6a5a4a', sanglier: '#8a5a3a', cactus: '#4aa84a', pingouin: '#2a3a5a', diablotin: '#e0402a', cristal: '#9a5ae0',
-    roi: '#9b5de5', scarab: '#e0a92c', yeti: '#cfe6f5', dragon: '#e0452a', voidlord: '#7a4bd8',
+    roi: '#9b5de5', scarab: '#e0a92c', yeti: '#cfe6f5', dragon: '#e0452a', voidlord: '#7a4bd8', griffon: '#e8b24a', faucheuse: '#2a2440', colosse: '#6fb6f0',
   }[type] || '#fff';
 }
 

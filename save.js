@@ -69,7 +69,8 @@ function tierUnlocked(i, t) {
   if (!worldUnlocked(i) || (t > 0 && w.waves === Infinity)) return false;
   return TEST_MODE || t === 0 || tierCleared(w.id) >= t;
 }
-function worldUnlocked(i) { return TEST_MODE || i === 0 || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
+// Le mode infini (Le Vide) est ouvert d'emblée ; les autres mondes se débloquent à la chaîne
+function worldUnlocked(i) { return TEST_MODE || i === 0 || CONFIG.worlds[i].waves === Infinity || worldRec(CONFIG.worlds[i - 1].id).stars > 0; }
 function towerUnlocked(type) { return !!SAVE.towers[type]; }
 // Le mode infini (Le Vide) ne donne pas d'étoiles : on l'exclut, même si une ancienne sauvegarde en contient une
 const starWorlds = () => CONFIG.worlds.filter((w) => w.waves !== Infinity);

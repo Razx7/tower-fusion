@@ -247,4 +247,36 @@ const CASTLE_ART = {
     castleDoor(c, 0, 24, 14, 16, '#4a2a10'); c.fillStyle = '#ffcb3d'; circle(c, 0, 6, 2); c.fill();
     c.fillStyle = '#e8c870'; for (const [x, y, s] of [[-44, 22, 5], [44, 22, 6]]) { c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, Math.PI, 0); c.fill(); }
   },
+
+  // ---- Cité des Nuages : temple blanc aux colonnes dorées sur son nuage ----
+  sky(c, t) {
+    for (const [x, y, r] of [[-30, 22, 12], [-14, 24, 14], [8, 24, 15], [28, 22, 12], [0, 18, 12]]) { circle(c, x, y, r); inked(c, '#ffffff', 1.6); }
+    for (const x of [-26, -13, 13, 26]) { c.beginPath(); c.rect(x - 4, -14, 8, 34); inked(c, volume(c, x - 1, 4, 10, '#fff6e0', 0.35), 1.8); c.beginPath(); c.rect(x - 6, -18, 12, 5); inked(c, '#ffd23f', 1.4); }
+    c.beginPath(); c.moveTo(-36, -18); c.lineTo(0, -46); c.lineTo(36, -18); c.closePath(); inked(c, volume(c, -6, -30, 30, '#fff6e0', 0.4), 2.2);
+    c.beginPath(); c.arc(0, -29, 5, 0, Math.PI * 2); inked(c, '#ffcb3d', 1.4);
+    c.beginPath(); c.rect(-10, -12, 20, 32); inked(c, volume(c, -2, 6, 14, '#e8dcc0', 0.35), 2); castleDoor(c, 0, 20, 12, 18, '#6a4a2a');
+    castleFlag(c, 0, -46, 9, '#4aa8ff', t, true);
+    c.fillStyle = '#ffd23f'; star(c, 0, -58, 4); c.fill();
+  },
+  // ---- Cimetière : manoir hanté, tourelles pointues, fenêtres vertes ----
+  crypt(c, t) {
+    const st = '#6e6a86', dk = '#4a4660';
+    c.beginPath(); c.rect(-32, -10, 64, 32); inked(c, volume(c, -8, 6, 36, st, 0.3), 2.2);
+    for (const sx of [-30, 30]) { c.beginPath(); c.rect(sx - 8, -32, 16, 54); inked(c, volume(c, sx - 2, -4, 16, dk, 0.3), 2); c.beginPath(); c.moveTo(sx - 11, -32); c.lineTo(sx, -56); c.lineTo(sx + 11, -32); c.closePath(); inked(c, '#2a2440', 2); castleWindow(c, sx, -18, 5, 9, true, false, '#8affc0'); }
+    c.beginPath(); c.rect(-12, -34, 24, 30); inked(c, volume(c, -3, -20, 18, st, 0.3), 2); c.beginPath(); c.moveTo(-15, -34); c.lineTo(0, -66); c.lineTo(15, -34); c.closePath(); inked(c, '#2a2440', 2);
+    castleWindow(c, 0, -22, 6, 11, true, false, '#8affc0'); castleWindow(c, -16, 4, 5, 9, true, false, '#8affc0'); castleWindow(c, 16, 4, 5, 9, true, false, '#8affc0');
+    castleDoor(c, 0, 22, 12, 16, '#1a1428'); castleFlag(c, 0, -66, 8, '#8affc0', t, true);
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(-46, 22); c.lineTo(-46, 8); c.moveTo(-52, 14); c.lineTo(-40, 14); c.moveTo(46, 22); c.lineTo(46, 8); c.moveTo(40, 14); c.lineTo(52, 14); c.stroke();
+  },
+  // ---- Cavernes de Cristal : forteresse de gemmes taillées ----
+  crystal(c, t) {
+    const cols = ['#6fd0ff', '#c070ff', '#5fe8b0', '#6fd0ff', '#c070ff'];
+    c.beginPath(); c.moveTo(-40, 22); c.lineTo(-34, 4); c.lineTo(34, 4); c.lineTo(40, 22); c.closePath(); inked(c, volume(c, -8, 12, 40, '#5a6a9a', 0.3), 2.2);
+    [[-30, 34, 12], [-14, 54, 14], [0, 76, 18], [15, 50, 14], [31, 36, 12]].forEach(([x, h, w], i) => {
+      c.beginPath(); c.moveTo(x - w / 2, 6); c.lineTo(x - w / 2, 6 - h * 0.7); c.lineTo(x, 6 - h); c.lineTo(x + w / 2, 6 - h * 0.7); c.lineTo(x + w / 2, 6); c.closePath(); inked(c, volume(c, x - 2, 6 - h * 0.5, w, cols[i], 0.45), 2);
+      c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(x - w / 2 + 1.6, 6 - h * 0.65, 2, h * 0.45);
+    });
+    castleDoor(c, 0, 22, 13, 15, '#101a38'); castleFlag(c, 0, -70, 8, '#ff5a8a', t, true);
+    c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, -20, 4, 0, -20, 50); g.addColorStop(0, 'rgba(150,230,255,0.3)'); g.addColorStop(1, 'rgba(150,230,255,0)'); c.fillStyle = g; c.fillRect(-55, -70, 110, 100); c.restore();
+  },
 };
