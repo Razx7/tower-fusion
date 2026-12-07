@@ -155,6 +155,11 @@ const CONFIG = {
     salamandre: { name: 'Salamandre de feu', hp: 75,  speed: 2.2,  armor: 1, gold: 8,  score: 28, livesCost: 1, radius: 0.27, slowResist: 0.3, gem: 0.04, cost: 2.4 },
     magmoid:    { name: 'Golem de magma',    hp: 300, speed: 0.8,  armor: 9, gold: 13, score: 48, livesCost: 3, radius: 0.35, slowResist: 0.4, gem: 0.07, cost: 5.5 },
     spectre:    { name: 'Spectre',           hp: 90,  speed: 1.7,  armor: 0, gold: 9,  score: 32, livesCost: 1, radius: 0.27, slowResist: 0.1, gem: 0.05, cost: 2.6, flying: true },
+    serpent:    { name: 'Serpent liane',     hp: 85,  speed: 1.9,  armor: 1, gold: 8,  score: 30, livesCost: 1, radius: 0.27, slowResist: 0.1, gem: 0.04, cost: 2.4 },
+    tortue:     { name: 'Tortue cuirassée',  hp: 270, speed: 0.75, armor: 11, gold: 14, score: 50, livesCost: 3, radius: 0.34, slowResist: 0.3, gem: 0.07, cost: 5.4 },
+    ballon:     { name: 'Ballon fou',        hp: 55,  speed: 1.6,  armor: 0, gold: 7,  score: 24, livesCost: 1, radius: 0.27, slowResist: 0,   gem: 0.04, cost: 1.9, flying: true },
+    feufollet:  { name: 'Feu follet',        hp: 75,  speed: 1.8,  armor: 0, gold: 9,  score: 30, livesCost: 1, radius: 0.26, slowResist: 0.2, gem: 0.05, cost: 2.4, flying: true },
+    vautour:    { name: 'Vautour charognard', hp: 115, speed: 1.6, armor: 1, gold: 11, score: 38, livesCost: 1, radius: 0.3,  slowResist: 0.1, gem: 0.06, cost: 3.2, flying: true },
     orbe:       { name: 'Œil du Vide',       hp: 120, speed: 1.2,  armor: 2, gold: 11, score: 40, livesCost: 2, radius: 0.29, slowResist: 0.2, gem: 0.06, cost: 4.5, shield: 1.0 },
 
     // Boss (un par monde) — ability : pouvoir spécial

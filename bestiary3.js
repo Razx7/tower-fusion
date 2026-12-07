@@ -290,3 +290,97 @@ Object.assign(ENEMY_ART, {
     c.restore();
   },
 });
+
+Object.assign(ENEMY_ART, {
+  /* ---- Jungle : Serpent liane — écailles losangées, langue fourchue, ondulation ---- */
+  serpent(c, p) {
+    const { r, f, lw } = p, col = p.k(p.col), T = bzT(p), alt = shade(col, 0.28), dark = shade(col, -0.3);
+    c.save(); c.scale(f, 1);
+    const N = 9, pts = [];
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), x = -r * 1.3 + u * r * 1.9; pts.push([x, r * 0.35 + Math.sin(T * 7 - u * 5 + p.ph) * r * 0.28 * (1 - u * 0.5) - u * r * 0.1]); }
+    for (let i = 0; i < N; i++) { const u = i / (N - 1), rr = r * (0.24 + u * 0.22); bzBody(c, () => { c.beginPath(); c.arc(pts[i][0], pts[i][1], rr, 0, TAU); }, i % 2 ? alt : col, pts[i][0], pts[i][1], rr, lw * 0.9); if (!bzLite()) { c.beginPath(); c.arc(pts[i][0], pts[i][1] + rr * 0.15, rr * 0.45, 0, TAU); c.fillStyle = p.k('#f7e6a8'); c.globalAlpha = 0.55; c.fill(); c.globalAlpha = 1; } }
+    const [hx, hy] = pts[N - 1];
+    bzBody(c, () => { c.beginPath(); c.ellipse(hx + r * 0.2, hy - r * 0.1, r * 0.5, r * 0.4, -0.1, 0, TAU); }, col, hx + r * 0.2, hy - r * 0.1, r * 0.5, lw);
+    bzGloss(c, hx + r * 0.0, hy - r * 0.35, r * 0.15, r * 0.06, -0.3, 0.6);
+    c.save(); c.translate(hx + r * 0.65, hy - r * 0.02); c.strokeStyle = '#e83a4a'; c.lineWidth = r * 0.06; c.lineCap = 'round'; const tg = Math.sin(T * 14) * 0.2;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(r * 0.4, 0); c.moveTo(r * 0.4, 0); c.lineTo(r * 0.55, -r * 0.1 + tg * r); c.moveTo(r * 0.4, 0); c.lineTo(r * 0.55, r * 0.1 - tg * r); c.stroke(); c.restore();
+    bz3Eye(c, p, hx + r * 0.18, hy - r * 0.25, r * 0.2, '#d8e020', 0.4); bz3Eye(c, p, hx + r * 0.5, hy - r * 0.22, r * 0.14, '#d8e020', 0.4);
+    bzBlush(c, hx + r * 0.3, hy, r * 0.15);
+    c.restore();
+  },
+
+  /* ---- Plage : Tortue cuirassée — carapace hexagonale, étoile de mer, bandana ---- */
+  tortue(c, p) {
+    const { r, f, lw } = p, col = p.k(p.col), T = bzT(p), skin = p.k('#8fcf6a');
+    c.save(); c.translate(0, -bz2Bob(p, 0.05)); c.scale(f, 1);
+    for (const [x, ph] of [[-0.55, 0], [0.35, 2.7]]) { bz3Limb(c, r * x, r * 0.45, r * x + Math.sin(p.walk * 9 + ph) * r * 0.12, r * 0.85, r * 0.28, skin, lw); }
+    bz3Limb(c, -r * 0.9, r * 0.35, -r * 1.15, r * 0.45, r * 0.16, skin, lw);
+    const head = () => { c.beginPath(); c.ellipse(r * 0.95, r * 0.05, r * 0.42, r * 0.36, 0, 0, TAU); };
+    const shell = () => { c.beginPath(); c.ellipse(-r * 0.1, r * 0.1, r * 0.98, r * 0.78, 0, Math.PI, TAU); c.lineTo(r * 0.88, r * 0.35); c.quadraticCurveTo(-r * 0.1, r * 0.6, -r * 1.08, r * 0.35); c.closePath(); };
+    bzBody(c, shell, col, -r * 0.1, 0, r * 1.0, lw * 1.1);
+    c.save(); shell(); c.clip(); c.strokeStyle = shade(col, -0.4); c.lineWidth = lw * 0.75; c.lineJoin = 'round';
+    for (const [x, y] of [[-0.1, -0.35], [-0.65, -0.1], [0.45, -0.1], [-0.35, 0.25], [0.2, 0.25]]) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; const px = r * x + Math.cos(a) * r * 0.3, py = r * y + Math.sin(a) * r * 0.3; i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.stroke(); }
+    c.restore(); bzGloss(c, -r * 0.55, -r * 0.5, r * 0.25, r * 0.09, -0.4, 0.55);
+    bz3Limb(c, r * 0.55, r * 0.15, r * 0.8, r * 0.1, r * 0.28, skin, lw);
+    bzBody(c, head, skin, r * 0.95, r * 0.05, r * 0.4, lw);
+    bz3Eye(c, p, r * 1.0, -r * 0.05, r * 0.2, '#2a1a08', 0.3, skin); bzBlush(c, r * 0.9, r * 0.2, r * 0.16); bzMouth(c, p, r * 1.15, r * 0.22, r * 0.12, 'smile');
+    c.beginPath(); c.moveTo(r * 0.55, -r * 0.18); c.quadraticCurveTo(r * 0.95, -r * 0.4, r * 1.35, -r * 0.1); c.lineTo(r * 1.3, r * 0.0); c.quadraticCurveTo(r * 0.95, -r * 0.2, r * 0.6, -r * 0.05); c.closePath(); inked(c, '#d6283a', lw * 0.7);   // bandana
+    c.save(); c.translate(-r * 0.05, -r * 0.45); c.rotate(0.3); c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, d = i % 2 ? r * 0.08 : r * 0.2; i ? c.lineTo(Math.cos(a) * d, Math.sin(a) * d) : c.moveTo(Math.cos(a) * d, Math.sin(a) * d); } c.closePath(); inked(c, '#ff8a5a', lw * 0.6); c.restore();   // étoile de mer
+    bz3Sparks(c, p, T, 3, -r * 0.2, -r * 0.6, r * 1.5, r * 0.5, 'rgba(190,235,255,0.9)', r * 0.05);
+    c.restore();
+  },
+
+  /* ---- Cirque : Ballon fou — gonflé, visage de farceur, ficelle ondulante (vole) ---- */
+  ballon(c, p) {
+    const { r, f, lw } = p, col = p.k(p.col), T = bzT(p);
+    c.save(); c.translate(0, Math.sin(T * 3 + p.ph) * r * 0.12 - r * 0.1); c.scale(f, 1);
+    const sw = Math.sin(T * 5 + p.ph) * r * 0.2;
+    c.beginPath(); c.moveTo(0, r * 0.85); c.bezierCurveTo(-r * 0.4 + sw, r * 1.1, r * 0.4 - sw, r * 1.3, sw * 0.5, r * 1.6); c.lineWidth = lw * 0.7; c.strokeStyle = INK; c.stroke();
+    c.beginPath(); c.moveTo(0, r * 0.82); c.lineTo(-r * 0.14, r * 1.02); c.lineTo(r * 0.14, r * 1.02); c.closePath(); inked(c, shade(col, -0.2), lw * 0.7);
+    const body = () => { c.beginPath(); c.moveTo(0, r * 0.82); c.bezierCurveTo(-r * 1.0, r * 0.35, -r * 0.95, -r * 1.0, 0, -r * 1.0); c.bezierCurveTo(r * 0.95, -r * 1.0, r * 1.0, r * 0.35, 0, r * 0.82); c.closePath(); };
+    bzBody(c, body, col, 0, -r * 0.1, r * 0.95, lw * 1.05);
+    c.save(); body(); c.clip(); c.fillStyle = 'rgba(255,255,255,0.28)'; for (const x of [-0.55, 0.15]) { c.beginPath(); c.ellipse(r * x, -r * 0.1, r * 0.15, r * 1.0, 0, 0, TAU); c.fill(); } c.restore();
+    bzGloss(c, -r * 0.45, -r * 0.62, r * 0.2, r * 0.1, -0.5, 0.85);
+    bz3Eye(c, p, -r * 0.2, -r * 0.2, r * 0.22, '#2a1d3f', 0.35, col); bz3Eye(c, p, r * 0.3, -r * 0.2, r * 0.22, '#2a1d3f', 0.35, col);
+    bzMouth(c, p, r * 0.05, r * 0.2, r * 0.3, 'teeth'); bzBlush(c, -r * 0.45, r * 0.1, r * 0.17); bzBlush(c, r * 0.55, r * 0.1, r * 0.17);
+    c.restore();
+  },
+
+  /* ---- Marécage : Feu follet — flamme spectrale, traînée de lueur (vole) ---- */
+  feufollet(c, p) {
+    const { r, f, lw } = p, col = p.k(p.col), T = bzT(p);
+    c.save(); c.translate(0, Math.sin(T * 4 + p.ph) * r * 0.16); c.scale(f, 1);
+    bzGlow(c, 0, 0, r * 2.0, '#6aff9a', 0.5);
+    for (let i = 0; i < 4; i++) { const t = i / 4; c.globalAlpha = 0.55 - t * 0.5; circle(c, -r * (0.8 + i * 0.5), Math.sin(T * 6 + i) * r * 0.15, r * (0.35 - t * 0.2)); c.fillStyle = shade(col, 0.2); c.fill(); }
+    c.globalAlpha = 1;
+    const fl = Math.sin(T * 12 + p.ph) * r * 0.06;
+    const body = () => { c.beginPath(); c.moveTo(-r * 0.2, -r * 1.1 + fl); c.bezierCurveTo(-r * 0.1, -r * 0.7, -r * 0.8, -r * 0.5, -r * 0.8, r * 0.1); c.bezierCurveTo(-r * 0.8, r * 0.75, r * 0.8, r * 0.75, r * 0.8, r * 0.1); c.bezierCurveTo(r * 0.8, -r * 0.4, r * 0.15, -r * 0.6, -r * 0.2, -r * 1.1 + fl); c.closePath(); };
+    bzBody(c, body, col, 0, r * 0.05, r * 0.85, lw);
+    c.save(); body(); c.clip(); c.fillStyle = shade(col, 0.55) + '88'; c.beginPath(); c.ellipse(0, r * 0.2, r * 0.45, r * 0.45, 0, 0, TAU); c.fill(); c.restore();
+    bzGloss(c, -r * 0.35, -r * 0.1, r * 0.14, r * 0.07, -0.5, 0.8);
+    bz3Eye(c, p, -r * 0.18, r * 0.05, r * 0.22, '#0a3a2a', 0.2, col); bz3Eye(c, p, r * 0.34, r * 0.05, r * 0.22, '#0a3a2a', 0.2, col);
+    bzMouth(c, p, r * 0.08, r * 0.38, r * 0.14, 'smile'); bzBlush(c, -r * 0.4, r * 0.28, r * 0.15);
+    bz3Sparks(c, p, T, 5, 0, -r * 0.6, r * 1.6, r * 1.0, '#b6ffd0', r * 0.05);
+    c.restore();
+  },
+
+  /* ---- Savane : Vautour charognard — crâne chauve, collerette de plumes, grandes ailes (vole) ---- */
+  vautour(c, p) {
+    const { r, f, lw } = p, col = p.k(p.col), T = bzT(p), skin = p.k('#e88a7a'), dark = shade(col, -0.3);
+    c.save(); c.translate(0, Math.sin(T * 3 + p.ph) * r * 0.1); c.scale(f, 1);
+    const fl = p.frozen ? 0.3 : Math.sin(T * 7 + p.ph) * 0.55;
+    for (const [a, sc] of [[-0.7, 1.0], [0.4, 0.8]]) { c.save(); c.translate(-r * 0.1, -r * 0.15); c.rotate(a + fl * (sc > 0.9 ? 1 : 0.8)); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(r * 0.2, -r * 0.8 * sc, r * 0.9 * sc, -r * 0.9 * sc, r * 1.3 * sc, -r * 0.4 * sc); for (let i = 0; i < 4; i++) c.quadraticCurveTo(r * (1.2 - i * 0.3) * sc, -r * 0.05 * sc, r * (1.0 - i * 0.3) * sc, -r * 0.15 * sc); c.closePath(); inked(c, i_dark(dark, sc), lw); c.restore(); }
+    c.beginPath(); c.moveTo(-r * 0.7, r * 0.2); c.lineTo(-r * 1.3, r * 0.5); c.lineTo(-r * 1.1, r * 0.1); c.lineTo(-r * 1.35, -r * 0.05); c.lineTo(-r * 0.7, -r * 0.1); c.closePath(); inked(c, dark, lw * 0.8);   // queue
+    bz3Fur(c, -r * 0.1, r * 0.2, r * 0.78, r * 0.6, col, lw, 12, 0.08);
+    bz3Limb(c, r * 0.0, r * 0.6, r * 0.05, r * 0.95, r * 0.12, '#d8a85a', lw * 0.7);
+    bz3Limb(c, r * 0.3, 0.6 * r, r * 0.4, r * 0.9, r * 0.12, '#d8a85a', lw * 0.7);
+    c.beginPath(); c.moveTo(r * 0.45, -r * 0.1); c.quadraticCurveTo(r * 0.55, -r * 0.55, r * 0.78, -r * 0.65); c.lineWidth = r * 0.34; c.lineCap = 'round'; c.strokeStyle = INK; c.stroke(); c.lineWidth = r * 0.22; c.strokeStyle = skin; c.stroke();   // cou chauve
+    bz3Fur(c, r * 0.5, r * 0.02, r * 0.5, r * 0.28, p.k('#fff2dc'), lw * 0.8, 10, 0.2);   // collerette
+    bzBody(c, () => { c.beginPath(); c.ellipse(r * 0.88, -r * 0.6, r * 0.38, r * 0.34, 0, 0, TAU); }, skin, r * 0.88, -r * 0.6, r * 0.38, lw);
+    c.beginPath(); c.moveTo(r * 1.15, -r * 0.7); c.quadraticCurveTo(r * 1.65, -r * 0.7, r * 1.55, -r * 0.4); c.quadraticCurveTo(r * 1.45, -r * 0.55, r * 1.2, -r * 0.5); c.closePath(); inked(c, '#e8c040', lw * 0.8);   // bec crochu
+    bz3Eye(c, p, r * 0.88, -r * 0.68, r * 0.17, '#2a1008', 0.5, skin);
+    for (const x of [0.65, 0.78]) { c.fillStyle = shade(skin, -0.2); circle(c, r * x, -r * 0.88, r * 0.04); c.fill(); }
+    c.restore();
+  },
+});
+function i_dark(col, sc) { return sc > 0.9 ? col : shade(col, 0.1); }
