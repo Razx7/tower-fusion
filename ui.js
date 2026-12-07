@@ -295,7 +295,7 @@ function hideInfo() {
 /* =====================================================================
    ÉCRANS
    ===================================================================== */
-const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'heroes', 'risk', 'how', 'pause', 'end', 'audio'];
+const SCREEN_IDS = ['menu', 'worlds', 'shop', 'ach', 'recipes', 'cards', 'tier', 'heroes', 'risk', 'how', 'pause', 'end', 'audio', 'news'];
 let currentScreen = 'menu';
 function show(name) {
   const prev = currentScreen;
@@ -310,6 +310,7 @@ function show(name) {
   if (name === 'ach') renderAch();
   if (name === 'recipes') renderRecipes();
   if (name === 'audio') renderAudio();
+  if (name === 'news') renderNews();
 }
 /* ---------- Tutoriel jouable : guide la première fusion ---------- */
 const TUTO_TEXT = [
@@ -450,6 +451,21 @@ function refreshMenu() {
   $('btn-challenge').innerHTML = '<b>Défi du jour · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '</b><small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
   $('shop-badge').hidden = SAVE.gems < 8;
   $('btn-sound2').textContent = 'Audio';
+  $('news-badge').hidden = !newsUnread();
+  $('news-badge').textContent = newsUnread();
+}
+/* ---------- Fil d'actualité ---------- */
+function newsUnread() {
+  const i = NEWS.findIndex((n) => n.id === SAVE.newsSeen);
+  return i < 0 ? NEWS.length : i;   // nombre d'entrées plus récentes que la dernière lue
+}
+function renderNews() {
+  const seenIdx = NEWS.findIndex((n) => n.id === SAVE.newsSeen), fresh = seenIdx < 0 ? NEWS.length : seenIdx;
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  $('news-list').innerHTML = NEWS.map((n, i) => '<article class="news-item tag-' + esc(n.tag).replace(/[^a-z]/gi, '').toLowerCase() + (i < fresh ? ' fresh' : '') + '">'
+    + '<header><span class="news-tag">' + esc(n.tag) + '</span><time>' + esc(n.date) + '</time>' + (i < fresh ? '<em>NOUVEAU</em>' : '') + '</header>'
+    + '<h3>' + esc(n.title) + '</h3><ul>' + n.items.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></article>').join('');
+  SAVE.newsSeen = NEWS[0].id; saveSoon();   // tout est lu à l'ouverture (les « NOUVEAU » restent affichés cette fois)
 }
 function refreshSoundLabels() { $('btn-sound3').textContent = 'Réglages audio'; refreshMenu(); }
 
@@ -1058,6 +1074,7 @@ function init() {
   $('btn-open-ach').addEventListener('click', () => { SFX.play('click'); show('ach'); });
   $('btn-open-recipes').addEventListener('click', () => { SFX.play('click'); show('recipes'); });
   $('btn-open-how').addEventListener('click', () => { SFX.play('click'); show('how'); });
+  $('btn-news').addEventListener('click', () => { SFX.play('click'); show('news'); });
   $('btn-how-ok').addEventListener('click', () => {
     SAVE.seenHow = true; saveSoon(); SFX.play('click');
     if (S && !S.demo) { S.paused = false; hideScreens(); updateHud(); } else show('menu');

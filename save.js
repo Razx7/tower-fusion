@@ -17,6 +17,7 @@ function defaultSave() {
     stats: { kills: 0, merges: 0, wins: 0, bosses: 0, games: 0, lvl4: 0, lvl5: 0, ascTypes: {}, max5: 0, l5early: 0, l5night: 0, hero5: 0, hero5Types: {}, casts: 0, hyb3: 0, hyb5: 0 },
     ach: {},
     hero: 'knight',    // héros choisi
+    newsSeen: '',      // id de la dernière actualité lue (pastille « non lu » du menu)
     deck: [],          // tours choisies pour jouer (6 au maximum ; vide = les premières possédées)
     heroes: {},        // héros achetés avec des gemmes
     recipes: {},       // recettes hybrides découvertes

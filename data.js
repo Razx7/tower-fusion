@@ -391,6 +391,26 @@ CONFIG.tiers.forEach((T) => { for (const k of Object.keys(CONFIG.difficulty)) T[
 /* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
 // héros possédés (hors mode test)
 const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.heroes[d.id]) || (d.world && ((s.worlds[d.world] || {}).tier || (s.worlds[d.world] || {}).stars > 0))).length;
+/* =====================================================================
+   FIL D'ACTUALITÉ (menu → « Actus ») : le plus récent en premier.
+   Pour annoncer une mise à jour : ajouter une entrée EN TÊTE de la liste.
+   id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
+   ===================================================================== */
+const NEWS = [
+  { id: '2026-12-07c', date: '7 déc. 2026', tag: 'Nouveau', title: '20 nouveaux monstres, une faune par monde',
+    items: ['Chaque monde a maintenant ses créatures dédiées : lapins et abeilles en Prairie, scorpions et momies au Désert, loups et pingouins au Glacier…',
+      'Nouveau style « vinyle » : contours teintés, reflets laqués et halo coloré.',
+      'Le Vide accueille le Golem de cristal, le Spectre et l\'Œil du Vide.'] },
+  { id: '2026-12-07b', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Les ennemis se durcissent de vague en vague',
+    items: ['Vitesse et armure augmentent à chaque vague (en plus des PV).', 'Difficulté de base +10 % et plus d\'ennemis par vague.', 'Le panneau d\'une tour affiche maintenant ses dégâts par seconde (DPS).'] },
+  { id: '2026-12-07a', date: '7 déc. 2026', tag: 'Nouveau', title: 'Hybrides à étoiles et cartes selon ton deck',
+    items: ['Les hybrides gagnent 1 à 3 étoiles (niveau 3, 4 et 5), visibles sur la carte.', 'La mine d\'or ne produit que pendant une vague.', 'Les cartes bonus s\'adaptent à ton deck : aucune carte de tour hors deck.', 'Zéro absolu rééquilibré : les ennemis avancent à nouveau.'] },
+  { id: '2026-12-06b', date: '6 déc. 2026', tag: 'Interface', title: 'Préparation de partie et deck',
+    items: ['Choisis la difficulté, ton héros et un deck de 6 tours avant de lancer une carte.', 'Boutique, recettes, héros et succès entièrement redessinés.'] },
+  { id: '2026-12-06a', date: '6 déc. 2026', tag: 'Audio', title: 'Musique et bruitages complets',
+    items: ['Une musique composée pour chaque monde et 31 bruitages.', 'Réglages de volume dans le menu (Audio) et la pause.'] },
+];
+
 const ACHIEVEMENTS = [
   { id: 'k100',  name: 'Chasseur',        desc: 'Vaincre 100 ennemis',      goal: 100,  gems: 5,  prog: (s) => s.stats.kills },
   { id: 'k1000', name: 'Exterminateur',   desc: 'Vaincre 1 000 ennemis',    goal: 1000, gems: 15, prog: (s) => s.stats.kills },
