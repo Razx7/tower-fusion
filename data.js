@@ -428,6 +428,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07e', date: '7 déc. 2026', tag: 'Nouveau', title: 'Nouveaux designs pour les hybrides',
+    items: ['15 hybrides ont un dessin sur mesure : fiole de Napalm, tonneau de Poix, Commandant à casquette, Chasseur de primes en cow-boy, trou noir de la Singularité, cobra, veuve noire, nuages d\'orage et de neige, volcan…',
+      'Halo aux couleurs des deux tours d\'origine, étincelles et animations (respiration, flottement, recul au tir).'] },
   { id: '2026-12-07d', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Rééquilibrage général : tours, hybrides et gardiens',
     items: ['Toutes les tours et tous les hybrides ont été mesurés (dégâts par pièce d\'or investie) puis rapprochés d\'une même courbe : fini les tours inutiles ou trop fortes.',
       'Renforcés : Poison, Rapide, Filet, Gravité, Tesla, Peste, Cumulo, Blizzard, Veuve… ; ajustés à la baisse : Napalm, Cataclysme, Poix.',
