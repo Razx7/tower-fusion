@@ -79,7 +79,7 @@ function enemyColor(type) {
     singe: '#a0663a', perroquet: '#e8402e', crabe: '#e8643a', mouette: '#f4f4f4', clown: '#ff5a8a', jongleur: '#3fa7ff', grenouille: '#5fc04a', crapaud: '#8a9a4a', hyene: '#b89a5a', rhino: '#8d8d99',
     gorille: '#4a4a52', kraken: '#e0709a', loyal: '#c8233a', hydre: '#4aa86a', lion: '#e8a93a',
     lapin: '#d8d0c8', abeille: '#ffd02a', scorpion: '#d8a050', momie: '#e8dcb8', loup: '#9fb4c8', bonhomme: '#f4f8ff', salamandre: '#e0502a', magmoid: '#3a2a30', spectre: '#a98aff', orbe: '#b04ad0', serpent: '#4aa83a', tortue: '#5a8a6a', ballon: '#ff4a6a', feufollet: '#4ae0a0', vautour: '#6a5a4a', sanglier: '#8a5a3a', cactus: '#4aa84a', pingouin: '#2a3a5a', diablotin: '#e0402a', cristal: '#9a5ae0',
-    roi: '#9b5de5', scarab: '#e0a92c', yeti: '#cfe6f5', dragon: '#e0452a', voidlord: '#7a4bd8', griffon: '#e8b24a', faucheuse: '#2a2440', colosse: '#6fb6f0',
+    roi: '#9b5de5', scarab: '#e0a92c', yeti: '#cfe6f5', dragon: '#e0452a', voidlord: '#7a4bd8', griffon: '#e8b24a', harpie: '#8a3ac8', nuage: '#8a96b0', gargouille: '#8f97a6', sylphe: '#bff0ff', squelette: '#efe8d0', zombie: '#7ab86a', vampire: '#e8c4b8', citrouille: '#f08a1e', mineur: '#e8c9a0', ver: '#7a86a8', prisme: '#bff0ff', araignee: '#6a4ad8', faucheuse: '#2a2440', colosse: '#6fb6f0',
   }[type] || '#fff';
 }
 

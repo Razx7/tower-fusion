@@ -205,6 +205,19 @@ const CONFIG = {
     scarab: { name: 'Scarabée royal',  boss: true, hp: 15000, speed: 0.55, armor: 16, gold: 220, score: 1500, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'carapace' },
     yeti:   { name: 'Yéti ancestral',  boss: true, hp: 22000, speed: 0.5,  armor: 18, gold: 300, score: 2000, livesCost: 18, radius: 0.54, slowResist: 0.7, ability: 'rage' },
     dragon: { name: 'Dragon de lave',  boss: true, hp: 32000, speed: 0.55, armor: 22, gold: 420, score: 3000, livesCost: 20, radius: 0.58, slowResist: 0.6, ability: 'flame' },
+    // ---- Créatures des mondes 3 (dessins : bestiary4.js) ----
+    harpie:     { name: 'Harpie',            hp: 100, speed: 1.9,  armor: 1,  gold: 10, score: 36, livesCost: 1, radius: 0.28, slowResist: 0.1, gem: 0.05, cost: 3, flying: true },
+    nuage:      { name: 'Nuage d\'orage',    hp: 230, speed: 0.9,  armor: 2,  gold: 12, score: 44, livesCost: 2, radius: 0.34, slowResist: 0.2, gem: 0.07, cost: 4.6, flying: true, regen: 0.03 },
+    gargouille: { name: 'Gargouille',        hp: 340, speed: 0.75, armor: 11, gold: 15, score: 55, livesCost: 3, radius: 0.35, slowResist: 0.3, gem: 0.08, cost: 6.2 },
+    sylphe:     { name: 'Sylphe',            hp: 70,  speed: 2.4,  armor: 0,  gold: 8,  score: 28, livesCost: 1, radius: 0.25, slowResist: 0.05, gem: 0.04, cost: 2.4, flying: true },
+    squelette:  { name: 'Squelette',         hp: 130, speed: 1.3,  armor: 3,  gold: 10, score: 36, livesCost: 1, radius: 0.28, slowResist: 0.1, gem: 0.05, cost: 3.2 },
+    zombie:     { name: 'Zombie',            hp: 300, speed: 0.7,  armor: 4,  gold: 13, score: 46, livesCost: 2, radius: 0.33, slowResist: 0.15, gem: 0.07, cost: 5.4, regen: 0.04 },
+    vampire:    { name: 'Vampire',           hp: 160, speed: 1.6,  armor: 4,  gold: 12, score: 44, livesCost: 2, radius: 0.3,  slowResist: 0.25, gem: 0.07, cost: 4.4 },
+    citrouille: { name: 'Citrouille hantée', hp: 210, speed: 1.0,  armor: 5,  gold: 12, score: 44, livesCost: 2, radius: 0.33, slowResist: 0.15, gem: 0.07, cost: 4.6 },
+    mineur:     { name: 'Mineur des cavernes', hp: 120, speed: 1.9, armor: 3, gold: 10, score: 34, livesCost: 1, radius: 0.27, slowResist: 0.1, gem: 0.05, cost: 3 },
+    ver:        { name: 'Ver de roche',      hp: 380, speed: 0.75, armor: 9,  gold: 15, score: 55, livesCost: 3, radius: 0.36, slowResist: 0.3, gem: 0.08, cost: 6.6 },
+    prisme:     { name: 'Prisme',            hp: 110, speed: 1.7,  armor: 2,  gold: 10, score: 36, livesCost: 1, radius: 0.28, slowResist: 0.2, gem: 0.05, cost: 3.2, flying: true },
+    araignee:   { name: 'Araignée de cristal', hp: 240, speed: 1.2, armor: 6, gold: 12, score: 44, livesCost: 2, radius: 0.32, slowResist: 0.2, gem: 0.07, cost: 5 },
     griffon:   { name: 'Griffon royal',     boss: true, hp: 60000, speed: 0.58, armor: 30, gold: 720, score: 5600, livesCost: 25, radius: 0.58, slowResist: 0.65, ability: 'summon' },
     faucheuse: { name: 'La Faucheuse',      boss: true, hp: 67000, speed: 0.55, armor: 32, gold: 780, score: 6000, livesCost: 26, radius: 0.58, slowResist: 0.65, ability: 'blink' },
     colosse:   { name: 'Colosse de cristal', boss: true, hp: 75000, speed: 0.5,  armor: 36, gold: 840, score: 6600, livesCost: 28, radius: 0.6, slowResist: 0.7, ability: 'carapace' },
@@ -297,7 +310,7 @@ const CONFIG = {
       path: [[-1, 6], [2, 6], [2, 2], [5, 2], [5, 5], [7, 5], [7, 1], [10, 1]],
       path2: [[-1, 7], [7, 7], [7, 5]],   // 2e entrée : rejoint le chemin principal en (7,5)
       blocks: [[0, 3], [3, 4], [4, 0], [6, 3], [8, 3], [9, 6], [1, 1]],
-      roster: [['normal', 1], ['mouette', 1], ['volant', 2], ['vautour', 3], ['ballon', 4], ['perroquet', 5], ['bouclier', 6], ['essaim', 7], ['feufollet', 8]],
+      roster: [['normal', 1], ['sylphe', 1], ['harpie', 2], ['nuage', 3], ['gargouille', 4], ['vautour', 5], ['bouclier', 6], ['essaim', 7], ['ballon', 8]],
     },
     {
       id: 'crypte', name: 'Cimetière', bonusGold: 260, theme: 'crypt', waves: 24, hpGrowth: 0.5, diff: 1.6, boss: 'faucheuse', seed: 10, gemsStar: 26,
@@ -305,7 +318,7 @@ const CONFIG = {
       path: [[-1, 1], [1, 1], [1, 5], [3, 5], [3, 2], [6, 2], [6, 6], [8, 6], [8, 3], [10, 3]],
       path2: [[-1, 7], [6, 7], [6, 6]],
       blocks: [[0, 3], [2, 3], [4, 4], [5, 0], [7, 4], [9, 1], [9, 5]],
-      roster: [['normal', 1], ['spectre', 1], ['momie', 2], ['feufollet', 3], ['loup', 4], ['diablotin', 5], ['regen', 6], ['resistant', 7], ['diviseur', 8]],
+      roster: [['normal', 1], ['squelette', 1], ['zombie', 2], ['spectre', 3], ['vampire', 4], ['citrouille', 5], ['feufollet', 6], ['resistant', 7], ['diviseur', 8]],
     },
     {
       id: 'cristal', name: 'Cavernes de Cristal', bonusGold: 280, theme: 'crystal', waves: 26, hpGrowth: 0.5, diff: 1.68, boss: 'colosse', seed: 11, gemsStar: 28,
@@ -313,7 +326,7 @@ const CONFIG = {
       path: [[-1, 4], [2, 4], [2, 1], [4, 1], [4, 6], [6, 6], [6, 2], [8, 2], [8, 5], [10, 5]],
       path2: [[-1, 0], [2, 0], [2, 1]],
       blocks: [[0, 1], [1, 6], [3, 3], [5, 4], [7, 0], [7, 7], [9, 3]],
-      roster: [['normal', 1], ['rapide', 1], ['cristal', 2], ['orbe', 3], ['magmoid', 4], ['pingouin', 5], ['bouclier', 6], ['regen', 7], ['essaim', 8], ['diviseur', 9]],
+      roster: [['normal', 1], ['mineur', 1], ['prisme', 2], ['araignee', 3], ['cristal', 4], ['ver', 5], ['orbe', 6], ['bouclier', 7], ['essaim', 8], ['diviseur', 9]],
     },
     {
       id: 'vide', name: 'Le Vide', bonusGold: 120, theme: 'void', waves: Infinity, hpGrowth: 0.34, diff: 1.5, boss: 'voidlord', seed: 5, gemsStar: 0,
@@ -457,6 +470,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07i', date: '7 déc. 2026', tag: 'Nouveauté', title: '12 nouvelles créatures pour les 3 nouvelles cartes',
+    items: ['Cité des Nuages : Harpie, Nuage d\'orage, Gargouille, Sylphe. Cimetière : Squelette, Zombie, Vampire, Citrouille hantée. Cavernes de Cristal : Mineur, Ver de roche, Prisme, Araignée de cristal.',
+      'Chacune apparaît à une vague précise de sa carte, dans le même style que les créatures précédentes.'] },
   { id: '2026-12-07h', date: '7 déc. 2026', tag: 'Nouveauté', title: 'Deux entrées d\'ennemis et des cartes plus vivantes',
     items: ['Cité des Nuages, Cimetière et Cavernes de Cristal ont maintenant deux entrées : les ennemis arrivent des deux côtés et les deux chemins se rejoignent avant le château.',
       'Décors animés : rayons de soleil, oiseaux et bannières ; lune, chauves-souris, brume et éclairs ; faisceaux de lumière, gouttes et éclats qui courent le long du chemin. Entrées dessinées pour chaque monde.',
