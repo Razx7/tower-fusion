@@ -22,14 +22,14 @@ Object.assign(CONFIG.hybrids, {
   commandant: {
     name: 'Commandant', a: 'totem', b: 'rapide', color: '#d8a24a', shoot: 'command',
     description: 'Mitraille une cible et fait tirer plus vite les tours proches.',
-    stats:  { damage: 100, rate: 0.16, range: 3.4, aura: 0.3 },
-    stats5: { damage: 260, rate: 0.12, range: 3.9, aura: 0.5 },
+    stats:  { damage: 100, rate: 0.16, range: 3.4, aura: 0.2 },
+    stats5: { damage: 260, rate: 0.12, range: 3.9, aura: 0.35 },
   },
   prime: {
     name: 'Chasseur de primes', a: 'mine', b: 'sniper', color: '#e8c030', shoot: 'bounty',
     description: 'Tir de précision critique : chaque tir rapporte de l\'or.',
-    stats:  { damage: 560, rate: 1.4, range: 6.0, crit: 0.25, bounty: 5 },
-    stats5: { damage: 1500, rate: 1.2, range: 7.2, crit: 0.4, bounty: 14, pierceLine: 0.5 },
+    stats:  { damage: 560, rate: 1.4, range: 6.0, crit: 0.25, bounty: 3 },
+    stats5: { damage: 1500, rate: 1.2, range: 7.2, crit: 0.4, bounty: 8, pierceLine: 0.5 },
   },
   cataclysme: {
     name: 'Cataclysme', a: 'seisme', b: 'explosive', color: '#d0703a', shoot: 'cataclysm',

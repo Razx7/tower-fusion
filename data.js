@@ -41,6 +41,8 @@ const CONFIG = {
   },
   // Puissance des gardiens (×dégâts et ×capacité) : le gratuit est un peu en dessous, les payants et ceux au rôle utilitaire sont relevés
   heroTune: { knight: 0.9, archer: 1.02, mage: 1.05, engineer: 1.07, pyro: 1.06, hydro: 1.11, cryo: 1.36, storm: 1.24, druid: 1.33, golem: 0.99, ninja: 0.94, paladin: 1.07, pirate: 1.02, wind: 1.13 },
+  // Contrôle : un gel dure au plus sa durée puis l'ennemi résiste freezeCd s ; ralentissement maximal (avant résistance)
+  control: { freezeCd: 3, slowCap: 0.65 },
   hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
   startGold: 150,
   startLives: 20,
@@ -428,6 +430,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07f', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Fin des blocages : gel, étourdissement et ralentissement limités',
+    items: ['Tempête, Veuve noire, Cataclysme, Blizzard et le Filet pouvaient figer les ennemis en permanence. Un gel ne se prolonge plus et l\'ennemi y résiste 3 s ensuite.',
+      'Ralentissement plafonné à 65 % (Poix ardente, Court-circuit, Blizzard, Cryo-laser…).',
+      'Chasseur de primes : prime d\'or réduite (14 → 8 au niveau 5). Commandant : bonus de cadence réduit (+50 % → +35 %).'] },
   { id: '2026-12-07e', date: '7 déc. 2026', tag: 'Nouveau', title: 'Nouveaux designs pour les hybrides',
     items: ['15 hybrides ont un dessin sur mesure : fiole de Napalm, tonneau de Poix, Commandant à casquette, Chasseur de primes en cow-boy, trou noir de la Singularité, cobra, veuve noire, nuages d\'orage et de neige, volcan…',
       'Halo aux couleurs des deux tours d\'origine, étincelles et animations (respiration, flottement, recul au tir).'] },

@@ -328,7 +328,7 @@ function update(dt) {
     if (e.dead) continue;
     const frozen = e.frozenUntil > S.time;
     let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1) * S.T.speed * (e.waveSpeed || 1);
-    if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
+    if (!frozen && e.slowUntil > S.time) sp *= 1 - Math.min(e.slowAmt, CONFIG.control.slowCap) * (1 - e.def.slowResist);   // ralentissement plafonné
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
     e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -525,7 +525,13 @@ function poison(e, dps, time) {
   e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, dps);
   e.poisonUntil = Math.max(e.poisonUntil, S.time + time);
 }
-function freezeEnemy(e, secs) { e.frozenUntil = Math.max(e.frozenUntil, S.time + secs * (e.def.boss ? 0.4 : 1)); }
+// Gel / étourdissement : pas de prolongation tant qu'il dure, puis l'ennemi résiste un moment (CONFIG.control.freezeCd) :
+// impossible de le garder gelé en permanence.
+function freezeEnemy(e, secs) {
+  if (e.frozenUntil > S.time || S.time < (e.freezeImmune || 0)) return;
+  const d = secs * (e.def.boss ? 0.4 : 1);
+  e.frozenUntil = S.time + d; e.freezeImmune = e.frozenUntil + CONFIG.control.freezeCd;
+}
 
 // Tours hybrides : chaque recette a son propre tir
 function fireHybrid(t, target, st, cx, cy) {
