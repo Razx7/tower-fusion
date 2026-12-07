@@ -594,8 +594,9 @@ function genWave(wd, n) {
   const rnd = rng(wd.seed * 977 + n * 31);
   const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
-  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * (n <= 3 ? 0.8 : 1);
-  const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : 3);
+  const endless = wd.waves === Infinity;
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * (n <= 3 ? 0.8 : 1) * (endless ? 1 + Math.max(0, n - 8) * 0.06 : 1);   // infini : de plus en plus d'ennemis
+  const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);
   while (picks.length < kinds) {
@@ -603,7 +604,7 @@ function genWave(wd, n) {
     if (!picks.includes(t)) picks.push(t);
   }
   const groups = [];
-  const shares = picks.length === 1 ? [1] : picks.length === 2 ? [0.55, 0.45] : [0.4, 0.32, 0.28];
+  const shares = picks.length === 1 ? [1] : picks.length === 2 ? [0.55, 0.45] : picks.length === 3 ? [0.4, 0.32, 0.28] : [0.3, 0.27, 0.23, 0.2];
   picks.forEach((t, i) => {
     const def = CONFIG.enemies[t];
     const count = Math.max(2, Math.round((budget * shares[i]) / def.cost));

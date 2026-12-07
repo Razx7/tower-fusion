@@ -195,10 +195,11 @@ function spawnEnemy(type, opts) {
   opts = opts || {};
   const def = CONFIG.enemies[type];
   let scale;
-  if (def.boss) scale = WORLD.waves === Infinity ? Math.max(1, 1 + (S.wave / 10 - 1) * 0.7) : 1;
+  if (def.boss) scale = WORLD.waves === Infinity ? Math.max(1, (1 + (S.wave / 10 - 1) * 1.2) * Math.pow(1.12, Math.max(0, S.wave - 10) / 10 * 3)) : 1;
   else {
     scale = 1 + WORLD.hpGrowth * (S.wave - 1);
     if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
+    if (WORLD.waves === Infinity && S.wave > 8) scale += Math.pow(1.085, S.wave - 8) - 1;   // infini : croissance exponentielle sur la durée
     if (S.risk) scale *= CONFIG.risk.hp;
   }
   if (S.rules.hpMul) scale *= S.rules.hpMul;
@@ -211,8 +212,9 @@ function spawnEnemy(type, opts) {
     slowAmt: 0, slowUntil: 0, frozenUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
+  if (WORLD.waves === Infinity && !def.boss && !S.demo && S.wave > 20 && !e.shield) e.shield = Math.round(hp * Math.min(0.6, (S.wave - 20) * 0.02));   // infini : bouclier croissant
   e.maxShield = e.shield; e.born = S.time;
-  if (!def.boss && !S.demo && !(S.tuto)) { const w = CONFIG.waveScale, n = Math.max(0, S.wave - 1); e.waveSpeed = 1 + Math.min(w.speedMax, w.speed * n); e.waveArmor = Math.min(w.armorMax, w.armor * n); }   // les ennemis se durcissent de vague en vague
+  if (!def.boss && !S.demo && !(S.tuto)) { const w = CONFIG.waveScale, n = Math.max(0, S.wave - 1); const inf = WORLD.waves === Infinity; e.waveSpeed = 1 + Math.min(inf ? w.speedMax * 2.2 : w.speedMax, w.speed * n); e.waveArmor = Math.min(inf ? w.armorMax * 5 : w.armorMax, w.armor * n * (inf && n > 20 ? 1.5 : 1)); }   // les ennemis se durcissent de vague en vague
   placeEnemy(e);
   S.enemies.push(e);
   return e;
