@@ -123,7 +123,8 @@ function refreshTowerStats(t) {
   const mul = (suffix) => keys.reduce((a, key) => a * (1 + mod(key + '.' + suffix)), 1);
   const st = Object.assign({}, base);
   st.range = base.range * S.rangeMul * (1 + mod('range')) * mul('range');
-  const hb = t.hybrid ? CONFIG.hybridBoost : 1;       // les hybrides frappent plus fort (+15 %)
+  const tn = ((CONFIG.tune[t.type] || [])[t.level - 1]) || 1;       // réglage fin par tour et par niveau (CONFIG.tune)
+  const hb = (t.hybrid ? CONFIG.hybridBoost : 1) * tn;       // les hybrides frappent plus fort (+15 %)
   if (base.damage) st.damage = base.damage * hb * S.dmgMul * (1 + mod('dmg')) * mul('dmg');
   if (base.dps) st.dps = base.dps * hb * S.dmgMul * (1 + mod('dmg')) * mul('dps');
   st.rate = base.rate / ((1 + mod('rate')) * mul('rate'));
@@ -935,7 +936,7 @@ function pickCard(id) {
 const heroStats = (h) => heroDef(h.id).levels[h.level - 1];
 function refreshHeroStats(h) {
   const b = heroStats(h);
-  const hm = 1 + mod('hero');
+  const hm = (1 + mod('hero')) * ((CONFIG.heroTune || {})[h.id] || 1);   // réglage fin par gardien (CONFIG.heroTune)
   h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abEff: b.abEff };
 }
 function placeHero(x, y) {

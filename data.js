@@ -10,6 +10,37 @@ const TILE = 64, BASE_COLS = 10, BASE_ROWS = 8;
 let COLS = BASE_COLS, ROWS = BASE_ROWS, W = COLS * TILE, H = ROWS * TILE, PADX = 0, PADY = 0;
 
 const CONFIG = {
+  // Réglage fin de la puissance par niveau (×dégâts et ×poison/zone) : issu du banc d'essai dps/coût, cible
+  // ~0,3 / 0,4 / 0,55 / 0,9 / 2,0 dps par pièce d'or investie aux niveaux 1 à 5 (hybrides : 0,5 / 0,85 / 2,0 aux niveaux 3 à 5).
+  tune: {
+    rapide: [2.13, 1.6, 1.38, 1, 1],
+    explosive: [1, 1, 1, 1, 0.83],
+    foudre: [1.67, 1.43, 1.56, 1.26, 0.85],
+    sniper: [0.78, 0.85, 0.75, 0.84, 1],
+    poison: [1.51, 1.46, 1.58, 1.95, 3.2],
+    seisme: [1.52, 1.26, 1, 0.81, 0.87],
+    laser: [1, 1, 1, 1.24, 1],
+    eventail: [1.4, 1, 1, 1, 1],
+    gravite: [1.98, 1.32, 1, 1, 1.34],
+    filet: [2.2, 1.7, 1.47, 1.91, 0.6],
+    grele: [1.55, 1.28, 1, 1, 1],
+    goudron: [1.62, 1, 1, 1, 0.8],
+    tempete: [1, 1, 1.54, 1.33, 1.49],
+    peste: [1, 1, 1.75, 2.06, 1.95],
+    tesla: [1, 1, 1.68, 2.03, 2.2],
+    napalm: [1, 1, 1, 1, 0.85],
+    cataclysme: [1, 1, 1, 0.62, 0.86],
+    singularite: [1, 1, 1.52, 1, 1.32],
+    arcplasma: [1, 1, 1.74, 1.65, 1.36],
+    cryolaser: [1, 1, 1, 1.3, 1.74],
+    serpent: [1, 1, 1.48, 1.21, 1.38],
+    zero: [1, 1, 1.49, 1.42, 1.57],
+    veuve: [1, 1, 2.08, 1.45, 0.87],
+    cumulo: [1, 1, 2.2, 1.53, 1.34],
+    blizzard: [1, 1, 2.15, 1.54, 1.51],
+  },
+  // Puissance des gardiens (×dégâts et ×capacité) : le gratuit est un peu en dessous, les payants et ceux au rôle utilitaire sont relevés
+  heroTune: { knight: 0.9, archer: 1.02, mage: 1.05, engineer: 1.07, pyro: 1.06, hydro: 1.11, cryo: 1.36, storm: 1.24, druid: 1.33, golem: 0.99, ninja: 0.94, paladin: 1.07, pirate: 1.02, wind: 1.13 },
   hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
   startGold: 150,
   startLives: 20,
@@ -397,6 +428,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07d', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Rééquilibrage général : tours, hybrides et gardiens',
+    items: ['Toutes les tours et tous les hybrides ont été mesurés (dégâts par pièce d\'or investie) puis rapprochés d\'une même courbe : fini les tours inutiles ou trop fortes.',
+      'Renforcés : Poison, Rapide, Filet, Gravité, Tesla, Peste, Cumulo, Blizzard, Veuve… ; ajustés à la baisse : Napalm, Cataclysme, Poix.',
+      'Gardiens : le Chevalier gratuit est un peu moins fort que les gardiens payants, et les rôles utilitaires (Glacière, Druide, Tempête…) sont relevés.'] },
   { id: '2026-12-07c', date: '7 déc. 2026', tag: 'Nouveau', title: '20 nouveaux monstres, une faune par monde',
     items: ['Chaque monde a maintenant ses créatures dédiées : lapins et abeilles en Prairie, scorpions et momies au Désert, loups et pingouins au Glacier…',
       'Nouveau style « vinyle » : contours teintés, reflets laqués et halo coloré.',
