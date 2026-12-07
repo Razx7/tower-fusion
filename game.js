@@ -11,6 +11,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 let WORLD = CONFIG.worlds[0], WORLD_IDX = 0;
 let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0, PATH_NODES = [];
 let PATH_TILES = new Set(), BLOCKS = new Set();
+// Seconde entrée (monde avec `path2`) : voie 1 = branche + fin du chemin principal. null si le monde n'en a pas.
+let LANE2 = null, BRANCH_PTS = [];
+let FLY2 = null;
 let FLY = { ax: 0, ay: 0, bx: 0, by: 0, len: 1 };
 
 function setWorld(i) {
@@ -27,30 +30,48 @@ function setWorld(i) {
     PATH_SEGS.push({ a, b, len, start: PATH_LEN });
     PATH_LEN += len;
   }
-  PATH_TILES = new Set();
-  for (let k = 0; k < PATH_NODES.length - 1; k++) {
-    let [x, y] = PATH_NODES[k];
-    const [x2, y2] = PATH_NODES[k + 1];
-    const dx = Math.sign(x2 - x), dy = Math.sign(y2 - y);
-    while (true) {
-      if (inGrid(x, y)) PATH_TILES.add(x + ',' + y);
-      if (x === x2 && y === y2) break;
-      x += dx; y += dy;
+  PATH_TILES = new Set(); LANE2 = null; BRANCH_PTS = []; FLY2 = null;
+  const addTiles = (nodes) => {
+    for (let k = 0; k < nodes.length - 1; k++) {
+      let [x, y] = nodes[k];
+      const [x2, y2] = nodes[k + 1];
+      const dx = Math.sign(x2 - x), dy = Math.sign(y2 - y);
+      while (true) {
+        if (inGrid(x, y)) PATH_TILES.add(x + ',' + y);
+        if (x === x2 && y === y2) break;
+        x += dx; y += dy;
+      }
     }
+  };
+  addTiles(PATH_NODES);
+  if (WORLD.path2) {
+    const br = WORLD.path2.map(([x, y]) => [x + PADX, y + PADY]); br[0][0] = -1;
+    const last = br[br.length - 1], j = PATH_NODES.findIndex(([x, y]) => x === last[0] && y === last[1]);
+    const nodes = br.concat(PATH_NODES.slice(j + 1));
+    const pts = nodes.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+    const segs = []; let len = 0;
+    for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1], l = Math.hypot(b.x - a.x, b.y - a.y); segs.push({ a, b, len: l, start: len }); len += l; }
+    LANE2 = { pts, segs, len };
+    BRANCH_PTS = br.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+    addTiles(nodes);
+    const fa = pts[0], fb = pts[pts.length - 1];
+    FLY2 = { ax: fa.x, ay: fa.y, bx: fb.x, by: fb.y, len: Math.hypot(fb.x - fa.x, fb.y - fa.y) };
   }
   BLOCKS = new Set(WORLD.blocks.map(([x, y]) => (x + PADX) + ',' + (y + PADY)));
   const a = PATH_PTS[0], b = PATH_PTS[PATH_PTS.length - 1];
   FLY = { ax: a.x, ay: a.y, bx: b.x, by: b.y, len: Math.hypot(b.x - a.x, b.y - a.y) };
 }
-function pathPos(d) {
-  d = clamp(d, 0, PATH_LEN);
-  for (const s of PATH_SEGS) {
+const laneLen = (e) => e.lane && LANE2 ? LANE2.len : PATH_LEN;
+function pathPos(d, lane) {
+  const L = lane && LANE2 ? LANE2 : { segs: PATH_SEGS, len: PATH_LEN };
+  d = clamp(d, 0, L.len);
+  for (const s of L.segs) {
     if (d <= s.start + s.len) {
       const t = (d - s.start) / s.len;
       return { x: s.a.x + (s.b.x - s.a.x) * t, y: s.a.y + (s.b.y - s.a.y) * t, dx: (s.b.x - s.a.x) / s.len, dy: (s.b.y - s.a.y) / s.len };
     }
   }
-  const s = PATH_SEGS[PATH_SEGS.length - 1];
+  const s = L.segs[L.segs.length - 1];
   return { x: s.b.x, y: s.b.y, dx: 1, dy: 0 };
 }
 const inGrid = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
@@ -186,7 +207,7 @@ function spawnEnemy(type, opts) {
   const hp = Math.round(def.hp * scale);
   const e = {
     id: S.nextId++, type, def, hp, maxHp: hp, shield: def.shield ? Math.round(hp * def.shield) : 0, maxShield: 0,
-    dist: opts.dist || 0, prog: 0, x: 0, y: 0, dx: 1, dy: 0, flying: !!def.flying,
+    dist: opts.dist || 0, lane: opts.lane !== undefined ? opts.lane : (LANE2 ? (S.laneTick = (S.laneTick || 0) + 1) % 2 : 0), prog: 0, x: 0, y: 0, dx: 1, dy: 0, flying: !!def.flying,
     slowAmt: 0, slowUntil: 0, frozenUntil: 0, poisonDps: 0, poisonUntil: 0, hitFlash: 0, dead: false,
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
@@ -199,15 +220,16 @@ function spawnEnemy(type, opts) {
 
 function placeEnemy(e) {
   if (e.flying) {
-    const f = e.dist / FLY.len;
+    const F = e.lane && FLY2 ? FLY2 : FLY;
+    const f = e.dist / F.len;
     e.prog = f;
-    const dx = (FLY.bx - FLY.ax) / FLY.len, dy = (FLY.by - FLY.ay) / FLY.len;
-    e.x = FLY.ax + dx * e.dist - dy * Math.sin(e.dist * 2 + e.wobble) * 0.12;
-    e.y = FLY.ay + dy * e.dist + dx * Math.sin(e.dist * 2 + e.wobble) * 0.12;
+    const dx = (F.bx - F.ax) / F.len, dy = (F.by - F.ay) / F.len;
+    e.x = F.ax + dx * e.dist - dy * Math.sin(e.dist * 2 + e.wobble) * 0.12;
+    e.y = F.ay + dy * e.dist + dx * Math.sin(e.dist * 2 + e.wobble) * 0.12;
     e.dx = dx; e.dy = dy;
   } else {
-    const p = pathPos(e.dist);
-    e.prog = e.dist / PATH_LEN;
+    const p = pathPos(e.dist, e.lane);
+    e.prog = e.dist / laneLen(e);
     e.x = p.x; e.y = p.y; e.dx = p.dx; e.dy = p.dy;
   }
 }
@@ -336,7 +358,7 @@ function update(dt) {
     if (e.poisonUntil > S.time) { hurt(e, e.poisonDps * dt, { dot: true }); if (e.dead) continue; if (Math.random() < dt * 6) S.particles.push({ x: e.x + rand(-0.15, 0.15), y: e.y, vx: 0, vy: -0.4, life: 0.5, max: 0.5, color: '#8be85e', size: 0.04 }); }
     if (e.def.boss && !S.demo && !frozen) bossAbility(e, dt);
     placeEnemy(e);
-    const len = e.flying ? FLY.len : PATH_LEN;
+    const len = e.flying ? (e.lane && FLY2 ? FLY2 : FLY).len : laneLen(e);
     if (e.dist >= len) {
       e.dead = true;
       if (!S.demo) {
@@ -430,7 +452,7 @@ function bossAbility(e, dt) {
   if (e.abCd > 0) return;
   if (ab === 'summon') {
     e.abCd = 7;
-    for (let i = 0; i < 3; i++) spawnEnemy('essaim', { dist: Math.max(0, e.dist - 0.35 - i * 0.25) });
+    for (let i = 0; i < 3; i++) spawnEnemy('essaim', { dist: Math.max(0, e.dist - 0.35 - i * 0.25), lane: e.lane });
     S.rings.push({ x: e.x, y: e.y, r: 1.2, life: 0.5, max: 0.5, color: '#c9a0ff' });
   } else if (ab === 'carapace') {
     e.abCd = 9;
@@ -449,7 +471,7 @@ function bossAbility(e, dt) {
   } else if (ab === 'blink') {
     e.abCd = 8;
     S.rings.push({ x: e.x, y: e.y, r: 1, life: 0.5, max: 0.5, color: '#b58cff' });
-    e.dist = Math.max(e.dist, Math.min(PATH_LEN - 0.5, e.dist + 1.6));   // ne recule jamais
+    e.dist = Math.max(e.dist, Math.min(laneLen(e) - 0.5, e.dist + 1.6));   // ne recule jamais
     placeEnemy(e);
     S.rings.push({ x: e.x, y: e.y, r: 1, life: 0.5, max: 0.5, color: '#b58cff' });
     burst(e.x, e.y, '#b58cff', 16, 2.5, 0.6);
@@ -682,7 +704,7 @@ function kill(e) {
     S.rings.push({ x: e.x, y: e.y, r: e.spread, life: 0.4, max: 0.4, color: '#8be85e' });
   }
   if (e.def.splits) {
-    for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4) });
+    for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4), lane: e.lane });
   }
   if (S.demo) return;
   const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold;

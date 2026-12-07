@@ -104,9 +104,12 @@ function buildBackground() {
   const SC = SCENES[id];
   SC.init(r);
   SC.ground(c, r);
+  EXTRA_PATH = BRANCH_PTS.length ? BRANCH_PTS.map((p) => [p.x * TILE, p.y * TILE]) : null;   // 2e entrée : tracée avec le chemin
   SC.path(c, PATH_PTS.map((p) => [p.x * TILE, p.y * TILE]), r);
+  EXTRA_PATH = null;
   SC.shadows(c);
   drawEntrance(c, th, id);
+  if (BRANCH_PTS.length) drawEntrance(c, th, id, BRANCH_PTS[0]);
   SC.light(c);
 
   // Particules d'ambiance

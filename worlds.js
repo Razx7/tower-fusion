@@ -23,9 +23,12 @@ function scenePropsFrom(r, pick) {
   }
   return out;
 }
+let EXTRA_PATH = null;   // branche de la 2e entrée, tracée avec le chemin principal
 function pathStroke(c, pts, w, col, dx, dy) {
   c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'butt';
-  c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + (dx || 0), y + (dy || 0))); c.stroke();
+  c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + (dx || 0), y + (dy || 0)));
+  if (EXTRA_PATH) EXTRA_PATH.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x + (dx || 0), y + (dy || 0)));
+  c.stroke();
 }
 // Point le long du chemin, décalé sur le côté (off en cases, + = à droite du sens de marche)
 function pathSide(d, off) { const p = pathPos(d); return { x: (p.x - p.dy * off) * TILE, y: (p.y + p.dx * off) * TILE, dx: p.dx, dy: p.dy }; }
@@ -532,11 +535,24 @@ const SCENES = { grass: PRAIRIE_SCENE, sand: DESERT, ice: GLACIER, lava: VOLCAN,
    ENTRÉE ET CHÂTEAU (cartoon, aux couleurs du monde)
    ===================================================================== */
 // Entrée des ennemis : grotte (ou portail pour le Vide), dessinée dans le fond
-function drawEntrance(c, th, id) {
-  const s = PATH_PTS[0];
+function drawEntrance(c, th, id, from) {
+  const s = from || PATH_PTS[0];
   upright(c, 0, s.y * TILE);
   if (id === 'void') {
     c.beginPath(); c.ellipse(4, 0, TILE * 0.36, TILE * 0.56, 0, 0, 6.283); inked(c, '#2a1650', 3);
+  } else if (id === 'sky') {                 // portail de nuages : arche dorée sur un tourbillon
+    for (const [ox, oy, rr] of [[4, -TILE * 0.5, 14], [12, -TILE * 0.25, 12], [14, 0, 11], [12, TILE * 0.25, 12], [4, TILE * 0.5, 14]]) { circle(c, ox, oy, rr); c.fillStyle = '#fff'; c.fill(); }
+    c.beginPath(); c.ellipse(0, 0, TILE * 0.3, TILE * 0.44, 0, -Math.PI / 2, Math.PI / 2); c.closePath(); inked(c, '#4a7ac0', 2);
+    const sg = c.createRadialGradient(-4, 0, 2, -4, 0, TILE * 0.4); sg.addColorStop(0, '#fff'); sg.addColorStop(1, 'rgba(120,170,240,0)'); c.fillStyle = sg; c.fill();
+    c.strokeStyle = '#ffd23f'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, TILE * 0.33, TILE * 0.47, 0, -Math.PI / 2, Math.PI / 2); c.stroke();
+  } else if (id === 'crypt') {                // porte de mausolée : arche de pierre, crâne, torches vertes
+    c.beginPath(); c.moveTo(0, -TILE * 0.56); c.lineTo(14, -TILE * 0.56); c.lineTo(18, TILE * 0.56); c.lineTo(0, TILE * 0.56); c.closePath(); inked(c, volume(c, 8, 0, 30, '#6e6a86', 0.3), 2.2);
+    c.beginPath(); c.ellipse(-2, 0, TILE * 0.3, TILE * 0.42, 0, -Math.PI / 2, Math.PI / 2); c.closePath(); inked(c, '#07050f', 2);
+    c.fillStyle = '#e8e2cc'; c.beginPath(); c.ellipse(10, -TILE * 0.46, 7, 6, 0, 0, 6.283); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.4; c.stroke(); c.fillStyle = '#1a1428'; circle(c, 8, -TILE * 0.47, 1.6); c.fill(); circle(c, 12, -TILE * 0.47, 1.6); c.fill();
+    for (const oy of [-TILE * 0.3, TILE * 0.3]) { c.fillStyle = 'rgba(120,255,170,0.9)'; c.beginPath(); c.ellipse(11, oy, 3, 5, 0, 0, 6.283); c.fill(); }
+  } else if (id === 'crystal') {              // bouche de caverne bordée de cristaux
+    c.beginPath(); c.ellipse(-2, 0, TILE * 0.3, TILE * 0.44, 0, -Math.PI / 2, Math.PI / 2); c.closePath(); inked(c, '#050a1c', 2);
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + i * Math.PI / 6, x = Math.cos(a) * TILE * 0.36 + 4, y = Math.sin(a) * TILE * 0.52, h = 14 + (i % 3) * 5; c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2 - Math.PI / 2); c.beginPath(); c.moveTo(-4, 4); c.lineTo(0, -h); c.lineTo(4, 4); c.closePath(); inked(c, volume(c, 0, -h / 2, 8, ['#6fd0ff', '#c070ff', '#5fe8b0'][i % 3], 0.5), 1.6); c.restore(); }
   } else {
     const rock = { ice: '#a9c3db', sand: '#c98a4e', lava: '#4a3a40', jungle: '#7d8a68', beach: '#c9a46a', circus: '#a03a5a', swamp: '#5a5a3a', savanna: '#b8854a', sky: '#e8e4f0', crypt: '#5a5670', crystal: '#4a6a9a' }[id] || '#8f97a6';
     for (const [ox, oy, rr] of [[2, -TILE * 0.5, 13], [10, -TILE * 0.28, 11], [12, 0, 10], [10, TILE * 0.28, 11], [2, TILE * 0.5, 13]]) {

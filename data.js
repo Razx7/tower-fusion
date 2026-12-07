@@ -295,6 +295,7 @@ const CONFIG = {
       id: 'ciel', name: 'Cité des Nuages', bonusGold: 240, theme: 'sky', waves: 22, hpGrowth: 0.5, diff: 1.52, boss: 'griffon', seed: 9, gemsStar: 24,
       blurb: 'Îles flottantes, colonnes dorées et rapaces du vent.',
       path: [[-1, 6], [2, 6], [2, 2], [5, 2], [5, 5], [7, 5], [7, 1], [10, 1]],
+      path2: [[-1, 7], [7, 7], [7, 5]],   // 2e entrée : rejoint le chemin principal en (7,5)
       blocks: [[0, 3], [3, 4], [4, 0], [6, 3], [8, 3], [9, 6], [1, 1]],
       roster: [['normal', 1], ['mouette', 1], ['volant', 2], ['vautour', 3], ['ballon', 4], ['perroquet', 5], ['bouclier', 6], ['essaim', 7], ['feufollet', 8]],
     },
@@ -302,6 +303,7 @@ const CONFIG = {
       id: 'crypte', name: 'Cimetière', bonusGold: 260, theme: 'crypt', waves: 24, hpGrowth: 0.5, diff: 1.6, boss: 'faucheuse', seed: 10, gemsStar: 26,
       blurb: 'Tombes, brume et âmes en peine : ils ne reposent pas.',
       path: [[-1, 1], [1, 1], [1, 5], [3, 5], [3, 2], [6, 2], [6, 6], [8, 6], [8, 3], [10, 3]],
+      path2: [[-1, 7], [6, 7], [6, 6]],
       blocks: [[0, 3], [2, 3], [4, 4], [5, 0], [7, 4], [9, 1], [9, 5]],
       roster: [['normal', 1], ['spectre', 1], ['momie', 2], ['feufollet', 3], ['loup', 4], ['diablotin', 5], ['regen', 6], ['resistant', 7], ['diviseur', 8]],
     },
@@ -309,6 +311,7 @@ const CONFIG = {
       id: 'cristal', name: 'Cavernes de Cristal', bonusGold: 280, theme: 'crystal', waves: 26, hpGrowth: 0.5, diff: 1.68, boss: 'colosse', seed: 11, gemsStar: 28,
       blurb: 'Gemmes lumineuses, échos et gardiens de pierre vive.',
       path: [[-1, 4], [2, 4], [2, 1], [4, 1], [4, 6], [6, 6], [6, 2], [8, 2], [8, 5], [10, 5]],
+      path2: [[-1, 0], [2, 0], [2, 1]],
       blocks: [[0, 1], [1, 6], [3, 3], [5, 4], [7, 0], [7, 7], [9, 3]],
       roster: [['normal', 1], ['rapide', 1], ['cristal', 2], ['orbe', 3], ['magmoid', 4], ['pingouin', 5], ['bouclier', 6], ['regen', 7], ['essaim', 8], ['diviseur', 9]],
     },
@@ -454,6 +457,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-07h', date: '7 déc. 2026', tag: 'Nouveauté', title: 'Deux entrées d\'ennemis et des cartes plus vivantes',
+    items: ['Cité des Nuages, Cimetière et Cavernes de Cristal ont maintenant deux entrées : les ennemis arrivent des deux côtés et les deux chemins se rejoignent avant le château.',
+      'Décors animés : rayons de soleil, oiseaux et bannières ; lune, chauves-souris, brume et éclairs ; faisceaux de lumière, gouttes et éclats qui courent le long du chemin. Entrées dessinées pour chaque monde.',
+      'Griffon royal, La Faucheuse et Colosse de cristal entièrement redessinés (plumes, âmes captives, facettes et cœur rayonnant).'] },
   { id: '2026-12-07g', date: '7 déc. 2026', tag: 'Nouveauté', title: '3 nouvelles cartes et Le Vide ouvert dès le départ',
     items: ['Cité des Nuages (22 vagues, boss Griffon royal), Cimetière (24 vagues, boss La Faucheuse) et Cavernes de Cristal (26 vagues, boss Colosse de cristal) : décors, châteaux, musiques et créatures dédiés.',
       'Le mode infini « Le Vide » est accessible dès le début, sans avoir terminé aucune carte.'] },
