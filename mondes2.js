@@ -10,13 +10,21 @@ const sway = (time, p, a) => Math.sin(time * 1.6 + p.ph) * (FX.reduced ? 0 : a);
 /* ---------- JUNGLE : lianes, ruines moussues, grandes fleurs ---------- */
 // Évite que les planches de deux tronçons se croisent dans les coudes : on saute celles trop proches d'un coude…
 function cornerGap(d, m) { for (const s of PATH_SEGS) if (s.start > 0 && Math.abs(d - s.start) < m) return true; return false; }
-// …et on pose une seule planche au coude, dans le sens du tronçon d'arrivée
-function cornerPlanks(c, w, h, fill, rad) {
+// …et on pose à la place un vrai plancher de coude : un carré de planches alignées sur le tronçon d'arrivée,
+// ajustées bord à bord, avec clous et ombre portée, qui prolonge proprement les deux tronçons
+function cornerPlanks(c, side, cols, nail, rad) {
   for (const s of PATH_SEGS) {
     if (!(s.start > 0)) continue;
-    const q = pathPos(s.start - 0.001);
-    c.save(); c.translate(q.x * TILE, q.y * TILE); c.rotate(Math.atan2(q.dy, q.dx) + Math.PI / 2);
-    c.beginPath(); roundRect(c, -w / 2, -h / 2, w, h, rad); inked(c, fill, 1); c.restore();
+    const q = pathPos(s.start + 0.001), n = 3, h = side / n;   // sens du tronçon qui repart : mêmes planches en travers que le reste
+    c.save(); c.translate(q.x * TILE, q.y * TILE); c.rotate(Math.atan2(q.dy, q.dx));
+    c.fillStyle = 'rgba(20,10,0,0.26)'; c.fillRect(-side / 2 - 1, -side / 2 + 2, side + 2, side + 1);
+    for (let i = 0; i < n; i++) {
+      const x = -side / 2 + i * h, cw = side;   // plank : h le long de la marche, cw en travers
+      c.beginPath(); roundRect(c, x + 0.8, -cw / 2, h - 1.6, cw, rad); inked(c, cols[i % cols.length], 1);
+      c.fillStyle = nail; for (const y of [-cw / 2 + 5, cw / 2 - 5]) { c.beginPath(); c.arc(x + h / 2, y, 1.1, 0, 6.283); c.fill(); }
+      c.strokeStyle = 'rgba(60,30,5,0.28)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x + h * 0.5, -cw * 0.3); c.lineTo(x + h * 0.5, cw * 0.1); c.stroke();
+    }
+    c.restore();
   }
 }
 
@@ -111,7 +119,7 @@ const PLAGE = {
       c.save(); c.translate(p.x, p.y); c.rotate(Math.atan2(pp.dy, pp.dx) + Math.PI / 2);
       c.beginPath(); roundRect(c, -w / 2, -TILE * 0.075, w, TILE * 0.15, 3); inked(c, ((d * 3) | 0) % 2 ? '#c0905a' : '#b07e48', 1); c.restore();
     }
-    cornerPlanks(c, TILE * 0.82, TILE * 0.15, '#b07e48', 3);
+    cornerPlanks(c, TILE * 0.84, ['#c0905a', '#b07e48'], '#5a3a1a', 3);
   },
   shadows(c) { propShadows(c, 0.3); },
   light(c) { const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,240,180,0.18)'); g.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); },
@@ -246,7 +254,7 @@ const MARAIS = {
       c.beginPath(); roundRect(c, -w / 2, -TILE * 0.07, w, TILE * 0.14, 6); inked(c, ((d * 3) | 0) % 2 ? '#8a6a3c' : '#7a5c34', 1);
       c.fillStyle = 'rgba(80,140,60,0.5)'; c.fillRect(-w / 2 + 4, -TILE * 0.05, 8, 3); c.restore();
     }
-    cornerPlanks(c, TILE * 0.78, TILE * 0.14, '#7a5c34', 6);
+    cornerPlanks(c, TILE * 0.8, ['#8a6a3c', '#7a5c34'], '#2a1a08', 5);
   },
   shadows(c) { propShadows(c, 0.35); },
   light(c) { vignette(c, 'rgba(10,25,10,0.5)', 0.4); },
