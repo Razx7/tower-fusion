@@ -224,7 +224,7 @@ function towerSupport(t, st, dt) {
     if (t.inc >= st.every) {
       t.inc -= st.every; t.flash = 0.1;
       if (!S.demo) {
-        const g = Math.round(st.income * (1 + mod('loot')));
+        const g = Math.round(st.income * (1 + mod('loot')) * (1 + mod('mine.income')));
         S.gold += g; S.score += 0;
         addText(t.x + 0.5, t.y, '+' + g, '#ffcb3d'); burst(t.x + 0.5, t.y + 0.4, '#ffd24a', 6, 1.6, 0.4); SFX.play('coin');
       }

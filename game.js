@@ -119,7 +119,7 @@ const mod = (key) => (S.mods && S.mods[key]) || 0;
 function refreshTowerStats(t) {
   const base = baseStats(t.type, t.level);
   // une tour hybride profite des bonus de ses deux tours d'origine
-  const keys = t.hybrid ? [CONFIG.hybrids[t.type].a, CONFIG.hybrids[t.type].b] : [t.type];
+  const keys = t.hybrid ? [CONFIG.hybrids[t.type].a, CONFIG.hybrids[t.type].b, 'hybrid'] : [t.type];
   const mul = (suffix) => keys.reduce((a, key) => a * (1 + mod(key + '.' + suffix)), 1);
   const st = Object.assign({}, base);
   st.range = base.range * S.rangeMul * (1 + mod('range')) * mul('range');
@@ -128,6 +128,7 @@ function refreshTowerStats(t) {
   if (base.dps) st.dps = base.dps * hb * S.dmgMul * (1 + mod('dmg')) * mul('dps');
   st.rate = base.rate / ((1 + mod('rate')) * mul('rate'));
   if (base.splash) st.splash = base.splash * mul('splash');
+  if (base.aura) st.aura = base.aura * mul('aura');
   if (base.slowTime) st.slowTime = base.slowTime * mul('time');
   if (base.chain) st.chain = base.chain + keys.reduce((a, key) => a + mod(key + '.chain'), 0);
   t.st = st;
@@ -891,10 +892,17 @@ function recomputeMods() {
 // Propose 3 cartes différentes ; les familles déjà possédées sont favorisées (pour réussir des combos)
 function offerCards() {
   const rnd = S.cardRng, pool = CONFIG.cards.filter((c) => cardCount(c.id) < CONFIG.rarities[c.rarity].max);
+  // Les cartes d'une tour (clé « tour.effet ») dépendent du deck : très rares si la tour n'y est pas, favorisées si elle est en jeu
+  const owns = (type) => S.towers.some((o) => o.type === type || (o.hybrid && (CONFIG.hybrids[o.type].a === type || CONFIG.hybrids[o.type].b === type)));
+  const hybridOk = () => S.towers.some((o) => o.hybrid) || Object.values(CONFIG.hybrids).some((h) => towerAllowed(h.a) && towerAllowed(h.b));
   const weight = (c) => {
     let w = CONFIG.rarities[c.rarity].weight;
     if (tagCount(c.tag) > 0) w *= 1.8;
     if (c.tag === 'heros' && !S.hero) w *= 0.25;
+    const keys = Object.keys(c.mods || {}).map((k) => k.split('.')[0]);
+    const towers = keys.filter((k) => CONFIG.towers[k]);
+    if (towers.length) w *= towers.some(towerAllowed) ? (towers.some(owns) ? 3.2 : 2) : 0.04;
+    if (keys.includes('hybrid')) w *= S.towers.some((o) => o.hybrid) ? 3 : hybridOk() ? 0.8 : 0;
     return w;
   };
   const picks = [];

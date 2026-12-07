@@ -5,8 +5,10 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
   const errs = [];
-  for (const vp of [{width:1100,height:760},{width:390,height:800}]) {
+  const TIER = +process.env.BOT_TIER || 0;                       // BOT_TIER=0|1|2 : difficulté testée ; BOT_FAST=1 : bureau seulement
+  for (const vp of process.env.BOT_FAST ? [{width:1100,height:760}] : [{width:1100,height:760},{width:390,height:800}]) {
   const ctx = await b.newContext({viewport: vp});
+  await ctx.addInitScript((t) => { window.__TIER = t; }, TIER);
   await ctx.addInitScript(() => localStorage.setItem('towerFusion.save.v2', JSON.stringify({gems:5000, tuto:true, seenHow:true,
     towers:{rapide:1,explosive:1,ralentissante:1,electrique:1,laser:1,poison:1,sniper:1,feu:1},
     up:{}, worlds:Object.fromEntries(['prairie','desert','glacier','volcan','jungle','plage','cirque','marais','savane'].map(k=>[k,{stars:3,best:1}]))})));
@@ -19,7 +21,7 @@ const { chromium } = require('playwright');
     const res = await p.evaluate(async (w) => {
       const TF = TowerFusion; const C = TF.CONFIG;
       try {
-      TF.startRun(w);
+      TF.startRun(w, null, false, window.__TIER || 0);
       document.querySelectorAll('.screen').forEach(s=>s.hidden=true);
       let S = TF.state; S.paused=false;
       const types = Object.keys(C.towers).filter(t => TowerFusion.SAVE().towers[t] && !(S.rules.ban||[]).includes?.(t));

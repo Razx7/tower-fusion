@@ -30,8 +30,8 @@ const CONFIG = {
     // hp / bossHp = PV ; count = nombre d'ennemis par vague ; speed = vitesse ; armorMul = × armure ; armorAdd = armure en plus (× hp du palier) ;
     // gold = or gagné ; lives = vies ; gems = gemmes de fin de partie (pas multiplié par la base)
     { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    bossHp: 1,    count: 1,    speed: 1,    armorMul: 1, armorAdd: 1,    lives: 1,   gold: 1,   gems: 1 },
-    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, bossHp: 1.45, count: 1.25, speed: 1.08, armorMul: 1, armorAdd: 1.45, lives: 0.8, gold: 1.1, gems: 1.6 },
-    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  bossHp: 2.2,  count: 1.6,  speed: 1.16, armorMul: 1, armorAdd: 2.2,  lives: 0.5, gold: 1.2, gems: 3 },
+    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.2,  bossHp: 1.2,  count: 1.1,  speed: 1.04, armorMul: 1, armorAdd: 1.2, lives: 0.9,  gold: 1.15, gems: 1.6 },
+    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 1.4,  bossHp: 1.4,  count: 1.2,  speed: 1.08, armorMul: 1, armorAdd: 1.4, lives: 0.75, gold: 1.3,  gems: 3 },
   ],
 
   towers: {
@@ -297,6 +297,35 @@ const CONFIG = {
     { id: 'arsenal',rarity: 'epique', tag: 'arme',   name: 'Arsenal complet',   desc: '+15 % de dégâts et +10 % de portée',     mods: { dmg: 0.15, range: 0.1 } },
     { id: 'sanct', rarity: 'epique',  tag: 'soin',   name: 'Sanctuaire',        desc: '+1 vie à la fin de chaque vague',        mods: { regen: 1 } },
     { id: 'elem',  rarity: 'epique',  tag: 'foudre', name: 'Maître des éléments', desc: 'Foudre : +3 rebonds. Glace : +60 % de durée', mods: { 'foudre.chain': 3, 'ralentissante.time': 0.6 } },
+    // Cartes liées à une tour : elles ne sont proposées que si cette tour est dans le deck (voir offerCards)
+    { id: 'lunette', rarity: 'commune', tag: 'arme', name: 'Lunette réglée',   desc: 'Sniper : +20 % de dégâts',               mods: { 'sniper.dmg': 0.2 } },
+    { id: 'munit', rarity: 'commune', tag: 'arme',   name: 'Munitions lourdes', desc: 'Gatling : +15 % de dégâts, +6 % de portée', mods: { 'rapide.dmg': 0.15, 'rapide.range': 0.06 } },
+    { id: 'braise', rarity: 'commune', tag: 'arme',  name: 'Braises vives',     desc: 'Lance-flammes : +20 % de dégâts',        mods: { 'flamme.dmg': 0.2, 'flamme.dps': 0.2 } },
+    { id: 'brasier', rarity: 'rare',   tag: 'arme',  name: 'Brasier ardent',    desc: 'Lance-flammes : +40 % de dégâts, +10 % de portée', mods: { 'flamme.dmg': 0.4, 'flamme.dps': 0.4, 'flamme.range': 0.1 } },
+    { id: 'secousse', rarity: 'commune', tag: 'arme', name: 'Secousse',         desc: 'Séisme : +20 % de dégâts, +8 % de portée', mods: { 'seisme.dmg': 0.2, 'seisme.range': 0.08 } },
+    { id: 'faille', rarity: 'rare',    tag: 'arme',  name: 'Grande faille',     desc: 'Séisme : +45 % de dégâts, +15 % de cadence', mods: { 'seisme.dmg': 0.45, 'seisme.rate': 0.15 } },
+    { id: 'lentille', rarity: 'commune', tag: 'arme', name: 'Lentille polie',   desc: 'Laser : +25 % de dégâts',                mods: { 'laser.dmg': 0.25 } },
+    { id: 'prisme', rarity: 'rare',    tag: 'arme',  name: 'Prisme parfait',    desc: 'Laser : +30 % de dégâts, +20 % de cadence', mods: { 'laser.dmg': 0.3, 'laser.rate': 0.2 } },
+    { id: 'lames', rarity: 'commune',  tag: 'arme',  name: 'Lames affûtées',    desc: 'Éventail : +20 % de dégâts',             mods: { 'eventail.dmg': 0.2 } },
+    { id: 'acier', rarity: 'rare',     tag: 'arme',  name: 'Tempête d\'acier',  desc: 'Éventail : +35 % de dégâts, +10 % de portée', mods: { 'eventail.dmg': 0.35, 'eventail.range': 0.1 } },
+    { id: 'noyau', rarity: 'commune',  tag: 'arme',  name: 'Noyau dense',       desc: 'Gravité : +25 % de dégâts',              mods: { 'gravite.dmg': 0.25 } },
+    { id: 'trounoir', rarity: 'rare',  tag: 'arme',  name: 'Trou noir',         desc: 'Gravité : +30 % de dégâts, +15 % de portée', mods: { 'gravite.dmg': 0.3, 'gravite.range': 0.15 } },
+    { id: 'veine', rarity: 'commune',  tag: 'or',    name: 'Veine riche',       desc: 'Mine d\'or : +25 % d\'or produit',       mods: { 'mine.income': 0.25 } },
+    { id: 'filon', rarity: 'rare',     tag: 'or',    name: 'Filon d\'or',       desc: 'Mine d\'or : +60 % d\'or produit',       mods: { 'mine.income': 0.6 } },
+    { id: 'gravure', rarity: 'commune', tag: 'vue',  name: 'Gravures sacrées',  desc: 'Totem : +20 % d\'effet, +10 % de portée', mods: { 'totem.aura': 0.2, 'totem.range': 0.1 } },
+    { id: 'esprit', rarity: 'rare',    tag: 'vue',   name: 'Esprit ancien',     desc: 'Totem : +45 % d\'effet, +15 % de portée', mods: { 'totem.aura': 0.45, 'totem.range': 0.15 } },
+    { id: 'mailles', rarity: 'commune', tag: 'arme', name: 'Mailles serrées',   desc: 'Filet : +25 % de dégâts',                mods: { 'filet.dmg': 0.25 } },
+    { id: 'royal', rarity: 'rare',     tag: 'arme',  name: 'Filet royal',       desc: 'Filet : +40 % de dégâts, +20 % de cadence', mods: { 'filet.dmg': 0.4, 'filet.rate': 0.2 } },
+    { id: 'gresil', rarity: 'commune', tag: 'arme',  name: 'Grêlons durcis',    desc: 'Grêle : +20 % de dégâts',                mods: { 'grele.dmg': 0.2 } },
+    { id: 'orage', rarity: 'rare',     tag: 'arme',  name: 'Orage de glace',    desc: 'Grêle : +30 % de dégâts, +20 % de cadence', mods: { 'grele.dmg': 0.3, 'grele.rate': 0.2 } },
+    { id: 'pression', rarity: 'commune', tag: 'arme', name: 'Pression souterraine', desc: 'Geyser : +20 % de dégâts',         mods: { 'geyser.dmg': 0.2, 'geyser.dps': 0.2 } },
+    { id: 'eruption', rarity: 'rare',  tag: 'arme',  name: 'Éruption',          desc: 'Geyser : +40 % de dégâts, +10 % de portée', mods: { 'geyser.dmg': 0.4, 'geyser.dps': 0.4, 'geyser.range': 0.1 } },
+    { id: 'goudr', rarity: 'commune',  tag: 'arme',  name: 'Goudron épais',     desc: 'Goudron : +25 % de dégâts',              mods: { 'goudron.dmg': 0.25, 'goudron.dps': 0.25 } },
+    { id: 'maree', rarity: 'rare',     tag: 'arme',  name: 'Marée noire',       desc: 'Goudron : +45 % de dégâts, +12 % de portée', mods: { 'goudron.dmg': 0.45, 'goudron.dps': 0.45, 'goudron.range': 0.12 } },
+    // Cartes des hybrides : proposées seulement si une fusion hybride est possible avec le deck
+    { id: 'alchimie', rarity: 'commune', tag: 'arme', name: 'Alchimie',         desc: 'Hybrides : +15 % de dégâts',             mods: { 'hybrid.dmg': 0.15 } },
+    { id: 'pierre', rarity: 'rare',    tag: 'arme',  name: 'Pierre philosophale', desc: 'Hybrides : +35 % de dégâts, +10 % de portée', mods: { 'hybrid.dmg': 0.35, 'hybrid.range': 0.1 } },
+    { id: 'fusionp', rarity: 'epique', tag: 'arme',  name: 'Fusion parfaite',   desc: 'Hybrides : +60 % de dégâts, +20 % de cadence', mods: { 'hybrid.dmg': 0.6, 'hybrid.rate': 0.2 } },
   ],
   // Combos : n cartes de la même famille activent un bonus de plus
   synergies: {
