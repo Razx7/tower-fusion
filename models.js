@@ -172,14 +172,10 @@ function drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, me
   const p = { u, level, angle, time, fk, ph, col, trim };
   const head = TOWER_HEADS[type];
   if (head) head(c, p);
-  if (hyb) {                                                   // gemme d'hybride à la place des étoiles
-    const gy = H + ry + 3 * u, gs = 6 * u;
-    c.beginPath(); c.moveTo(0, gy - gs); c.lineTo(gs * 0.9, gy); c.lineTo(0, gy + gs); c.lineTo(-gs * 0.9, gy); c.closePath();
-    inked(c, rainbow(time), 1.5 * u);
-    c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.moveTo(0, gy - gs * 0.7); c.lineTo(gs * 0.35, gy - gs * 0.1); c.lineTo(-gs * 0.3, gy - gs * 0.1); c.closePath(); c.fill();
-  } else for (let i = 0, ns = level + EXTRA_STARS - (CONFIG.hybrids[type] ? 2 : 0); i < ns; i++) {   // étoiles de niveau (hybride : niveau 3/4/5 = 1/2/3 étoiles)
-    c.fillStyle = level >= 4 ? rainbow(time, i * 40) : '#ffcb3d'; c.strokeStyle = INK; c.lineWidth = 1.3 * u;
-    star(c, (i - (ns - 1) / 2) * 9 * u, H + ry + 3.5 * u, 4.6 * u); c.fill(); c.stroke();
+  // Étoiles de niveau : tours de base 1 à 5 (dorées puis arc-en-ciel) ; hybrides 1 à 3 (niveau 3/4/5), toujours arc-en-ciel
+  for (let i = 0, ns = level + EXTRA_STARS - (hyb ? 2 : 0); i < ns; i++) {
+    c.fillStyle = hyb || level >= 4 ? rainbow(time, i * 40) : '#ffcb3d'; c.strokeStyle = INK; c.lineWidth = 1.3 * u;
+    star(c, (i - (ns - 1) / 2) * (hyb ? 11 : 9) * u, H + ry + 3.5 * u, (hyb ? 5.4 : 4.6) * u); c.fill(); c.stroke();
   }
   if (stunned) {
     c.fillStyle = 'rgba(255,100,30,0.35)'; c.beginPath(); c.ellipse(0, 0, R, ry + H / 2, 0, 0, 6.283); c.fill();

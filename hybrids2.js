@@ -63,9 +63,9 @@ Object.assign(CONFIG.hybrids, {
   },
   zero: {
     name: 'Zéro absolu', a: 'gravite', b: 'ralentissante', color: '#a8e8ff', shoot: 'zero',
-    description: 'Aspire et fige tous les ennemis dans la zone.',
-    stats:  { damage: 100, rate: 1.4, range: 3.2, pull: 0.6, freeze: 0.8, slow: 0.8, slowTime: 2.5 },
-    stats5: { damage: 270, rate: 1.1, range: 3.8, pull: 1.0, freeze: 1.4, slow: 0.9, slowTime: 3.0 },
+    description: 'Aspire, ralentit et gèle brièvement tous les ennemis de la zone.',
+    stats:  { damage: 100, rate: 1.4, range: 3.2, pull: 0.15, freeze: 0.25, slow: 0.45, slowTime: 1.5 },     // équilibré : les ennemis avancent encore (~1/3 de leur vitesse)
+    stats5: { damage: 270, rate: 1.1, range: 3.8, pull: 0.2, freeze: 0.3, slow: 0.45, slowTime: 1.5 },
   },
   veuve: {
     name: 'Veuve noire', a: 'filet', b: 'poison', color: '#9a5ad0', shoot: 'veuve',
