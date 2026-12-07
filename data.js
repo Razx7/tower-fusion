@@ -24,6 +24,8 @@ const CONFIG = {
   // hp : vie des ennemis (boss compris) · count : nombre d'ennemis · speed : vitesse · lives : vies · gold : or par ennemi · gems : gemmes gagnées
   // Difficulté de base (mode Normal) : 2,45 × plus dur qu'à l'origine (3,5 × − 30 %). Pour régler le jeu, changer ces valeurs :
   // Difficile et Cauchemar suivent automatiquement (ils sont des multiples de cette base).
+  // Durcissement par vague (en plus des PV du monde) : +vitesse et +armure à chaque vague, plafonnés
+  waveScale: { speed: 0.012, speedMax: 0.3, armor: 0.25, armorMax: 7 },
   difficulty: { hp: 2.57, bossHp: 3.09, count: 2.16, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 1.5 },
   tiers: [
     // Chaque palier est un MULTIPLE de la difficulté de base (CONFIG.difficulty, appliquée après la définition de CONFIG) :

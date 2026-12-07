@@ -190,6 +190,7 @@ function spawnEnemy(type, opts) {
     wobble: Math.random() * 6, abCd: def.boss ? 6 : 0, rage: false,
   };
   e.maxShield = e.shield; e.born = S.time;
+  if (!def.boss && !S.demo && !(S.tuto)) { const w = CONFIG.waveScale, n = Math.max(0, S.wave - 1); e.waveSpeed = 1 + Math.min(w.speedMax, w.speed * n); e.waveArmor = Math.min(w.armorMax, w.armor * n); }   // les ennemis se durcissent de vague en vague
   placeEnemy(e);
   S.enemies.push(e);
   return e;
@@ -325,7 +326,7 @@ function update(dt) {
   for (const e of S.enemies) {
     if (e.dead) continue;
     const frozen = e.frozenUntil > S.time;
-    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1) * S.T.speed;
+    let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1) * S.T.speed * (e.waveSpeed || 1);
     if (!frozen && e.slowUntil > S.time) sp *= 1 - e.slowAmt * (1 - e.def.slowResist);
     if (e.rage) sp *= 1.7;
     e.dist += sp * dt;
@@ -652,7 +653,7 @@ function hurt(e, amount, o) {
   o = o || {};
   let d = amount;
   if (!o.dot) {
-    const ea = e.def.armor * S.T.armorMul + S.T.armorAdd, armor = o.pierce ? ea * 0.25 : ea;       // armure du palier de difficulté comprise
+    const ea = e.def.armor * S.T.armorMul + S.T.armorAdd + (e.waveArmor || 0), armor = o.pierce ? ea * 0.25 : ea;       // armure du palier de difficulté comprise
     d = Math.max(amount * 0.25, amount - armor);
     if (e.shield > 0) { const a = Math.min(e.shield, d); e.shield -= a; d -= a; e.shieldHit = S.time; }
     e.hitFlash = 0.08;
