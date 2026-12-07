@@ -290,7 +290,7 @@ const SFX = (() => {
       },
     };
     // Gain d'équilibrage de chaque bruitage (mesuré avec tools/audio-test.js) : chaque son a sa propre porte, envoi de réverbération compris
-    const GAIN = { click: 2.8, hover: 4, open: 3.5, close: 3.5, rapide: 2.0, pop: 2.0, ice: 2.4, zap: 2.0, poison: 1.8, coin: 2.0, place: 2.0, error: 1.5, boom: 1.2, spell: 1.5, hurt: 1.5, gem: 1.5,
+    const GAIN = { click: 2.8, hover: 4, open: 3.5, close: 3.5, rapide: 0.8, pop: 0.8, ice: 0.96, zap: 0.8, poison: 0.72, snipe: 0.4, coin: 2.0, place: 2.0, error: 1.5, boom: 0.48, spell: 1.5, hurt: 1.5, gem: 1.5,
       wave: 1.4, clear: 1.4, merge: 1.6, combo: 1.5, star: 1.6, levelup: 1.5, boss: 0.75, merge4: 0.95, hybrid: 0.9, win: 0.8, lose: 0.75, jackpot: 1.1 };
     const sounds = {};
     for (const name of Object.keys(SOUNDS)) sounds[name] = (t) => {
