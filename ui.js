@@ -561,7 +561,8 @@ function renderPrep() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tcard' + (ok ? '' : ' locked') + (prepTier === t ? ' on' : '');
     b.style.setProperty('--tc', T.color);
-    const bonus = t ? 'PV ×' + T.hp + (T.bossHp !== T.hp ? ' (boss ×' + T.bossHp + ')' : '') + ' · nombre ×' + T.count + (T.speed >= 1.2 ? ' · vitesse +' + Math.round((T.speed - 1) * 100) + ' %' : '') + (T.armorAdd ? ' · armure renforcée' : '') + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Les règles de base';
+    const rel = (k) => String(Math.round(T[k] / CONFIG.tiers[0][k] * 100) / 100).replace('.', ','), N = CONFIG.tiers[0];
+    const bonus = t ? 'par rapport au Normal : PV ×' + rel('hp') + ' · nombre ×' + rel('count') + ' · vitesse ×' + rel('speed') + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Difficulté de base : PV ×' + String(CONFIG.difficulty.hp).replace('.', ',') + ', ennemis ×' + String(CONFIG.difficulty.count).replace('.', ',') + ', boss ×' + String(CONFIG.difficulty.bossHp).replace('.', ',');
     b.innerHTML = '<b></b><small></small>';
     b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
     b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name;
@@ -858,6 +859,7 @@ function startRun(i, daily, forceTuto, tier) {
   const tuto = !daily && i === 0 && (forceTuto || (!SAVE.tuto && !SAVE.seenHow));
   newGame(i, false, daily ? { daily, seed: daily.seed } : { tier: CUR_TIER });
   S.deck = (daily || tuto) ? null : getDeck(); refreshShop();
+  if (tuto) S.T = CONFIG.neutralTier;                 // le tutoriel garde la difficulté d'origine
   if (CUR_TIER) toast('Mode ' + CONFIG.tiers[CUR_TIER].name + ' : ennemis plus nombreux et plus résistants', 'warn');
   const tb = $('tier-badge'); tb.hidden = !CUR_TIER; if (CUR_TIER) { tb.textContent = CONFIG.tiers[CUR_TIER].name; tb.style.background = CONFIG.tiers[CUR_TIER].color; }
   resize(); buildBackground();

@@ -68,7 +68,7 @@ function newGame(worldIdx, demo, opts) {
   applyLayout(computeLayout());
   setWorld(worldIdx);
   const rules = opts.daily ? opts.daily.rule : {};
-  const tier = opts.daily || demo ? 0 : (opts.tier || 0), T = CONFIG.tiers[tier];
+  const tier = opts.daily || demo ? 0 : (opts.tier || 0), T = demo ? CONFIG.neutralTier : CONFIG.tiers[tier];
   const lives = Math.max(1, Math.round((CONFIG.startLives + upBonus('lives')) * (rules.livesMul || 1) * T.lives));
   S = {
     mode: demo ? 'menu' : 'build', demo: !!demo,

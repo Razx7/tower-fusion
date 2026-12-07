@@ -22,13 +22,16 @@ const CONFIG = {
   scorePerLifeAtVictory: 50,
   // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
   // hp : vie des ennemis (boss compris) · count : nombre d'ennemis · speed : vitesse · lives : vies · gold : or par ennemi · gems : gemmes gagnées
+  // Difficulté de base (mode Normal) : 3,5 × plus dur qu'à l'origine. Pour régler le jeu, changer ces valeurs :
+  // Difficile et Cauchemar suivent automatiquement (ils sont des multiples de cette base).
+  difficulty: { hp: 3.5, bossHp: 4.2, count: 2.8, speed: 1.35, armorMul: 1.5, armorAdd: 3, gold: 1.5 },
   tiers: [
-    // Réglages de difficulté : hp = PV des ennemis, bossHp = PV des boss (sinon hp), count = nombre d'ennemis par vague,
-    // speed = vitesse, armorMul / armorAdd = armure (armure × armorMul + armorAdd), lives = vies, gold / gems = récompenses
-    { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    bossHp: 1,   count: 1,   speed: 1,    armorMul: 1,   armorAdd: 0, lives: 1,   gold: 1,    gems: 1 },
-    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, bossHp: 1.45, count: 1.25, speed: 1.08, armorMul: 1, armorAdd: 0, lives: 0.8, gold: 1.1,  gems: 1.6 },
-    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  bossHp: 2.2, count: 1.6, speed: 1.16, armorMul: 1,   armorAdd: 0, lives: 0.5, gold: 1.2,  gems: 3 },
-    { id: 3, name: 'Chaos ×2,5', color: '#b05cff', hp: 2.5, bossHp: 3,   count: 2,   speed: 1.25, armorMul: 1.5, armorAdd: 2, lives: 0.5, gold: 1.35, gems: 4.5 },
+    // Chaque palier est un MULTIPLE de la difficulté de base (CONFIG.difficulty, appliquée après la définition de CONFIG) :
+    // hp / bossHp = PV ; count = nombre d'ennemis par vague ; speed = vitesse ; armorMul = × armure ; armorAdd = armure en plus (× hp du palier) ;
+    // gold = or gagné ; lives = vies ; gems = gemmes de fin de partie (pas multiplié par la base)
+    { id: 0, name: 'Normal',    color: '#6fe08a', hp: 1,    bossHp: 1,    count: 1,    speed: 1,    armorMul: 1, armorAdd: 1,    lives: 1,   gold: 1,   gems: 1 },
+    { id: 1, name: 'Difficile', color: '#ff9a3a', hp: 1.45, bossHp: 1.45, count: 1.25, speed: 1.08, armorMul: 1, armorAdd: 1.45, lives: 0.8, gold: 1.1, gems: 1.6 },
+    { id: 2, name: 'Cauchemar', color: '#ff4a6a', hp: 2.2,  bossHp: 2.2,  count: 1.6,  speed: 1.16, armorMul: 1, armorAdd: 2.2,  lives: 0.5, gold: 1.2, gems: 3 },
   ],
 
   towers: {
@@ -328,6 +331,9 @@ const CONFIG = {
   chest: { cost: 25 },
   recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
 };
+// Applique la difficulté de base à chaque palier (multiplication) ; le palier neutre sert au menu animé et au tutoriel
+CONFIG.neutralTier = { id: 0, name: 'Normal', color: '#6fe08a', hp: 1, bossHp: 1, count: 1, speed: 1, armorMul: 1, armorAdd: 0, lives: 1, gold: 1, gems: 1 };
+CONFIG.tiers.forEach((T) => { for (const k of Object.keys(CONFIG.difficulty)) T[k] *= CONFIG.difficulty[k]; });
 
 /* ---- Succès : prog(save) renvoie la valeur actuelle ---- */
 // héros possédés (hors mode test)
