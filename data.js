@@ -206,6 +206,12 @@ const CONFIG = {
     furie:      { name: 'Furie',       hp: 150, speed: 1.3, armor: 2, gold: 10, score: 38, livesCost: 2, radius: 0.29, slowResist: 0.1, gem: 0.06, cost: 3.6, enrage: 0.9 },
     mastodonte: { name: 'Mastodonte',  hp: 520, speed: 0.7, armor: 8, gold: 18, score: 60, livesCost: 3, radius: 0.38, slowResist: 0.4, gem: 0.09, cost: 7.5 },
 
+    // ---- Créatures universelles 2 (dessins : bestiary6.js) : utilisent `flying` et `shield` ----
+    farfadet:   { name: 'Farfadet',    hp: 60,  speed: 2.3, armor: 0, gold: 8,  score: 28, livesCost: 1, radius: 0.26, slowResist: 0.45, gem: 0.05, cost: 2.4 },
+    mage:       { name: 'Apprenti mage', hp: 70, speed: 1.2, armor: 0, gold: 11, score: 38, livesCost: 1, radius: 0.28, slowResist: 0.1, gem: 0.06, cost: 4.4, shield: 1.2 },
+    chouette:   { name: 'Chouette sage', hp: 100, speed: 1.7, armor: 1, gold: 11, score: 36, livesCost: 1, radius: 0.28, slowResist: 0.2, gem: 0.06, cost: 4.0, flying: true },
+    champignon: { name: 'Champignon',  hp: 280, speed: 0.8, armor: 4, gold: 13, score: 40, livesCost: 2, radius: 0.34, slowResist: 0.3, gem: 0.07, cost: 5.2 },
+
     // Boss (un par monde) — ability : pouvoir spécial
     roi:    { name: 'Roi Gelée',       boss: true, hp: 9000,  speed: 0.5,  armor: 12, gold: 150, score: 1000, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'summon' },
     scarab: { name: 'Scarabée royal',  boss: true, hp: 15000, speed: 0.55, armor: 16, gold: 220, score: 1500, livesCost: 15, radius: 0.5,  slowResist: 0.5, ability: 'carapace' },
@@ -252,63 +258,63 @@ const CONFIG = {
       blurb: 'Le royaume est calme… pour l\'instant.',
       path: [[-1, 1], [2, 1], [2, 5], [5, 5], [5, 2], [8, 2], [8, 6], [10, 6]],
       blocks: [[0, 6], [1, 3], [4, 0], [4, 7], [7, 4], [9, 0], [6, 7]],
-      roster: [['normal', 1], ['lapin', 2], ['sanglier', 4], ['essaim', 6], ['abeille', 7], ['furie', 5], ['guerisseur', 8]],
+      roster: [['normal', 1], ['lapin', 2], ['sanglier', 4], ['essaim', 6], ['abeille', 7], ['furie', 5], ['guerisseur', 8], ['farfadet', 1], ['chouette', 4], ['champignon', 5], ['mage', 7]],
     },
     {
       id: 'desert', name: 'Désert', bonusGold: 40, theme: 'sand', waves: 12, hpGrowth: 0.38, diff: 0.88, boss: 'scarab', seed: 2, gemsStar: 9,
       blurb: 'Sable brûlant, ruines et créatures du soleil.',
       path: [[-1, 6], [1, 6], [1, 1], [4, 1], [4, 5], [7, 5], [7, 2], [10, 2]],
       blocks: [[3, 3], [6, 0], [9, 5], [0, 3], [3, 7], [8, 0], [6, 3]],
-      roster: [['normal', 1], ['rapide', 1], ['scorpion', 2], ['cactus', 4], ['momie', 6], ['diviseur', 8], ['capitaine', 5], ['mastodonte', 9]],
+      roster: [['normal', 1], ['rapide', 1], ['scorpion', 2], ['cactus', 4], ['momie', 6], ['diviseur', 8], ['capitaine', 5], ['mastodonte', 9], ['farfadet', 2], ['chouette', 5], ['champignon', 6], ['mage', 8]],
     },
     {
       id: 'glacier', name: 'Glacier', bonusGold: 80, theme: 'ice', waves: 12, hpGrowth: 0.47, diff: 0.96, boss: 'yeti', seed: 3, gemsStar: 12,
       blurb: 'Un long chemin gelé, gardé par des boucliers vivants.',
       path: [[-1, 3], [1, 3], [1, 6], [3, 6], [3, 1], [6, 1], [6, 6], [8, 6], [8, 3], [10, 3]],
       blocks: [[4, 4], [0, 0], [9, 0], [7, 2], [2, 2], [5, 7], [9, 7]],
-      roster: [['normal', 1], ['pingouin', 1], ['loup', 3], ['bonhomme', 5], ['bouclier', 7], ['regen', 9], ['guerisseur', 4], ['mastodonte', 8]],
+      roster: [['normal', 1], ['pingouin', 1], ['loup', 3], ['bonhomme', 5], ['bouclier', 7], ['regen', 9], ['guerisseur', 4], ['mastodonte', 8], ['farfadet', 3], ['chouette', 6], ['champignon', 7], ['mage', 9]],
     },
     {
       id: 'volcan', name: 'Volcan', bonusGold: 120, theme: 'lava', waves: 15, hpGrowth: 0.4, diff: 1.04, boss: 'dragon', seed: 4, gemsStar: 16,
       blurb: 'La lave gronde. Le dragon dort mal.',
       path: [[-1, 4], [2, 4], [2, 1], [5, 1], [5, 6], [8, 6], [8, 1], [10, 1]],
       blocks: [[0, 0], [3, 3], [7, 3], [4, 5], [9, 3], [0, 7], [6, 0]],
-      roster: [['normal', 1], ['salamandre', 1], ['diablotin', 3], ['magmoid', 4], ['bouclier', 6], ['diviseur', 8], ['furie', 4], ['capitaine', 7]],
+      roster: [['normal', 1], ['salamandre', 1], ['diablotin', 3], ['magmoid', 4], ['bouclier', 6], ['diviseur', 8], ['furie', 4], ['capitaine', 7], ['farfadet', 1], ['chouette', 4], ['champignon', 8], ['mage', 7]],
     },
     {
       id: 'jungle', name: 'Jungle', bonusGold: 140, theme: 'jungle', waves: 15, hpGrowth: 0.45, diff: 1.12, boss: 'gorille', seed: 6, gemsStar: 18,
       blurb: 'Lianes, ruines moussues et singes farceurs.',
       path: [[-1, 5], [2, 5], [2, 1], [4, 1], [4, 6], [7, 6], [7, 3], [10, 3]],
       blocks: [[0, 2], [3, 3], [5, 3], [6, 0], [9, 5], [8, 1], [1, 7]],
-      roster: [['normal', 1], ['singe', 1], ['serpent', 2], ['perroquet', 3], ['regen', 5], ['bouclier', 7], ['diviseur', 8], ['capitaine', 4], ['guerisseur', 6]],
+      roster: [['normal', 1], ['singe', 1], ['serpent', 2], ['perroquet', 3], ['regen', 5], ['bouclier', 7], ['diviseur', 8], ['capitaine', 4], ['guerisseur', 6], ['farfadet', 2], ['chouette', 5], ['champignon', 5], ['mage', 8]],
     },
     {
       id: 'plage', name: 'Plage', bonusGold: 160, theme: 'beach', waves: 15, hpGrowth: 0.55, diff: 1.2, boss: 'kraken', seed: 7, gemsStar: 20,
       blurb: 'Sable chaud, vagues, crabes et mouettes voleuses.',
       path: [[-1, 1], [3, 1], [3, 5], [1, 5], [1, 7], [6, 7], [6, 3], [8, 3], [8, 5], [10, 5]],
       blocks: [[5, 1], [0, 3], [4, 4], [9, 1], [7, 6], [2, 3], [9, 7]],
-      roster: [['normal', 1], ['mouette', 1], ['crabe', 3], ['tortue', 5], ['diviseur', 7], ['bouclier', 8], ['furie', 4], ['guerisseur', 6]],
+      roster: [['normal', 1], ['mouette', 1], ['crabe', 3], ['tortue', 5], ['diviseur', 7], ['bouclier', 8], ['furie', 4], ['guerisseur', 6], ['farfadet', 3], ['chouette', 6], ['champignon', 6], ['mage', 9]],
     },
     {
       id: 'cirque', name: 'Cirque', bonusGold: 180, theme: 'circus', waves: 18, hpGrowth: 0.55, diff: 1.28, boss: 'loyal', seed: 8, gemsStar: 22,
       blurb: 'Le spectacle commence : clowns, jongleurs et tours de magie.',
       path: [[-1, 3], [1, 3], [1, 0], [3, 0], [3, 6], [5, 6], [5, 2], [8, 2], [8, 5], [10, 5]],
       blocks: [[0, 6], [2, 4], [4, 4], [6, 4], [7, 0], [9, 3], [6, 7]],
-      roster: [['normal', 1], ['clown', 1], ['jongleur', 3], ['ballon', 3], ['essaim', 5], ['bouclier', 6], ['capitaine', 4], ['furie', 6]],
+      roster: [['normal', 1], ['clown', 1], ['jongleur', 3], ['ballon', 3], ['essaim', 5], ['bouclier', 6], ['capitaine', 4], ['furie', 6], ['farfadet', 1], ['chouette', 4], ['champignon', 7], ['mage', 7]],
     },
     {
       id: 'marais', name: 'Marécage', bonusGold: 200, theme: 'swamp', waves: 18, hpGrowth: 0.52, diff: 1.36, boss: 'hydre', seed: 9, gemsStar: 24,
       blurb: 'Brume, eaux croupies et créatures qui se régénèrent.',
       path: [[-1, 6], [2, 6], [2, 2], [5, 2], [5, 5], [7, 5], [7, 1], [10, 1]],
       blocks: [[0, 3], [3, 4], [4, 0], [6, 7], [9, 4], [8, 3], [3, 7]],
-      roster: [['normal', 1], ['grenouille', 1], ['crapaud', 3], ['feufollet', 4], ['diviseur', 7], ['resistant', 9], ['guerisseur', 5], ['mastodonte', 8]],
+      roster: [['normal', 1], ['grenouille', 1], ['crapaud', 3], ['feufollet', 4], ['diviseur', 7], ['resistant', 9], ['guerisseur', 5], ['mastodonte', 8], ['farfadet', 2], ['chouette', 5], ['champignon', 8], ['mage', 8]],
     },
     {
       id: 'savane', name: 'Savane', bonusGold: 220, theme: 'savanna', waves: 20, hpGrowth: 0.51, diff: 1.44, boss: 'lion', seed: 10, gemsStar: 26,
       blurb: 'Herbes dorées, baobabs et prédateurs à crinière.',
       path: [[-1, 6], [1, 6], [1, 2], [3, 2], [3, 5], [6, 5], [6, 1], [8, 1], [8, 4], [10, 4]],
       blocks: [[4, 1], [2, 0], [5, 3], [7, 3], [9, 2], [0, 4], [4, 7], [9, 7]],
-      roster: [['normal', 1], ['hyene', 1], ['rhino', 3], ['vautour', 4], ['bouclier', 5], ['regen', 6], ['diviseur', 9], ['furie', 3], ['capitaine', 5], ['mastodonte', 8]],
+      roster: [['normal', 1], ['hyene', 1], ['rhino', 3], ['vautour', 4], ['bouclier', 5], ['regen', 6], ['diviseur', 9], ['furie', 3], ['capitaine', 5], ['mastodonte', 8], ['farfadet', 3], ['chouette', 6], ['champignon', 5], ['mage', 9]],
     },
     {
       id: 'ciel', name: 'Cité des Nuages', bonusGold: 240, theme: 'sky', waves: 22, hpGrowth: 0.5, diff: 1.52, boss: 'griffon', seed: 9, gemsStar: 24,
@@ -316,7 +322,7 @@ const CONFIG = {
       path: [[-1, 6], [2, 6], [2, 2], [5, 2], [5, 5], [7, 5], [7, 1], [10, 1]],
       path2: [[-1, 7], [7, 7], [7, 5]],   // 2e entrée : rejoint le chemin principal en (7,5)
       blocks: [[0, 3], [3, 4], [4, 0], [6, 3], [8, 3], [9, 6], [1, 1]],
-      roster: [['normal', 1], ['sylphe', 1], ['harpie', 2], ['nuage', 3], ['gargouille', 4], ['vautour', 5], ['bouclier', 6], ['essaim', 7], ['ballon', 8], ['guerisseur', 5], ['capitaine', 6]],
+      roster: [['normal', 1], ['sylphe', 1], ['harpie', 2], ['nuage', 3], ['gargouille', 4], ['vautour', 5], ['bouclier', 6], ['essaim', 7], ['ballon', 8], ['guerisseur', 5], ['capitaine', 6], ['farfadet', 1], ['chouette', 4], ['champignon', 6], ['mage', 7]],
     },
     {
       id: 'crypte', name: 'Cimetière', bonusGold: 260, theme: 'crypt', waves: 24, hpGrowth: 0.5, diff: 1.6, boss: 'faucheuse', seed: 10, gemsStar: 26,
@@ -324,7 +330,7 @@ const CONFIG = {
       path: [[-1, 1], [1, 1], [1, 5], [3, 5], [3, 2], [6, 2], [6, 6], [8, 6], [8, 3], [10, 3]],
       path2: [[-1, 7], [6, 7], [6, 6]],
       blocks: [[0, 3], [2, 3], [4, 4], [5, 0], [7, 4], [9, 1], [9, 5]],
-      roster: [['normal', 1], ['squelette', 1], ['zombie', 2], ['spectre', 3], ['vampire', 4], ['citrouille', 5], ['feufollet', 6], ['resistant', 7], ['diviseur', 8], ['furie', 3], ['guerisseur', 6], ['mastodonte', 9]],
+      roster: [['normal', 1], ['squelette', 1], ['zombie', 2], ['spectre', 3], ['vampire', 4], ['citrouille', 5], ['feufollet', 6], ['resistant', 7], ['diviseur', 8], ['furie', 3], ['guerisseur', 6], ['mastodonte', 9], ['farfadet', 2], ['chouette', 5], ['champignon', 7], ['mage', 8]],
     },
     {
       id: 'cristal', name: 'Cavernes de Cristal', bonusGold: 280, theme: 'crystal', waves: 26, hpGrowth: 0.5, diff: 1.68, boss: 'colosse', seed: 11, gemsStar: 28,
@@ -332,14 +338,14 @@ const CONFIG = {
       path: [[-1, 4], [2, 4], [2, 1], [4, 1], [4, 6], [6, 6], [6, 2], [8, 2], [8, 5], [10, 5]],
       path2: [[-1, 0], [2, 0], [2, 1]],
       blocks: [[0, 1], [1, 6], [3, 3], [5, 4], [7, 0], [7, 7], [9, 3]],
-      roster: [['normal', 1], ['mineur', 1], ['prisme', 2], ['araignee', 3], ['cristal', 4], ['ver', 5], ['orbe', 6], ['bouclier', 7], ['essaim', 8], ['diviseur', 9], ['capitaine', 5], ['furie', 7]],
+      roster: [['normal', 1], ['mineur', 1], ['prisme', 2], ['araignee', 3], ['cristal', 4], ['ver', 5], ['orbe', 6], ['bouclier', 7], ['essaim', 8], ['diviseur', 9], ['capitaine', 5], ['furie', 7], ['farfadet', 3], ['chouette', 6], ['champignon', 8], ['mage', 9]],
     },
     {
       id: 'vide', name: 'Le Vide', bonusGold: 120, theme: 'void', waves: Infinity, hpGrowth: 0.34, diff: 1.5, boss: 'voidlord', seed: 5, gemsStar: 0,
       blurb: 'Mode infini : tiens le plus longtemps possible.',
       path: [[-1, 2], [2, 2], [2, 6], [4, 6], [4, 1], [6, 1], [6, 6], [8, 6], [8, 3], [10, 3]],
       blocks: [[0, 5], [3, 3], [5, 4], [7, 2], [9, 6], [1, 0]],
-      roster: [['normal', 1], ['rapide', 1], ['cristal', 2], ['spectre', 3], ['orbe', 4], ['regen', 5], ['diviseur', 6], ['essaim', 6], ['furie', 3], ['guerisseur', 4], ['capitaine', 6], ['mastodonte', 8]],
+      roster: [['normal', 1], ['rapide', 1], ['cristal', 2], ['spectre', 3], ['orbe', 4], ['regen', 5], ['diviseur', 6], ['essaim', 6], ['furie', 3], ['guerisseur', 4], ['capitaine', 6], ['mastodonte', 8], ['farfadet', 1], ['chouette', 4], ['champignon', 5], ['mage', 7]],
     },
   ],
 
@@ -477,6 +483,12 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08f', date: '8 déc. 2026', tag: 'Nouveau', title: 'Quatre nouvelles créatures avec une vraie personnalité',
+    items: ['Le Farfadet est un farceur très rapide qui jongle avec une pièce volée.',
+      'L’Apprenti mage se cache dans une bulle de protection : crève-la pour l’atteindre.',
+      'La Chouette sage vole au-dessus des chemins, lunettes sur le nez.',
+      'Le Champignon est un gros dormeur lent et résistant qui lâche des spores.',
+      'Les Soigneur, Capitaine, Furie et Mastodonte ont aussi été redessinés, en style vinyle animé.'] },
   { id: '2026-12-08e', date: '8 déc. 2026', tag: 'Nouveau', title: 'Quatre nouveaux monstres sur toutes les cartes',
     items: ['Le Soigneur soigne les ennemis autour de lui : un anneau vert t’avertit, sors-le en priorité.',
       'Le Capitaine rend les ennemis proches 30 % plus rapides grâce à sa bannière.',
