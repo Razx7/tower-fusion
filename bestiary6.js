@@ -14,7 +14,7 @@ Object.assign(ENEMY_ART, {
     const tongue = Math.sin(T * 2.4 + p.ph) > 0.2 || p.hit > 0.3;
     c.save(); c.translate(0, -hop * r * 0.22 - bz2Bob(p, 0.03)); c.scale(f, 1);
     // traînée de paillettes
-    if (!bzLite() && !p.frozen) for (let i = 0; i < 5; i++) { const t = (T * 1.4 + i / 5) % 1; c.globalAlpha = (1 - t) * 0.8; circle(c, -r * (0.5 + t * 1.3), r * 0.5 - Math.sin(t * 6 + i) * r * 0.2, r * (0.07 - t * 0.04)); c.fillStyle = i % 2 ? '#b8ffb0' : gold; c.fill(); } c.globalAlpha = 1;
+    if (!bzLite() && !p.frozen) for (let i = 0; i < 5; i++) { const t = (T * 1.4 + i / 5) % 1; c.globalAlpha = (1 - t) * 0.8; circle(c, -r * (0.5 + t * 1.3), r * 0.5 - Math.sin(t * 6 + i) * r * 0.2, r * (0.07 - t * 0.04)); c.fillStyle = ['#b8ffb0', gold, '#ffb0e0', '#b0e0ff', '#ffd0a0'][i]; c.fill(); } c.globalAlpha = 1;
     // jambes qui galopent
     for (const [x, s] of [[-0.18, sw], [0.2, -sw]]) { bz3Limb(c, r * x, r * 0.45, r * x + s * r * 0.3, r * 0.88 - Math.max(0, -s) * r * 0.12, r * 0.18, p.k('#5a3a22'), lw); c.beginPath(); c.ellipse(r * x + s * r * 0.3 + r * 0.1, r * 0.92 - Math.max(0, -s) * r * 0.12, r * 0.2, r * 0.09, 0, 0, TAU); inked(c, '#2a1a10', lw * 0.6); }
     // veste verte à boutons, ceinture
@@ -32,7 +32,7 @@ Object.assign(ENEMY_ART, {
     bzBody(c, () => { c.beginPath(); c.arc(0, -r * 0.6, r * 0.5, 0, TAU); }, p.k('#ffd9b0'), 0, -r * 0.6, r * 0.5, lw);
     // barbe rousse en collier
     c.beginPath(); c.moveTo(-r * 0.46, -r * 0.45); c.quadraticCurveTo(0, r * 0.1, r * 0.46, -r * 0.45); c.quadraticCurveTo(r * 0.2, -r * 0.3, 0, -r * 0.34); c.quadraticCurveTo(-r * 0.2, -r * 0.3, -r * 0.46, -r * 0.45); c.closePath(); inked(c, p.k('#e0742a'), lw * 0.7);
-    bz3Eye(c, p, -r * 0.17, -r * 0.62, r * 0.13, '#2a8a3a', 0.2); bz3Eye(c, p, r * 0.2, -r * 0.62, r * 0.13, '#2a8a3a', -0.2);
+    bz3Eye(c, p, -r * 0.17, -r * 0.62, r * 0.16, '#2a8a3a', 0.2); bz3Eye(c, p, r * 0.2, -r * 0.62, r * 0.16, '#2a8a3a', -0.2);
     bzBrow(c, -r * 0.17, -r * 0.8, r * 0.12, 0.3, lw); bzBrow(c, r * 0.2, -r * 0.82, r * 0.12, -0.5, lw);   // un sourcil moqueur
     bzBlush(c, -r * 0.32, -r * 0.48, r * 0.1); bzBlush(c, r * 0.34, -r * 0.48, r * 0.1);
     c.beginPath(); c.moveTo(-r * 0.15, -r * 0.4); c.quadraticCurveTo(r * 0.05, -r * 0.3, r * 0.25, -r * 0.44); c.lineWidth = lw * 0.8; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke();
@@ -65,7 +65,7 @@ Object.assign(ENEMY_ART, {
     bzBody(c, () => { c.beginPath(); c.arc(0, -r * 0.6, r * 0.46, 0, TAU); }, p.k('#ffd9b0'), 0, -r * 0.6, r * 0.46, lw);
     circle(c, r * 0.04, -r * 0.46, r * 0.08); inked(c, p.k('#f2b890'), lw * 0.5);
     for (const sd of [-1, 1]) { circle(c, sd * r * 0.2, -r * 0.62, r * 0.17); c.fillStyle = '#ffffffcc'; c.fill(); c.lineWidth = lw * 0.7; c.strokeStyle = '#a0683a'; c.stroke(); }
-    bz3Eye(c, p, -r * 0.2, -r * 0.62, scared ? r * 0.14 : r * 0.1, '#3a5aa0', 0); bz3Eye(c, p, r * 0.2, -r * 0.62, scared ? r * 0.14 : r * 0.1, '#3a5aa0', 0);
+    bz3Eye(c, p, -r * 0.2, -r * 0.62, scared ? r * 0.16 : r * 0.13, '#3a5aa0', 0); bz3Eye(c, p, r * 0.2, -r * 0.62, scared ? r * 0.16 : r * 0.13, '#3a5aa0', 0);
     bzBrow(c, -r * 0.2, -r * 0.84, r * 0.11, scared ? -0.35 : 0.1, lw); bzBrow(c, r * 0.2, -r * 0.84, r * 0.11, scared ? 0.35 : -0.1, lw);
     if (scared) { c.beginPath(); c.ellipse(r * 0.02, -r * 0.3, r * 0.07, r * 0.09, 0, 0, TAU); c.fillStyle = '#52142c'; c.fill(); } else { c.beginPath(); c.moveTo(-r * 0.1, -r * 0.3); c.quadraticCurveTo(0, -r * 0.34, r * 0.12, -r * 0.3); c.lineWidth = lw * 0.7; c.strokeStyle = BZ3INK; c.stroke(); }
     if (!p.frozen) { const tx = r * 0.5, ty = -r * 0.78 + ((T * 0.8) % 1) * r * 0.3; c.globalAlpha = 1 - ((T * 0.8) % 1); c.beginPath(); c.ellipse(tx, ty, r * 0.05, r * 0.08, 0, 0, TAU); c.fillStyle = '#8fd8ff'; c.fill(); c.globalAlpha = 1; }   // goutte de sueur
@@ -73,6 +73,10 @@ Object.assign(ENEMY_ART, {
     c.save(); c.translate(0, -r * 0.92); c.rotate(-0.12 + sw * 0.04); c.beginPath(); c.moveTo(-r * 0.7, r * 0.05); c.quadraticCurveTo(-r * 0.3, -r * 0.05, -r * 0.25, -r * 0.7); c.quadraticCurveTo(-r * 0.2, -r * 1.1, -r * 0.5 + sw * r * 0.05, -r * 1.35); c.quadraticCurveTo(r * 0.3, -r * 0.9, r * 0.28, -r * 0.55); c.quadraticCurveTo(r * 0.3, -r * 0.05, r * 0.7, r * 0.05); c.quadraticCurveTo(0, r * 0.2, -r * 0.7, r * 0.05); c.closePath(); inked(c, shade(col, -0.2), lw);
     c.beginPath(); c.rect(-r * 0.3, -r * 0.18, r * 0.6, r * 0.12); c.fillStyle = gold; c.fill();
     c.restore();
+    // grimoire qui flotte autour de lui, pages qui tournent
+    { const a = T * 1.3 + p.ph, bx = Math.cos(a) * r * 1.0, by = -r * 0.3 + Math.sin(a) * r * 0.25 - r * 0.2; c.save(); c.translate(bx, by); c.rotate(Math.sin(T * 3) * 0.2);
+      c.beginPath(); c.rect(-r * 0.2, -r * 0.15, r * 0.4, r * 0.3); inked(c, '#8a2a4a', lw * 0.6); c.beginPath(); c.moveTo(0, -r * 0.13); c.lineTo(0, r * 0.13); c.lineWidth = lw * 0.5; c.strokeStyle = gold; c.stroke();
+      c.beginPath(); c.moveTo(0, -r * 0.1); c.quadraticCurveTo(r * 0.12 * Math.cos(T * 6), -r * 0.2, r * 0.17, -r * 0.1); c.lineTo(r * 0.17, r * 0.1); c.lineTo(0, r * 0.1); c.closePath(); c.fillStyle = '#fff6e4'; c.fill(); c.restore(); bzGlow(c, bx, by, r * 0.3, '#ffd23f', 0.3); }
     // bulle de protection : plus elle est fine, plus elle est pâle ; reflets
     c.save(); const br = r * 1.4; c.globalAlpha = 0.15 + sh * 0.5; c.beginPath(); c.arc(0, -r * 0.1 + Math.sin(T * 2 + p.ph) * r * 0.02, br, 0, TAU); c.fillStyle = 'rgba(160,220,255,0.18)'; c.fill(); c.lineWidth = lw * 0.9; c.strokeStyle = '#a8e4ff'; c.stroke();
     c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.ellipse(-br * 0.5, -br * 0.55 - r * 0.1, br * 0.15, br * 0.07, -0.7, 0, TAU); c.fill(); circle(c, -br * 0.28, -br * 0.78 - r * 0.1, br * 0.035); c.fill(); c.restore();
@@ -101,7 +105,7 @@ Object.assign(ENEMY_ART, {
     for (const sd of [-1, 1]) { circle(c, sd * r * 0.27, -r * 0.5, r * 0.22); c.lineWidth = lw * 0.9; c.strokeStyle = BZ3INK; c.stroke(); c.lineWidth = lw * 0.5; c.strokeStyle = gold; c.stroke(); }
     c.beginPath(); c.moveTo(-r * 0.06, -r * 0.5); c.lineTo(r * 0.06, -r * 0.5); c.lineWidth = lw * 0.6; c.strokeStyle = gold; c.stroke();
     if (slow) for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * r * 0.27, -r * 0.5, r * 0.14, 0.1 * Math.PI, 0.9 * Math.PI); c.lineWidth = lw; c.strokeStyle = BZ3INK; c.stroke(); }
-    else { bz3Eye(c, p, -r * 0.27, -r * 0.5, r * 0.17, '#e0902a', 0); bz3Eye(c, p, r * 0.27, -r * 0.5, r * 0.17, '#e0902a', 0); }
+    else { bz3Eye(c, p, -r * 0.27, -r * 0.5, r * 0.2, '#e0902a', 0); bz3Eye(c, p, r * 0.27, -r * 0.5, r * 0.2, '#e0902a', 0); }
     bzBrow(c, -r * 0.27, -r * 0.78, r * 0.2, -0.2, lw); bzBrow(c, r * 0.27, -r * 0.78, r * 0.2, 0.2, lw);   // gros sourcils sérieux
     c.beginPath(); c.moveTo(-r * 0.09, -r * 0.4); c.lineTo(0, -r * 0.14); c.lineTo(r * 0.09, -r * 0.4); c.closePath(); inked(c, gold, lw * 0.6);
     // petit mortier (bonnet de docteur)
@@ -124,7 +128,7 @@ Object.assign(ENEMY_ART, {
     // visage sur le pied : yeux ensommeillés, joues roses, petite bouche
     for (const sd of [-1, 1]) {
       if (sleepy && !shy) { c.beginPath(); c.arc(sd * r * 0.2, r * 0.05, r * 0.09, 0.1 * Math.PI, 0.9 * Math.PI); c.lineWidth = lw * 0.9; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); }
-      else bz3Eye(c, p, sd * r * 0.2, r * 0.03, r * 0.12, '#6a3a2a', 0);
+      else bz3Eye(c, p, sd * r * 0.2, r * 0.03, r * 0.15, '#6a3a2a', 0);
       bzBlush(c, sd * r * 0.34, r * 0.2, r * (shy ? 0.18 : 0.12));
     }
     if (shy) { c.beginPath(); c.ellipse(0, r * 0.28, r * 0.06, r * 0.08, 0, 0, TAU); c.fillStyle = '#52142c'; c.fill(); } else { c.beginPath(); c.arc(0, r * 0.2, r * 0.1, 0.15 * Math.PI, 0.85 * Math.PI); c.lineWidth = lw * 0.7; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); }
@@ -133,6 +137,11 @@ Object.assign(ENEMY_ART, {
     const hat = () => { c.beginPath(); c.moveTo(-r * 1.15, r * 0.1); c.quadraticCurveTo(-r * 1.2, -r * 0.9, 0, -r * 0.95); c.quadraticCurveTo(r * 1.2, -r * 0.9, r * 1.15, r * 0.1); c.quadraticCurveTo(0, r * 0.28, -r * 1.15, r * 0.1); c.closePath(); };
     bzBody(c, hat, col, 0, -r * 0.4, r * 1.1, lw);
     c.save(); hat(); c.clip(); for (const [x, y, s] of [[-0.6, -0.15, 0.2], [0.0, -0.6, 0.24], [0.62, -0.2, 0.18], [-0.2, -0.05, 0.1], [0.3, -0.08, 0.12]]) { circle(c, r * x, r * y, r * s); c.fillStyle = '#fff6e8'; c.fill(); } c.restore();
+    // coccinelle qui se promène sur le chapeau + petite pousse
+    { const a = Math.sin(T * 0.7 + p.ph) * 0.9, bx = Math.sin(a) * r * 0.75, by = -r * 0.62 - Math.cos(a) * r * 0.2 + r * 0.2; c.save(); c.translate(bx, by); c.rotate(a * 0.6);
+      c.beginPath(); c.ellipse(0, 0, r * 0.13, r * 0.1, 0, Math.PI, TAU); inked(c, '#e02a2a', lw * 0.5); c.beginPath(); c.moveTo(0, -r * 0.1); c.lineTo(0, 0); c.lineWidth = lw * 0.4; c.strokeStyle = BZ3INK; c.stroke(); for (const x of [-0.06, 0.06]) { circle(c, r * x, -r * 0.05, r * 0.025); c.fillStyle = BZ3INK; c.fill(); } c.restore(); }
+    c.beginPath(); c.moveTo(-r * 0.05, -r * 0.93); c.quadraticCurveTo(-r * 0.1, -r * 1.12, -r * 0.02, -r * 1.2); c.lineWidth = lw * 1.2; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = lw * 0.5; c.strokeStyle = '#6fc84a'; c.stroke();
+    for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(-r * 0.02 + sd * r * 0.1, -r * 1.2 + Math.sin(T * 3) * r * 0.01, r * 0.11, r * 0.06, sd * -0.5, 0, TAU); inked(c, '#8fe060', lw * 0.5); }
     c.beginPath(); c.moveTo(-r * 1.1, r * 0.12); c.quadraticCurveTo(0, r * 0.3, r * 1.1, r * 0.12); c.lineWidth = lw * 0.8; c.strokeStyle = BZ3INK; c.stroke();
     c.restore();
     // z z quand il somnole
