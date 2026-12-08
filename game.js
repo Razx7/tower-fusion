@@ -220,6 +220,21 @@ function spawnEnemy(type, opts) {
   return e;
 }
 
+// Pouvoirs de zone des créatures de soutien : le Soigneur rend des PV aux ennemis proches,
+// le Capitaine les accélère (hasteUntil, lu dans la boucle de déplacement)
+function enemyAura(e, dt) {
+  const A = e.def.heals, H = e.def.haste;
+  if (A) {
+    e.healCd = (e.healCd === undefined ? A.every : e.healCd) - dt;
+    if (e.healCd <= 0) {
+      e.healCd = A.every; let n = 0;
+      for (const o of S.enemies) if (!o.dead && o.hp < o.maxHp && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= A.r) { o.hp = Math.min(o.maxHp, o.hp + o.maxHp * A.pct); n++; }
+      if (n) S.rings.push({ x: e.x, y: e.y, r: A.r, life: 0.5, max: 0.5, color: '#5fe0a0' });
+    }
+  }
+  if (H) for (const o of S.enemies) if (!o.dead && o !== e && Math.hypot(o.x - e.x, o.y - e.y) <= H.r) o.hasteUntil = S.time + 0.3;
+}
+
 function placeEnemy(e) {
   if (e.flying) {
     const F = e.lane && FLY2 ? FLY2 : FLY;
@@ -354,7 +369,10 @@ function update(dt) {
     let sp = frozen ? 0 : e.def.speed * (S.rules.speedMul || 1) * S.T.speed * (e.waveSpeed || 1);
     if (!frozen && e.slowUntil > S.time) sp *= 1 - Math.min(e.slowAmt, CONFIG.control.slowCap) * (1 - e.def.slowResist);   // ralentissement plafonné
     if (e.rage) sp *= 1.7;
+    if (e.hasteUntil > S.time) sp *= 1.3;                                                   // aura du Capitaine
+    if (e.def.enrage) sp *= 1 + e.def.enrage * (1 - e.hp / e.maxHp);                        // Furie : plus rapide à mesure qu'elle est touchée
     e.dist += sp * dt;
+    if (e.def.heals || e.def.haste) enemyAura(e, dt);
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     if (e.def.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.def.regen * dt);
     if (e.poisonUntil > S.time) { hurt(e, e.poisonDps * dt, { dot: true }); if (e.dead) continue; if (Math.random() < dt * 6) S.particles.push({ x: e.x + rand(-0.15, 0.15), y: e.y, vx: 0, vy: -0.4, life: 0.5, max: 0.5, color: '#8be85e', size: 0.04 }); }
