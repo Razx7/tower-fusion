@@ -471,6 +471,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08c', date: '8 déc. 2026', tag: 'Interface', title: 'Arsenal du Bazar : l’étagère des tours',
+    items: ['Les tours du Bazar royal sont posées sur une étagère : clique une tuile pour ouvrir sa fiche avec un grand portrait, ses 5 niveaux à prévisualiser et ses barres de dégâts, cadence et portée comparées à toutes les autres tours.',
+      'Les effets spéciaux (zone, chaîne, ralentissement, poison, critique…) sont listés, et le bouton Débloquer est directement sur la fiche.'] },
   { id: '2026-12-08b', date: '8 déc. 2026', tag: 'Interface', title: 'Tes tours en main de cartes',
     items: ['La barre d’achat des tours devient une main de cartes : illustration, nom, prix en pastille d’or et touche de raccourci.',
       'Une jauge d’or se remplit derrière chaque carte à mesure que ton or monte ; elle brille dès que tu peux la jouer et affiche l’or qui manque sinon.'] },
