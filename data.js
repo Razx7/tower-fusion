@@ -471,6 +471,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08d', date: '8 déc. 2026', tag: 'Interface', title: 'Le Grimoire des fusions fait peau neuve',
+    items: ['Le grimoire devient un livre ouvert : l’index des 19 recettes à gauche, la page détaillée de la recette choisie à droite.',
+      'Chaque page montre les ingrédients (et si tu les possèdes ou non), le résultat en ★1, ★2 et ★3 avec ses barres de dégâts, cadence et portée, et ses effets spéciaux. Les recettes non découvertes restent mystérieuses.',
+      'Nouveaux filtres : « À ma portée » (tu possèdes déjà les deux tours) et par tour ingrédient. Une jauge suit ta progression.'] },
   { id: '2026-12-08c', date: '8 déc. 2026', tag: 'Interface', title: 'Arsenal du Bazar : l’étagère des tours',
     items: ['Les tours du Bazar royal sont posées sur une étagère : clique une tuile pour ouvrir sa fiche avec un grand portrait, ses 5 niveaux à prévisualiser et ses barres de dégâts, cadence et portée comparées à toutes les autres tours.',
       'Les effets spéciaux (zone, chaîne, ralentissement, poison, critique…) sont listés, et le bouton Débloquer est directement sur la fiche.'] },

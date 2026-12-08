@@ -442,3 +442,70 @@ button:focus-visible { outline: 3px solid #5ee7ff; outline-offset: 2px; }
   .ec b { grid-row: 1 / 3; align-self: center; font-size: .9rem; }
   #next-wave .wbar { display: none; }
 }
+
+/* =====================================================================
+   GRIMOIRE DES FUSIONS : livre ouvert (index des recettes à gauche, page détaillée à droite)
+   ===================================================================== */
+#screen-recipes .sheet { background: radial-gradient(120% 60% at 50% 0%, #6b3fa8 0%, transparent 60%), linear-gradient(#3a2470, #221654); }
+.gr-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 14px; border-radius: 14px; border-left: 5px solid #c79bff; background: linear-gradient(90deg, rgba(199,155,255,.2), rgba(255,255,255,.03)); }
+.gr-top .gr-prog { flex: 0 0 210px; }
+.gr-top p { flex: 1 1 220px; margin: 0; font-size: .8rem; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.gr-top p b { color: #ffe27a; }
+.gr-ing { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.gr-ing > span { font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.gr-ing button { --oc: #8f9bff; width: 38px; height: 38px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid var(--ink); background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--oc) 70%, #fff), var(--oc) 70%); box-shadow: 0 2px 0 var(--ink); opacity: .75; }
+.gr-ing button.on { opacity: 1; box-shadow: 0 0 0 3px var(--gold), 0 2px 0 var(--ink); transform: translateY(-2px); }
+.gr-ing canvas { width: 30px; height: 30px; }
+
+.gr-book { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.05fr); gap: 0; border-radius: 22px; border: 3px solid var(--ink); box-shadow: var(--bevel), 0 5px 0 var(--ink); overflow: hidden; position: relative;
+  background: linear-gradient(#2d2166, #1d1550); }
+.gr-index { display: grid; align-content: start; gap: 6px; padding: 12px; max-height: 520px; overflow-y: auto; border-right: 3px solid var(--ink); background: linear-gradient(90deg, rgba(0,0,0,.12), transparent 12%), rgba(255,255,255,.02); }
+.gr-row { --ca: #8f9bff; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 8px; border-radius: 14px; border: 2.5px solid transparent; background: var(--well); color: var(--text); text-align: left; box-shadow: none; }
+.gr-row:active:not(:disabled) { transform: none; box-shadow: none; }
+.gr-row i { font-style: normal; font-weight: 900; color: var(--gold); }
+.gr-row span { flex: 1; min-width: 0; font-size: .86rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-row:not(.seen) span { color: var(--muted); }
+.gr-row.rdy span { color: #ffe27a; }
+.gr-row.rdy { border-color: rgba(255,203,61,.45); }
+.gr-row.seen { background: linear-gradient(90deg, rgba(199,155,255,.18), var(--well)); }
+.gr-row.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,203,61,.25); }
+.gr-orb { --oc: #8f9bff; flex: none; position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 2.5px solid var(--ink); background: radial-gradient(circle at 38% 28%, color-mix(in srgb, var(--oc) 70%, #fff), var(--oc) 65%, color-mix(in srgb, var(--oc) 50%, #000)); }
+.gr-orb canvas { width: 100%; height: 100%; }
+.gr-orb.res { width: 42px; height: 42px; border-color: var(--gold); box-shadow: 0 0 10px rgba(255,203,61,.45); }
+.gr-orb.q { background: rgba(255,255,255,.07); border: 2.5px dashed rgba(255,255,255,.3); box-shadow: none; font-weight: 900; font-size: 1.3rem; color: #9c90e0; }
+
+.gr-page { --hc: #c79bff; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: radial-gradient(110% 60% at 50% 0%, color-mix(in srgb, var(--hc) 24%, transparent), transparent 70%); }
+.gr-head { display: flex; align-items: center; gap: 14px; }
+.gr-big { flex: none; width: 104px; height: 104px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); font-size: 3rem; font-weight: 900; color: #9c90e0; background: rgba(255,255,255,.07); box-shadow: var(--bevel); }
+.gr-page.seen .gr-big { border-color: var(--gold); background: radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--hc) 60%, #fff), var(--hc) 62%, color-mix(in srgb, var(--hc) 45%, #000)); box-shadow: var(--bevel), 0 0 22px rgba(255,203,61,.4); }
+.gr-big .gr-orb { width: 100%; height: 100%; border: 0; background: none; }
+.gr-head h4 { margin: 0; font-family: var(--display); font-size: 1.45rem; text-shadow: var(--stroke-text); }
+.gr-head em { display: block; margin-top: 2px; font-style: normal; font-size: .72rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #ffe27a; }
+.gr-page.seen .gr-head em { color: var(--green); }
+.gr-head p { margin: 6px 0 0; font-size: .82rem; line-height: 1.3; color: var(--muted); font-weight: 600; }
+.gr-eq { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; border-radius: 16px; background: var(--well); }
+.gr-eq > i { font-style: normal; font-weight: 900; font-size: 1.3rem; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
+.gr-ingr { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0; }
+.gr-ingr .gr-orb { width: 58px; height: 58px; }
+.gr-ingr b { font-size: .8rem; font-weight: 900; }
+.gr-ingr small { font-size: .64rem; font-weight: 800; color: #ffb0b0; }
+.gr-ingr.own small { color: var(--green); }
+.gr-ingr.res:not(.own) small { color: var(--muted); }
+.gr-stars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; border-radius: 16px; background: var(--well); }
+.gr-stars button { display: flex; flex-direction: column; align-items: center; padding: 5px 0 4px; border-radius: 12px; border: 2px solid transparent; background: transparent; box-shadow: none; color: var(--muted); }
+.gr-stars button:active:not(:disabled) { transform: none; box-shadow: none; }
+.gr-stars button span { font-size: 1rem; letter-spacing: 1px; color: #ffe27a; }
+.gr-stars button small { font-size: .6rem; font-weight: 800; }
+.gr-stars button.on { background: linear-gradient(#fff08a, var(--gold) 55%, #f59a1c); border-color: var(--ink); color: #4a2600; }
+.gr-stars button.on span { color: #4a2600; }
+.gr-page .bx-bars { --ac: var(--hc); }
+.gr-lock { margin: 0; padding: 10px; text-align: center; font-size: .8rem; font-weight: 800; color: var(--muted); border-radius: 12px; border: 2px dashed rgba(255,255,255,.18); }
+.gr-tip { margin-top: auto; padding: 8px 10px; border-radius: 12px; font-size: .74rem; font-weight: 600; line-height: 1.35; color: var(--muted); background: rgba(255,255,255,.04); }
+.gr-tip b { color: #ffe27a; }
+@media (max-width: 760px) {
+  .gr-book { grid-template-columns: 1fr; }
+  .gr-index { max-height: 260px; border-right: 0; border-bottom: 3px solid var(--ink); }
+  .gr-big { width: 82px; height: 82px; }
+  .gr-ingr .gr-orb { width: 48px; height: 48px; }
+  .gr-top .gr-prog { flex-basis: 100%; }
+}

@@ -939,38 +939,106 @@ function renderAch() {
   }
   list.appendChild(grid);
 }
-/* ---------- Livre des recettes ---------- */
-let recFilter = 'all';
+/* ---------- Grimoire des fusions : index à gauche, page de la recette à droite ---------- */
+let recFilter = 'all', recSel = null, recStar = 0, recTower = null;
+const HTRAITS = Object.assign({}, TRAITS, {
+  freeze: ['Gel', (v) => v + ' s'], thunder: ['Tonnerre', (v) => 'tous les ' + v + ' tirs'], aura: ['Aura', (v) => '+' + Math.round(v * 100) + ' % cadence'],
+  extraRays: ['Rayons', (v) => '+' + v], stun: ['Paralysie', (v) => v + ' s'], hits: ['Coups', (v) => v], cone: ['Cône', () => 'oui'], cloud: ['Nuage', () => 'se reforme'],
+  slowTime: ['Ralenti', (v) => v + ' s'],
+});
+function hybridMax() {
+  const m = { dmg: 1, rate: 1, range: 1 };
+  for (const h of Object.values(CONFIG.hybrids)) for (const s of [h.stats3, h.stats, h.stats5]) if (s && s.damage) { m.dmg = Math.max(m.dmg, s.damage); m.rate = Math.max(m.rate, 1 / s.rate); m.range = Math.max(m.range, s.range); }
+  return m;
+}
+function recipeReady(h) { return towerUnlocked(h.a) && towerUnlocked(h.b); }
+function recOrb(type, size, level, cls) {
+  const o = document.createElement('div'); o.className = 'gr-orb' + (cls ? ' ' + cls : ''); o.style.setProperty('--oc', (CONFIG.towers[type] || CONFIG.hybrids[type]).color);
+  const cv = document.createElement('canvas'); o.appendChild(cv); drawIcon(cv, type, size, level); return o;
+}
 function renderRecipes() {
   const list = $('recipe-list');
   list.innerHTML = '';
-  const ids = Object.keys(CONFIG.hybrids);
-  const known = ids.filter((id) => SAVE.recipes[id]).length;
+  const ids = Object.keys(CONFIG.hybrids), H = CONFIG.hybrids;
+  const known = ids.filter((id) => SAVE.recipes[id]).length, ready = ids.filter((id) => !SAVE.recipes[id] && recipeReady(H[id])).length;
   $('recipe-count').textContent = known + '/' + ids.length;
-  const f = document.createElement('div'); f.className = 'tabs v-filter';
-  for (const [k, t] of [['all', 'Toutes'], ['seen', 'Découvertes'], ['new', 'Mystères']]) {
-    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'tab' + (recFilter === k ? ' on' : ''); bt.textContent = t;
+  const top = document.createElement('div'); top.className = 'gr-top';
+  top.innerHTML = '<div class="gr-prog">' + bxBar(known / ids.length, known + ' / ' + ids.length + ' recettes') + '</div><p>' +
+    (known === ids.length ? 'Grimoire complet : tu maîtrises toutes les fusions !' : 'Chaque première fusion rapporte <b>' + CONFIG.recipeGems + '</b> ' + GEM + '. ' + (ready ? '<b>' + ready + '</b> recette' + (ready > 1 ? 's' : '') + ' à ta portée : tu possèdes déjà les deux tours.' : 'Débloque de nouvelles tours au Bazar pour ouvrir d’autres pages.')) + '</p>';
+  list.appendChild(top);
+  const f = document.createElement('div'); f.className = 'bx-filter';
+  for (const [k, t] of [['all', 'Toutes'], ['seen', 'Découvertes'], ['new', 'Mystères'], ['ready', 'À ma portée']]) {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pill' + (recFilter === k ? ' on' : ''); bt.textContent = t;
     bt.addEventListener('click', () => { recFilter = k; SFX.play('click'); renderRecipes(); });
     f.appendChild(bt);
   }
   list.appendChild(f);
-  const grid = document.createElement('div'); grid.className = 'v-grid recipes';
-  for (const id of ids) {
-    const h = CONFIG.hybrids[id], seen = !!SAVE.recipes[id];
-    if ((recFilter === 'seen' && !seen) || (recFilter === 'new' && seen)) continue;
-    const A = CONFIG.towers[h.a], B = CONFIG.towers[h.b];
-    const row = document.createElement('div'); row.className = 'rcard' + (seen ? ' done' : '');
-    row.style.setProperty('--ca', A.color); row.style.setProperty('--cb', B.color);
-    row.innerHTML = '<div class="rc-eq"><div class="orb"><canvas></canvas></div><span class="op">+</span><div class="orb"><canvas></canvas></div><span class="op">⇒</span><div class="orb res"><canvas></canvas></div></div><h4></h4><p></p>';
-    const cvs = row.querySelectorAll('canvas');
-    drawIcon(cvs[0], h.a, 52, 3); drawIcon(cvs[1], h.b, 52, 3);
-    if (seen) drawIcon(cvs[2], id, 68, 4);
-    else { cvs[2].width = cvs[2].height = 68; const c = cvs[2].getContext('2d'); c.fillStyle = '#9c90e0'; c.font = 'bold 42px ' + FONT; c.textAlign = 'center'; c.fillText('?', 34, 50); }
-    row.querySelector('h4').textContent = seen ? h.name : '???';
-    row.querySelector('p').textContent = seen ? h.description : A.name + ' + ' + B.name + ' (tours de même niveau 3 à 5 ★ : hybride de 1 à 3 ★).';
-    grid.appendChild(row);
+  const ing = document.createElement('div'); ing.className = 'gr-ing'; ing.innerHTML = '<span>Ingrédient :</span>';
+  for (const t of [...new Set(ids.flatMap((id) => [H[id].a, H[id].b]))]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = recTower === t ? 'on' : ''; b.title = CONFIG.towers[t].name; b.style.setProperty('--oc', CONFIG.towers[t].color);
+    b.innerHTML = '<canvas></canvas>'; drawIcon(b.querySelector('canvas'), t, 30, 3);
+    b.addEventListener('click', () => { recTower = recTower === t ? null : t; SFX.play('click'); renderRecipes(); });
+    ing.appendChild(b);
   }
-  list.appendChild(grid);
+  list.appendChild(ing);
+  const vis = ids.filter((id) => {
+    const h = H[id], seen = !!SAVE.recipes[id];
+    if ((recFilter === 'seen' && !seen) || (recFilter === 'new' && seen) || (recFilter === 'ready' && (seen || !recipeReady(h)))) return false;
+    return !recTower || h.a === recTower || h.b === recTower;
+  });
+  if (!vis.length) { list.insertAdjacentHTML('beforeend', '<p class="bx-empty">Aucune recette ne correspond à ce filtre.</p>'); return; }
+  if (!recSel || !vis.includes(recSel)) { recSel = vis.find((id) => !SAVE.recipes[id] && recipeReady(H[id])) || vis[0]; recStar = 0; }
+  const book = document.createElement('div'); book.className = 'gr-book'; list.appendChild(book);
+  const idx = document.createElement('div'); idx.className = 'gr-index'; book.appendChild(idx);
+  for (const id of vis) {
+    const h = H[id], seen = !!SAVE.recipes[id], rdy = !seen && recipeReady(h);
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'gr-row' + (seen ? ' seen' : '') + (rdy ? ' rdy' : '') + (id === recSel ? ' sel' : '');
+    r.style.setProperty('--ca', CONFIG.towers[h.a].color);
+    r.appendChild(recOrb(h.a, 34, 3)); r.insertAdjacentHTML('beforeend', '<i>+</i>'); r.appendChild(recOrb(h.b, 34, 3)); r.insertAdjacentHTML('beforeend', '<i>⇒</i>');
+    if (seen) r.appendChild(recOrb(id, 40, 4, 'res')); else r.insertAdjacentHTML('beforeend', '<div class="gr-orb res q">?</div>');
+    r.insertAdjacentHTML('beforeend', '<span></span>');
+    r.querySelector('span').textContent = seen ? h.name : (rdy ? 'À tenter !' : '???');
+    r.addEventListener('click', () => { recSel = id; recStar = 0; SFX.play('click'); renderRecipes(); });
+    idx.appendChild(r);
+  }
+  book.appendChild(renderRecipePage(recSel));
+}
+function renderRecipePage(id) {
+  const h = CONFIG.hybrids[id], A = CONFIG.towers[h.a], B = CONFIG.towers[h.b], seen = !!SAVE.recipes[id];
+  const pg = document.createElement('div'); pg.className = 'gr-page' + (seen ? ' seen' : ''); pg.style.setProperty('--hc', h.color);
+  pg.innerHTML = '<div class="gr-head"><div class="gr-big"></div><div><h4></h4><em></em><p></p></div></div><div class="gr-eq"></div><div class="gr-stars"></div><div class="bx-bars"></div><div class="chips bx-traits"></div><div class="gr-tip"></div>';
+  const big = pg.querySelector('.gr-big');
+  if (seen) big.appendChild(recOrb(id, 96, 3 + recStar)); else big.textContent = '?';
+  pg.querySelector('h4').textContent = seen ? h.name : 'Hybride mystère';
+  const st = pg.querySelector('em'); st.textContent = seen ? 'Découvert ✓' : 'À découvrir · +' + CONFIG.recipeGems + ' gemmes';
+  pg.querySelector('p').textContent = seen ? h.description : 'Tu connais les ingrédients, pas encore le résultat. Fusionne-les en partie pour le révéler.';
+  const eq = pg.querySelector('.gr-eq');
+  for (const [t, d] of [[h.a, A], [h.b, B]]) {
+    const own = towerUnlocked(t), c = document.createElement('div'); c.className = 'gr-ingr' + (own ? ' own' : '');
+    c.appendChild(recOrb(t, 56, 3)); c.insertAdjacentHTML('beforeend', '<b></b><small></small>');
+    c.querySelector('b').textContent = d.name; c.querySelector('small').textContent = own ? 'Possédée ✓' : '🔒 Bazar · ' + d.unlock + ' gemmes';
+    eq.appendChild(c); if (t === h.a) eq.insertAdjacentHTML('beforeend', '<i>+</i>');
+  }
+  eq.insertAdjacentHTML('beforeend', '<i>⇒</i>');
+  const res = document.createElement('div'); res.className = 'gr-ingr res' + (seen ? ' own' : '');
+  if (seen) res.appendChild(recOrb(id, 56, 3 + recStar)); else res.insertAdjacentHTML('beforeend', '<div class="gr-orb res q">?</div>');
+  res.insertAdjacentHTML('beforeend', '<b></b><small>Niveau 3 à 5 ★ requis</small>'); res.querySelector('b').textContent = seen ? h.name : '???';
+  eq.appendChild(res);
+  const stars = pg.querySelector('.gr-stars'), bars = pg.querySelector('.bx-bars'), tr = pg.querySelector('.bx-traits');
+  if (seen) {
+    [['stats3', 'Niveaux 3 + 3'], ['stats', 'Niveaux 4 + 4'], ['stats5', 'Niveaux 5 + 5']].forEach(([k, lab], i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = i === recStar ? 'on' : ''; b.innerHTML = '<span>' + '★'.repeat(i + 1) + '</span><small>' + lab + '</small>';
+      b.addEventListener('click', () => { recStar = i; SFX.play('click'); renderRecipes(); }); stars.appendChild(b);
+    });
+    const S0 = [h.stats3 || h.stats, h.stats, h.stats5 || h.stats], s = S0[recStar], p = recStar ? S0[recStar - 1] : null, M = hybridMax();
+    const rows = s.damage ? [['Dégâts', s.damage, s.damage / M.dmg, String(Math.round(s.damage))], ['Cadence', 1 / s.rate, (1 / s.rate) / M.rate, (1 / s.rate).toFixed(1) + ' / s'], ['Portée', s.range, s.range / M.range, (Math.round(s.range * 10) / 10) + ' cases']] : [];
+    const prow = p && p.damage ? [p.damage, 1 / p.rate, p.range] : [];
+    bars.innerHTML = rows.map(([n, v, pct, txt], i) => '<div class="bx-bar"><span>' + n + '</span><div class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(pct * 100))) + '%"></i></div><b>' + txt + (prow[i] && v > prow[i] ? '<i class="up">▲</i>' : '') + '</b></div>').join('');
+    for (const k of Object.keys(HTRAITS)) if (s[k]) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = HTRAITS[k][0] + ' <b></b>'; c.querySelector('b').textContent = HTRAITS[k][1](s[k]); tr.appendChild(c); }
+    if (!tr.children.length) tr.hidden = true;
+  } else { stars.hidden = true; bars.innerHTML = '<p class="gr-lock">🔒 Caractéristiques et niveaux révélés à la première fusion.</p>'; tr.hidden = true; }
+  pg.querySelector('.gr-tip').innerHTML = 'Comment faire : <b>glisse</b> une tour de niveau 3, 4 ou 5 sur une autre, de même niveau et de type différent. Le niveau de l’hybride (★1 à ★3) suit celui des ingrédients.';
+  return pg;
 }
 
 /* ---------- Fin de partie ---------- */

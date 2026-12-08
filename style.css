@@ -276,11 +276,6 @@ button.play svg { width: 1.2em; height: 1.2em; fill: #0d3a1c; stroke: #fff; stro
 
 /* ---------- Recettes ---------- */
 .hint { margin: 0 0 12px; color: var(--muted); font-size: .9rem; font-weight: 600; text-align: center; }
-.recipe { flex-wrap: wrap; }
-.recipe .op { font-weight: 900; font-size: 1.5rem; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
-.recipe .r-ico.res { border-style: dashed; background: rgba(255,255,255,.06); }
-.recipe.done .r-ico.res { border-style: solid; background: radial-gradient(circle at 50% 38%, #ffe27a, #d68a12); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 0 14px rgba(255,203,61,.5); }
-.recipe .r-main { flex: 1 1 200px; }
 
 /* ---------- Gardien ---------- */
 .spell.hero { background: linear-gradient(#ffcf5a, #c97d12); }
@@ -470,16 +465,6 @@ button.tier.locked { filter: grayscale(.8) brightness(.7); }
 .medal h4 { margin: 4px 0 0; font-size: .92rem; font-weight: 900; } .medal p { margin: 0; font-size: .72rem; color: var(--muted); font-weight: 600; line-height: 1.25; flex: 1; }
 .m-rw { margin-top: 4px; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 900; background: var(--ink); color: var(--gem); display: inline-flex; gap: 4px; align-items: center; }
 /* grimoire */
-.recipes { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.rcard { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 12px; border-radius: 22px; border: 3px solid var(--ink); background: linear-gradient(120deg, color-mix(in srgb, var(--ca) 26%, transparent), transparent 45%, color-mix(in srgb, var(--cb) 26%, transparent)), #231b5c; box-shadow: var(--bevel), var(--lift); animation: rowin .3s ease-out both; }
-.rcard:not(.done) { filter: saturate(.55); }
-.rc-eq { display: flex; align-items: center; gap: 6px; }
-.rcard .orb { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 50% 36%, #8e9cf5, #3f44a8); box-shadow: inset 0 3px 0 rgba(255,255,255,.25); }
-.rcard .orb canvas { width: 100%; height: 100%; }
-.rcard .orb.res { width: 78px; height: 78px; border-style: dashed; background: rgba(255,255,255,.07); }
-.rcard.done .orb.res { border-style: solid; background: radial-gradient(circle at 50% 36%, #ffe27a, #d6891a); box-shadow: 0 0 18px rgba(255,203,61,.55), inset 0 3px 0 rgba(255,255,255,.4); }
-.rcard .op { font-size: 1.3rem; font-weight: 900; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
-.rcard h4 { margin: 6px 0 0; font-size: 1.05rem; font-weight: 900; } .rcard p { margin: 0; font-size: .76rem; color: var(--muted); font-weight: 600; line-height: 1.3; }
 /* héros */
 #hero-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; padding: 6px; }
 .hcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 10px 12px; overflow: hidden; text-align: center; color: var(--text); border-radius: 22px; border: 3px solid var(--ink); background: linear-gradient(#2b2370, #1c1650); box-shadow: var(--bevel), var(--lift); font: inherit; cursor: pointer; animation: rowin .35s ease-out both; animation-delay: calc(var(--n) * 35ms); transition: transform .15s; }
@@ -500,7 +485,7 @@ button.tier.locked { filter: grayscale(.8) brightness(.7); }
 .hcard.locked .h-cta { background: #3a3f55; color: #fff; }
 @media (max-width: 560px) {
   .v-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .recipes, #hero-grid { grid-template-columns: 1fr; }
+  #hero-grid { grid-template-columns: 1fr; }
   .sheet-head h2 { font-size: 1.25rem; }
   .tabs .tab { padding: 8px 2px; font-size: .78rem; } .tabs .tab i { display: none; }
   .v-big b { font-size: 1.9rem; }
