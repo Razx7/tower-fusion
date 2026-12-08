@@ -81,9 +81,9 @@ function buildHeroCard(wrap) {
   const cv = document.createElement('canvas');
   const paintHero = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    cv.width = 44 * dpr; cv.height = 44 * dpr;
+    cv.width = 56 * dpr; cv.height = 56 * dpr;
     const c = cv.getContext('2d'); c.scale(dpr, dpr);
-    drawHero(c, 22, 20, 48, 1, -Math.PI / 4, 0.4, 0, 0, S && S.heroId);
+    drawHero(c, 28, 26, 60, 1, -Math.PI / 4, 0.4, 0, 0, S && S.heroId);
     const nm = card.querySelector('.card-name'); if (nm) nm.textContent = heroDef(S && S.heroId).name;
     if (heroBtn) { const hd = heroDef(S && S.heroId); heroBtn.title = hd.ab.name + ' — ' + hd.ab.desc + ' (touche H)'; }
   };
@@ -92,7 +92,7 @@ function buildHeroCard(wrap) {
   cv.oncontextrestored = paintHero;
   card.appendChild(cv);
   const txt = document.createElement('div'); txt.className = 'card-text';
-  txt.innerHTML = '<span class="card-name">Héros</span><span class="card-cost">Gratuit</span>';
+  txt.innerHTML = '<span class="card-name">Héros</span><span class="card-cost"><span>Gratuit</span></span>';
   card.appendChild(txt);
   const k = document.createElement('kbd'); k.textContent = 'H'; card.appendChild(k);
   card.addEventListener('pointerdown', (e) => {
@@ -116,7 +116,7 @@ function buildShop() {
     card.title = def.name + ' — ' + def.description + (l1.damage ? ' (dégâts ' + l1.damage + ', portée ' + l1.range + ')' : '');
     card.style.setProperty('--tc', def.color);
     const cv = document.createElement('canvas');
-    drawIcon(cv, type, 44);
+    drawIcon(cv, type, 56);
     card.appendChild(cv);
     const txt = document.createElement('div');
     txt.className = 'card-text';
@@ -138,7 +138,9 @@ function refreshShop() {
     card.hidden = !towerAllowed(type);
     const lack = CONFIG.towers[type].cost - S.gold;
     card.classList.toggle('poor', lack > 0);
-    card.querySelector('.card-cost span').textContent = lack > 0 ? CONFIG.towers[type].cost + ' (−' + lack + ')' : CONFIG.towers[type].cost;
+    card.style.setProperty('--fill', Math.max(0, Math.min(1, S.gold / CONFIG.towers[type].cost)).toFixed(3));   // la carte se « remplit » d'or
+    card.dataset.lack = lack > 0 ? '−' + lack : '';
+    card.querySelector('.card-cost span').textContent = CONFIG.towers[type].cost;
     card.classList.toggle('armed', S.armed === type);
   }
 }

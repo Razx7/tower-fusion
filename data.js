@@ -470,6 +470,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08b', date: '8 déc. 2026', tag: 'Interface', title: 'Tes tours en main de cartes',
+    items: ['La barre d’achat des tours devient une main de cartes : illustration, nom, prix en pastille d’or et touche de raccourci.',
+      'Une jauge d’or se remplit derrière chaque carte à mesure que ton or monte ; elle brille dès que tu peux la jouer et affiche l’or qui manque sinon.'] },
   { id: '2026-12-07m', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Vitesse ×5, jeu en arrière-plan, Vide plus dur',
     items: ['Nouvelles vitesses de jeu ×4 et ×5 (bouton de vitesse ou touche F).',
       'La partie continue maintenant quand vous changez d’onglet ou de fenêtre : plus de pause automatique.',
