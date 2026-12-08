@@ -710,30 +710,82 @@ function renderShopUp(body) {
     list.appendChild(row);
   }
 }
+// ---- Arsenal : étagère de tuiles + fiche détaillée (niveaux 1 à 5 prévisualisables, barres de caractéristiques)
+let shopSel = null, shopLv = 0;
+const TRAITS = {
+  salvo: ['Rafale', (v) => '1 tir sur ' + v], splash: ['Zone', (v) => v + ' case' + (v > 1 ? 's' : '')], aftershock: ['Réplique', (v) => Math.round(v * 100) + ' %'],
+  slow: ['Ralentit', (v) => Math.round(v * 100) + ' %'], freezeChance: ['Gel', (v) => Math.round(v * 100) + ' %'], chain: ['Chaîne', (v) => v + ' cibles'],
+  stunTime: ['Paralysie', (v) => v + ' s'], crit: ['Critique', (v) => Math.round(v * 100) + ' %'], pierceLine: ['Perce', () => 'les alignés'],
+  dps: ['Poison', (v) => v + ' / s'], dotTime: ['Durée', (v) => v + ' s'], spread: ['Propage', () => 'à la mort'],
+};
+function towerMax() {   // maxima de comparaison : toutes les tours, tous les niveaux
+  const m = { dmg: 1, rate: 1, range: 1, aura: 0.01, income: 1 };
+  for (const t of TOWER_TYPES) for (const l of CONFIG.towers[t].levels) {
+    if (l.damage) { m.dmg = Math.max(m.dmg, l.damage); m.rate = Math.max(m.rate, 1 / l.rate); m.range = Math.max(m.range, l.range); }
+    if (l.aura) m.aura = Math.max(m.aura, l.aura);
+    if (l.income) m.income = Math.max(m.income, l.income);
+  }
+  return m;
+}
+function towerBars(l, M) {
+  if (l.damage) return [['Dégâts', l.damage, l.damage / M.dmg, String(l.damage)], ['Cadence', 1 / l.rate, (1 / l.rate) / M.rate, (1 / l.rate).toFixed(1) + ' / s'], ['Portée', l.range, l.range / M.range, l.range + ' cases']];
+  if (l.aura) return [['Bonus', l.aura, l.aura / M.aura, '+' + Math.round(l.aura * 100) + ' %']].concat(l.range ? [['Portée', l.range, l.range / M.range, l.range + ' cases']] : []);
+  if (l.income) return [['Or / 6 s', l.income, l.income / M.income, String(l.income)]];
+  return [];
+}
+function shopTowerRole(def) { const l = def.levels[0]; return l.damage ? 'Attaque' : l.aura ? 'Soutien' : 'Économie'; }
 function renderShopTowers(body) {
   const owned = TOWER_TYPES.filter((t) => towerUnlocked(t)).length;
-  shopHead(body, 'Arsenal', 'chaque tour débloquée rejoint ton deck', bxBar(owned / TOWER_TYPES.length, owned + ' / ' + TOWER_TYPES.length + ' tours'));
+  shopHead(body, 'Arsenal', 'choisis une tour pour voir ses 5 niveaux', bxBar(owned / TOWER_TYPES.length, owned + ' / ' + TOWER_TYPES.length + ' tours'));
   const f = document.createElement('div'); f.className = 'bx-filter';
   for (const [k, l] of [['all', 'Toutes'], ['owned', 'Possédées'], ['locked', 'À débloquer']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (shopFilter === k ? ' on' : ''); b.textContent = l;
     b.addEventListener('click', () => { shopFilter = k; SFX.play('click'); renderShop(); }); f.appendChild(b);
   }
   body.appendChild(f);
-  const grid = document.createElement('div'); grid.className = 'bx-grid'; body.appendChild(grid);
-  for (const type of TOWER_TYPES) {
+  const list = TOWER_TYPES.filter((t) => shopFilter === 'all' || (shopFilter === 'owned') === towerUnlocked(t));
+  if (!list.length) { body.insertAdjacentHTML('beforeend', '<p class="bx-empty">' + (shopFilter === 'locked' ? 'Tout est débloqué, bravo !' : 'Aucune tour possédée.') + '</p>'); return; }
+  if (!shopSel || !list.includes(shopSel)) shopSel = list.find((t) => !towerUnlocked(t) && SAVE.gems >= CONFIG.towers[t].unlock) || list.find((t) => !towerUnlocked(t)) || list[0];
+  const wrap = document.createElement('div'); wrap.className = 'bx-shelf'; body.appendChild(wrap);
+  const tiles = document.createElement('div'); tiles.className = 'bx-tiles'; wrap.appendChild(tiles);
+  for (const type of list) {
     const def = CONFIG.towers[type], have = towerUnlocked(type);
-    if ((shopFilter === 'owned' && !have) || (shopFilter === 'locked' && have)) continue;
-    const row = bxCard('bx-tw' + (have ? ' done' : (SAVE.gems >= def.unlock ? ' can' : ' locked')), def.color, '<canvas></canvas>' + (have ? '' : '<span class="lock">🔒</span>'), 'tw' + type);
-    drawIcon(row.querySelector('canvas'), type, 64);
-    row.querySelector('h4').textContent = def.name;
-    row.querySelector('p').textContent = def.description;
-    const l1 = def.levels[0], l4 = def.levels[def.levels.length - 1];
-    bxChips(row.querySelector('.bx-body'), [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income])]);
-    if (have) row.querySelector('.bx-foot').innerHTML = '<span class="owned">Possédée ✓</span>';
-    else row.querySelector('.bx-foot').appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => shopBuy(def.unlock, 'tw' + type, () => { SAVE.towers[type] = 1; SFX.play('unlock'); toast('Tour ' + def.name + ' débloquée !', 'merge'); })));
-    grid.appendChild(row);
+    const t = document.createElement('button'); t.type = 'button';
+    t.className = 'bx-tile' + (have ? ' have' : (SAVE.gems >= def.unlock ? ' can' : ' lock')) + (type === shopSel ? ' sel' : '') + (shopFlash === 'tw' + type ? ' flash' : '');
+    t.style.setProperty('--ac', def.color);
+    t.innerHTML = '<canvas></canvas><b></b><span></span>';
+    drawIcon(t.querySelector('canvas'), type, 56);
+    t.querySelector('b').textContent = def.name;
+    t.querySelector('span').innerHTML = have ? '✓' : (SAVE.gems >= def.unlock ? '' : '🔒 ') + def.unlock + ' ' + GEM;
+    t.addEventListener('click', () => { shopSel = type; shopLv = 0; SFX.play('click'); renderShop(); });
+    tiles.appendChild(t);
   }
-  if (!grid.children.length) grid.innerHTML = '<p class="bx-empty">' + (shopFilter === 'locked' ? 'Tout est débloqué, bravo !' : 'Aucune tour possédée.') + '</p>';
+  const type = shopSel, def = CONFIG.towers[type], have = towerUnlocked(type), M = towerMax();
+  shopLv = Math.min(shopLv, def.levels.length - 1);
+  const l = def.levels[shopLv];
+  const d = document.createElement('div'); d.className = 'bx-detail'; d.style.setProperty('--ac', def.color);
+  d.innerHTML = '<div class="bx-dhead"><div class="bx-big"><canvas></canvas></div><div><h4></h4><em></em><p></p></div></div>' +
+    '<div class="bx-lvls" role="group" aria-label="Niveau de la tour"></div><div class="bx-bars"></div><div class="chips bx-traits"></div><div class="bx-dfoot"></div>';
+  drawIcon(d.querySelector('canvas'), type, 120, shopLv + 1);
+  d.querySelector('h4').textContent = def.name; d.querySelector('em').textContent = shopTowerRole(def) + ' · ' + def.cost + ' or en partie'; d.querySelector('p').textContent = def.description;
+  const lv = d.querySelector('.bx-lvls');
+  def.levels.forEach((_, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = i === shopLv ? 'on' : ''; b.innerHTML = '<canvas></canvas><small>Niv. ' + (i + 1) + '</small>';
+    drawIcon(b.querySelector('canvas'), type, 34, i + 1);
+    b.addEventListener('click', () => { shopLv = i; SFX.play('click'); renderShop(); }); lv.appendChild(b);
+  });
+  const prev = shopLv ? def.levels[shopLv - 1] : null, pb = prev ? towerBars(prev, M) : [];
+  d.querySelector('.bx-bars').innerHTML = towerBars(l, M).map(([n, v, pct, txt], i) => {
+    const up = pb[i] && v > pb[i][1] ? '<i class="up">▲</i>' : '';
+    return '<div class="bx-bar"><span>' + n + '</span><div class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(pct * 100))) + '%"></i></div><b>' + txt + up + '</b></div>';
+  }).join('');
+  const tr = d.querySelector('.bx-traits');
+  for (const k of Object.keys(TRAITS)) if (l[k]) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = TRAITS[k][0] + ' <b></b>'; c.querySelector('b').textContent = TRAITS[k][1](l[k]); tr.appendChild(c); }
+  if (!tr.children.length) tr.hidden = true;
+  const ft = d.querySelector('.bx-dfoot');
+  if (have) ft.innerHTML = '<span class="owned">Dans ton arsenal ✓</span>';
+  else ft.appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => shopBuy(def.unlock, 'tw' + type, () => { SAVE.towers[type] = 1; SFX.play('unlock'); toast('Tour ' + def.name + ' débloquée !', 'merge'); }), 'Débloquer ·'));
+  wrap.appendChild(d);
 }
 function renderShopSpells(body) {
   const stock = SPELL_IDS.reduce((n, id) => n + SAVE.spells[id], 0);
