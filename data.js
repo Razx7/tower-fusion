@@ -471,6 +471,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08b', date: '8 déc. 2026', tag: 'Interface', title: 'Tes tours en main de cartes',
+    items: ['La barre d’achat des tours devient une main de cartes : illustration, nom, prix en pastille d’or et touche de raccourci.',
+      'Une jauge d’or se remplit derrière chaque carte à mesure que ton or monte ; elle brille dès que tu peux la jouer et affiche l’or qui manque sinon.'] },
   { id: '2026-12-08a', date: '8 déc. 2026', tag: 'Interface', title: 'Le Bazar royal fait peau neuve',
     items: ['Nouvel aspect de marchand : auvent rayé, pastilles sur les onglets qui indiquent combien d’achats tu peux t’offrir, et un conseil du marchand qui vise le prochain achat.',
       'Améliorations : jauge de niveaux et comparaison actuel → prochain. Tours : filtres Toutes / Possédées / À débloquer et progression de l’arsenal. Sorts : stock visible et pack ×3 à −13 %.',
