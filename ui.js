@@ -29,13 +29,30 @@ function toast(msg, kind) {
 
 /* ---------- HUD ---------- */
 const audioOn = () => SAVE.audio.sfxOn || SAVE.audio.musicOn;
-// Bandeau central du bas : la composition de la vague (pastilles « 8 × Gelée »)
+// Bandeau central du bas : composition de la vague (pastilles « 8 × Gelée »), alertes utiles
+// (volants, blindés, boss) et, pendant la vague, jauge d'ennemis restants
 function waveChips(n, label) {
   const groups = genWave(WORLD, n);
-  return '<small>' + label + ' <b>' + n + '</b></small>' + groups.map((g) => {
+  let total = 0, fly = false, armored = false;
+  const chips = groups.map((g) => {
     const d = CONFIG.enemies[g.type];
-    return '<span class="wc' + (d.boss ? ' boss' : '') + '"><i style="background:' + enemyColor(g.type) + '"></i>' + g.count + ' × ' + bxEsc(d.name) + '</span>';
+    let cnt = d.boss ? g.count : Math.ceil(g.count * (S && S.T ? S.T.count : 1));   // même calcul qu'au lancement de la vague
+    if (!d.boss && label === 'En cours' && S && S.risk) cnt = Math.ceil(cnt * CONFIG.risk.count);
+    total += cnt; fly = fly || !!d.flying; armored = armored || (d.armor || 0) >= 9;
+    return '<span class="wc' + (d.boss ? ' boss' : '') + '"><i style="background:' + enemyColor(g.type) + '"></i>' + cnt + ' × ' + bxEsc(d.name) + '</span>';
   }).join('');
+  const tags = (fly ? '<span class="wc tag" title="Des ennemis volent : ils ignorent le chemin">✈ Volants</span>' : '') + (armored ? '<span class="wc tag" title="Armure élevée : privilégie les gros dégâts par tir">🛡 Blindés</span>' : '');
+  return '<small>' + label + ' <b>' + n + '</b> · ' + total + ' ennemis</small>' + chips + tags + (label === 'En cours' ? '<div class="wbar"><i></i><span></span></div>' : '');
+}
+let waveMax = 0, waveMaxFor = 0, waveBarLast = '';
+function tickWaveBar() {   // jauge d'ennemis restants, mise à jour légère à chaque image
+  if (!S || S.demo || S.mode !== 'wave') { waveMax = 0; return; }
+  const bar = document.querySelector('#next-wave .wbar'); if (!bar) return;
+  const left = S.enemies.length + S.spawnQueue.length;
+  if (waveMaxFor !== S.wave || left > waveMax) { if (waveMaxFor !== S.wave) waveMax = 0; waveMaxFor = S.wave; waveMax = Math.max(waveMax, left); }
+  const key = left + '/' + waveMax; if (key === waveBarLast) return; waveBarLast = key;
+  bar.firstChild.style.width = (waveMax ? Math.round((1 - left / waveMax) * 100) : 0) + '%';
+  bar.lastChild.textContent = left + ' restant' + (left > 1 ? 's' : '');
 }
 function updateHud() {
   if (!S) return;
@@ -1181,6 +1198,7 @@ function step(now) {
   render();
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
   if (S && !S.demo) { tickSpells(); tickTuto(); tickCardOffer(); }
+  tickWaveBar();
   watchPerf(dt);
 }
 
