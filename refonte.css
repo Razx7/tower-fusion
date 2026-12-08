@@ -411,3 +411,34 @@ button:focus-visible { outline: 3px solid #5ee7ff; outline-offset: 2px; }
 .wbar { position: relative; flex-basis: 100%; height: 14px; margin-top: 2px; border-radius: 999px; border: 2px solid var(--ink); background: var(--well); overflow: hidden; }
 .wbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(#b8ff8a, #3dc47e); transition: width .25s; }
 .wbar span { position: relative; display: block; text-align: center; font-size: .62rem; font-weight: 900; line-height: 10px; color: #fff; text-shadow: 0 1px 0 var(--ink); }
+
+/* ---- Bandeau de vague : portraits d'ennemis ---- */
+.wlab { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; flex: none; min-width: 92px; }
+.wlab small { font-size: .62rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.wlab b { font-family: var(--display); font-size: 1.05rem; color: #ffe27a; text-shadow: 0 2px 0 var(--ink); line-height: 1.1; }
+.wlab > span:not(.wc) { font-size: .74rem; font-weight: 800; color: var(--text); }
+.wlab .wc.tag { margin-top: 3px; padding: 0 7px; font-size: .64rem; }
+.ecs { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.ec { position: relative; display: grid; grid-template-columns: 42px auto; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 3px 10px 3px 3px; border-radius: 16px; background: linear-gradient(#2f2870, #211b58); border: 2px solid var(--ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 0 var(--ink); transition: opacity .25s, filter .25s; }
+.ec img { grid-row: 1 / 3; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.28), rgba(10,6,40,.45) 80%); }
+.ec b { align-self: end; font-size: 1.05rem; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+.ec b::before { content: "× "; font-size: .7rem; color: var(--muted); }
+.ec small { align-self: start; font-size: .64rem; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.ec u { position: absolute; top: -6px; right: -3px; padding: 0 5px; font-size: .62rem; text-decoration: none; color: #4a2600; background: #ffe27a; border: 2px solid var(--ink); border-radius: 999px; }
+.ec.boss { border-color: #ef4b3f; background: linear-gradient(#5a2150, #3a1240); }
+.ec.done { opacity: .4; filter: grayscale(.7); }
+.ec.done b::before { content: "✓ "; color: var(--green); }
+#next-wave { position: relative; }
+#next-wave .wbar { position: absolute; left: 10px; right: 10px; bottom: 3px; flex: none; height: 9px; margin: 0; }
+#next-wave .wbar span { font-size: .55rem; line-height: 5px; }
+@media (min-width: 900px) { #next-wave { flex-wrap: nowrap; align-items: center; gap: 12px; padding: 6px 12px 16px; } #next-wave:has(.wbar) { padding-bottom: 16px; } #next-wave:not(:has(.wbar)) { padding-bottom: 6px; } }
+@media (max-width: 899px) {
+  #next-wave { gap: 4px; }
+  .wlab { display: none; }
+  .ecs { gap: 4px; }
+  .ec { grid-template-columns: 28px auto; padding: 2px 8px 2px 2px; }
+  .ec img { width: 28px; height: 28px; }
+  .ec small { display: none; }
+  .ec b { grid-row: 1 / 3; align-self: center; font-size: .9rem; }
+  #next-wave .wbar { display: none; }
+}

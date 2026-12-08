@@ -29,30 +29,52 @@ function toast(msg, kind) {
 
 /* ---------- HUD ---------- */
 const audioOn = () => SAVE.audio.sfxOn || SAVE.audio.musicOn;
-// Bandeau central du bas : composition de la vague (pastilles « 8 × Gelée »), alertes utiles
-// (volants, blindés, boss) et, pendant la vague, jauge d'ennemis restants
+// Portraits d'ennemis du bandeau de vague : dessinés une fois avec drawEnemy puis mis en cache (image),
+// donc insensibles à la perte de contexte canvas
+const ENEMY_ICONS = {};
+function enemyIcon(type) {
+  if (ENEMY_ICONS[type]) return ENEMY_ICONS[type];
+  const def = CONFIG.enemies[type], size = 52, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cv = document.createElement('canvas'); cv.width = cv.height = Math.round(size * dpr);
+  const c = cv.getContext('2d'), sb = ROT; ROT = false;
+  try {
+    c.scale(dpr, dpr); c.translate(size / 2, size / 2 + (def.flying ? 0 : 4));
+    const sc = Math.min(1.6, (size * 0.42) / Math.max(10, def.radius * TILE)) * (def.boss ? 0.8 : 1);
+    c.scale(sc, sc);
+    drawEnemy(c, { type, def, x: 0, y: 0, dx: 1, dy: 0, dist: 1, wobble: 1, hitFlash: 0, frozenUntil: 0, slowUntil: 0, poisonUntil: 0, hp: def.hp, maxHp: def.hp, shield: 0, maxShield: 0, flying: def.flying, id: 1 }, 1.3);
+  } catch (e) { /* portrait manquant : la pastille reste lisible sans */ } finally { ROT = sb; }
+  return (ENEMY_ICONS[type] = cv.toDataURL());
+}
+// Bandeau central du bas : composition de la vague (portraits + effectifs réels), alertes utiles
+// (volants, blindés, boss) et, pendant la vague, effectifs restants par type et jauge globale
 function waveChips(n, label) {
   const groups = genWave(WORLD, n);
   let total = 0, fly = false, armored = false;
-  const chips = groups.map((g) => {
+  const cards = groups.map((g) => {
     const d = CONFIG.enemies[g.type];
     let cnt = d.boss ? g.count : Math.ceil(g.count * (S && S.T ? S.T.count : 1));   // même calcul qu'au lancement de la vague
     if (!d.boss && label === 'En cours' && S && S.risk) cnt = Math.ceil(cnt * CONFIG.risk.count);
     total += cnt; fly = fly || !!d.flying; armored = armored || (d.armor || 0) >= 9;
-    return '<span class="wc' + (d.boss ? ' boss' : '') + '"><i style="background:' + enemyColor(g.type) + '"></i>' + cnt + ' × ' + bxEsc(d.name) + '</span>';
+    const tip = d.name + ' — ' + d.hp + ' PV de base, armure ' + (d.armor || 0) + ', vitesse ' + d.speed + (d.flying ? ', vole' : '');
+    return '<div class="ec' + (d.boss ? ' boss' : '') + '" data-t="' + g.type + '" title="' + bxEsc(tip) + '"><img alt="" src="' + enemyIcon(g.type) + '"><b>' + cnt + '</b><small>' + bxEsc(d.name) + '</small>' + (d.flying ? '<u>✈</u>' : '') + '</div>';
   }).join('');
-  const tags = (fly ? '<span class="wc tag" title="Des ennemis volent : ils ignorent le chemin">✈ Volants</span>' : '') + (armored ? '<span class="wc tag" title="Armure élevée : privilégie les gros dégâts par tir">🛡 Blindés</span>' : '');
-  return '<small>' + label + ' <b>' + n + '</b> · ' + total + ' ennemis</small>' + chips + tags + (label === 'En cours' ? '<div class="wbar"><i></i><span></span></div>' : '');
+  const tags = (fly ? '<span class="wc tag" title="Des ennemis volent : seules les tours qui touchent l\'air les atteignent">✈ Volants</span>' : '') + (armored ? '<span class="wc tag" title="Armure élevée : privilégie les gros dégâts par tir">🛡 Blindés</span>' : '');
+  return '<div class="wlab"><small>' + label + '</small><b>Vague ' + n + '</b><span>' + total + ' ennemis</span>' + tags + '</div><div class="ecs">' + cards + '</div>' + (label === 'En cours' ? '<div class="wbar"><i></i><span></span></div>' : '');
 }
 let waveMax = 0, waveMaxFor = 0, waveBarLast = '';
-function tickWaveBar() {   // jauge d'ennemis restants, mise à jour légère à chaque image
+function tickWaveBar() {   // effectifs restants (par type et global), mis à jour légèrement à chaque image
   if (!S || S.demo || S.mode !== 'wave') { waveMax = 0; return; }
   const bar = document.querySelector('#next-wave .wbar'); if (!bar) return;
   const left = S.enemies.length + S.spawnQueue.length;
-  if (waveMaxFor !== S.wave || left > waveMax) { if (waveMaxFor !== S.wave) waveMax = 0; waveMaxFor = S.wave; waveMax = Math.max(waveMax, left); }
-  const key = left + '/' + waveMax; if (key === waveBarLast) return; waveBarLast = key;
+  if (waveMaxFor !== S.wave) { waveMaxFor = S.wave; waveMax = 0; }
+  waveMax = Math.max(waveMax, left);
+  const key = S.wave + ':' + left + '/' + waveMax; if (key === waveBarLast) return; waveBarLast = key;
   bar.firstChild.style.width = (waveMax ? Math.round((1 - left / waveMax) * 100) : 0) + '%';
   bar.lastChild.textContent = left + ' restant' + (left > 1 ? 's' : '');
+  const by = {};
+  for (const e of S.enemies) by[e.type] = (by[e.type] || 0) + 1;
+  for (const q of S.spawnQueue) by[q.type] = (by[q.type] || 0) + 1;
+  document.querySelectorAll('#next-wave .ec').forEach((el) => { const n = by[el.dataset.t] || 0; el.querySelector('b').textContent = n; el.classList.toggle('done', n === 0); });
 }
 function updateHud() {
   if (!S) return;
