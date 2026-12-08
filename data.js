@@ -454,7 +454,8 @@ const CONFIG = {
     ],
   },
 
-  chest: { cost: 25 },
+  // Coffre mystère : probabilités lues par save.js (openChest) ET affichées dans le Bazar. Le reste des tirages donne des sorts.
+  chest: { cost: 25, small: { p: 0.34, min: 10, max: 25 }, jackpot: { p: 0.16, min: 40, max: 70 }, spellN: 2, healN: 1 },
   recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
 };
 // Applique la difficulté de base à chaque palier (multiplication) ; le palier neutre sert au menu animé et au tutoriel
@@ -470,6 +471,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08a', date: '8 déc. 2026', tag: 'Interface', title: 'Le Bazar royal fait peau neuve',
+    items: ['Nouvel aspect de marchand : auvent rayé, pastilles sur les onglets qui indiquent combien d’achats tu peux t’offrir, et un conseil du marchand qui vise le prochain achat.',
+      'Améliorations : jauge de niveaux et comparaison actuel → prochain. Tours : filtres Toutes / Possédées / À débloquer et progression de l’arsenal. Sorts : stock visible et pack ×3 à −13 %.',
+      'Coffre mystère : la table de butin (probabilités et gains) est maintenant affichée, avec l’historique de tes derniers tirages.'] },
   { id: '2026-12-07m', date: '7 déc. 2026', tag: 'Équilibrage', title: 'Vitesse ×5, jeu en arrière-plan, Vide plus dur',
     items: ['Nouvelles vitesses de jeu ×4 et ×5 (bouton de vitesse ou touche F).',
       'La partie continue maintenant quand vous changez d’onglet ou de fenêtre : plus de pause automatique.',

@@ -117,14 +117,14 @@ function claimDaily() {
 function openChest() {
   if (SAVE.gems < CONFIG.chest.cost) return null;
   SAVE.gems -= CONFIG.chest.cost;
-  const r = Math.random();
+  const r = Math.random(), C = CONFIG.chest, span = (o) => o.min + Math.floor(Math.random() * (o.max - o.min + 1));
   let res;
-  if (r < 0.34) { const g = 10 + Math.floor(Math.random() * 16); SAVE.gems += g; res = { kind: 'gems', n: g, text: '+' + g + ' gemmes' }; }
-  else if (r < 0.50) { const g = 40 + Math.floor(Math.random() * 31); SAVE.gems += g; res = { kind: 'gems', n: g, text: 'JACKPOT ! +' + g + ' gemmes', big: true }; }
+  if (r < C.small.p) { const g = span(C.small); SAVE.gems += g; res = { kind: 'gems', n: g, text: '+' + g + ' gemmes' }; }
+  else if (r < C.small.p + C.jackpot.p) { const g = span(C.jackpot); SAVE.gems += g; res = { kind: 'gems', n: g, text: 'JACKPOT ! +' + g + ' gemmes', big: true }; }
   else {
     const keys = Object.keys(CONFIG.spells);
     const k = keys[Math.floor(Math.random() * keys.length)];
-    const n = k === 'heal' ? 1 : 2;
+    const n = k === 'heal' ? C.healN : C.spellN;
     SAVE.spells[k] += n;
     res = { kind: 'spell', spell: k, n, text: '+' + n + ' × ' + CONFIG.spells[k].name };
   }
