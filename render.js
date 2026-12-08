@@ -75,6 +75,7 @@ const theme = () => THEMES[WORLD.theme];
 
 function enemyColor(type) {
   return {
+    guerisseur: '#5fe0a0', capitaine: '#c8233a', furie: '#e8402e', mastodonte: '#8a8794',
     normal: '#e8505b', rapide: '#ffd23f', resistant: '#8d99ae', volant: '#8a5ec9', regen: '#5fb85a', bouclier: '#6aa4d9', diviseur: '#c46bd6', essaim: '#d9b04a',
     singe: '#a0663a', perroquet: '#e8402e', crabe: '#e8643a', mouette: '#f4f4f4', clown: '#ff5a8a', jongleur: '#3fa7ff', grenouille: '#5fc04a', crapaud: '#8a9a4a', hyene: '#b89a5a', rhino: '#8d8d99',
     gorille: '#4a4a52', kraken: '#e0709a', loyal: '#c8233a', hydre: '#4aa86a', lion: '#e8a93a',
