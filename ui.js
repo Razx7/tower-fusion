@@ -621,80 +621,26 @@ function renderPrep() {
   }
 }
 
-/* ---------- Boutique permanente ---------- */
-let shopTab = 'up';
+/* ---------- Bazar royal (boutique permanente) ---------- */
+let shopTab = 'up', shopFilter = 'all', shopFlash = null;
+const chestLog = [];                       // derniers tirages du coffre (cette session)
 const UP_ICON = { gold: '<i class="coin"></i>', lives: '<i class="heart">♥</i>', gems: GEM, power: '⚔', vision: '◎', loot: '$', sell: '⚖' };
 const UP_COL = { gold: '#ffcb3d', lives: '#ff5a6a', gems: '#5ee7ff', power: '#ff8a3d', vision: '#8f9bff', loot: '#5fe0a0', sell: '#c79bff' };
-function shopSection(body, title, hint) {
-  const h = document.createElement('div'); h.className = 'sec';
-  h.innerHTML = '<h3></h3><span></span>'; h.querySelector('h3').textContent = title; h.querySelector('span').textContent = hint || '';
-  body.appendChild(h);
-}
-function shopCard(cls, ac, ico) {
-  const k = document.createElement('div'); k.className = 'k ' + cls; if (ac) k.style.setProperty('--ac', ac);
-  k.innerHTML = '<div class="k-ico">' + (ico || '') + '</div><div class="k-body"><h4></h4><p></p></div><div class="k-foot"></div>';
+const bxEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PACK_MUL = 2.6;                      // un pack de 3 sorts coûte 2,6 × le prix à l'unité (−13 %)
+
+function bxCard(cls, ac, ico, id) {
+  const k = document.createElement('div'); k.className = 'bx-card ' + cls + (shopFlash === id ? ' flash' : ''); if (ac) k.style.setProperty('--ac', ac);
+  k.innerHTML = '<div class="bx-ico">' + (ico || '') + '</div><div class="bx-body"><h4></h4><p></p></div><div class="bx-foot"></div>';
   return k;
 }
-function shopChips(row, chips) {
+function bxChips(host, chips) {
   const wrap = document.createElement('div'); wrap.className = 'chips';
   for (const [k, v] of chips) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = k + ' <b></b>'; c.querySelector('b').textContent = v; wrap.appendChild(c); }
-  row.querySelector('.k-body').appendChild(wrap);
+  host.appendChild(wrap);
 }
-function renderShop() {
-  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
-  document.querySelectorAll('#screen-shop .tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === shopTab));
-  const body = $('shop-body');
-  body.innerHTML = '';
-  if (shopTab === 'up') {
-    shopSection(body, 'Améliorations permanentes', 'valables pour toutes les parties');
-    for (const id of Object.keys(CONFIG.upgrades)) {
-      const u = CONFIG.upgrades[id], lv = upLevel(id), max = lv >= u.max, cost = u.costs[lv];
-      const row = shopCard('up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : '')), UP_COL[id] || '#8f9bff', UP_ICON[id] || '★');
-      row.querySelector('.k-body').insertAdjacentHTML('beforeend', '<div class="pips">' + Array.from({ length: u.max }, (_, n) => '<i class="' + (n < lv ? 'on' : '') + '"></i>').join('') + '</div>');
-      row.querySelector('h4').textContent = u.name + (lv ? ' · niv. ' + lv : '');
-      row.querySelector('p').textContent = u.desc + (lv ? ' — actuel : ' + fmtBonus(id, lv) : '') + (max ? '' : ' — prochain : ' + fmtBonus(id, lv + 1));
-      row.querySelector('.k-foot').appendChild(buyButton(max ? 'MAX' : cost, max || SAVE.gems < cost, () => {
-        addGems(-cost); SAVE.up[id] = lv + 1; SFX.play('coin'); renderShop(); refreshMenu();
-      }));
-      body.appendChild(row);
-    }
-  } else if (shopTab === 'towers') {
-    const owned = TOWER_TYPES.filter((t) => towerUnlocked(t)).length;
-    shopSection(body, 'Arsenal', owned + ' / ' + TOWER_TYPES.length + ' tours');
-    for (const type of TOWER_TYPES) {
-      const def = CONFIG.towers[type], have = towerUnlocked(type);
-      const row = shopCard('tw' + (have ? ' done' : (SAVE.gems >= def.unlock ? ' can' : ' locked')), def.color, '<canvas></canvas>');
-      drawIcon(row.querySelector('canvas'), type, 64);
-      row.querySelector('h4').textContent = def.name;
-      row.querySelector('p').textContent = def.description;
-      const l1 = def.levels[0], l4 = def.levels[def.levels.length - 1];
-      shopChips(row, [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income])]);
-      if (have) row.querySelector('.k-foot').innerHTML = '<span class="owned">Possédée ✓</span>';
-      else row.querySelector('.k-foot').appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => {
-        addGems(-def.unlock); SAVE.towers[type] = 1; SFX.play('unlock'); toast('Tour ' + def.name + ' débloquée !', 'merge'); renderShop(); refreshMenu();
-      }));
-      body.appendChild(row);
-    }
-  } else if (shopTab === 'spells') {
-    shopSection(body, 'Sorts', 'consommés en partie, rechargés ici');
-    for (const id of SPELL_IDS) {
-      const sp = CONFIG.spells[id], pack = Math.round(sp.cost * 2.6);
-      const row = shopCard('sp' + (SAVE.gems >= sp.cost ? ' can' : ''), sp.color || '#8f9bff', ICONS[id]);
-      row.querySelector('.k-ico').insertAdjacentHTML('beforeend', '<span class="stock">×' + SAVE.spells[id] + '</span>');
-      row.querySelector('h4').textContent = sp.name;
-      row.querySelector('p').textContent = sp.desc + ' Recharge ' + sp.cd + ' s.';
-      const bx = row.querySelector('.k-foot'); bx.classList.add('buys');
-      bx.appendChild(buyButton(sp.cost, SAVE.gems < sp.cost, () => { addGems(-sp.cost); SAVE.spells[id]++; SFX.play('coin'); renderShop(); refreshMenu(); }, '×1 ·'));
-      bx.appendChild(buyButton(pack, SAVE.gems < pack, () => { addGems(-pack); SAVE.spells[id] += 3; SFX.play('coin'); toast('Pack de 3 ' + sp.name + ' !', 'merge'); renderShop(); refreshMenu(); }, '×3 ·'));
-      body.appendChild(row);
-    }
-  } else {
-    const box = document.createElement('div'); box.className = 'chest';
-    box.innerHTML = '<div class="rays"></div><div class="chest-box" role="button" tabindex="0">🎁</div><h3>Coffre mystère</h3><p>Gemmes, jackpot ou sorts : tente ta chance !</p><div class="chest-res" id="chest-res"></div>';
-    box.appendChild(buyButton(CONFIG.chest.cost, SAVE.gems < CONFIG.chest.cost, () => openChestUi(box), 'Ouvrir'));
-    body.appendChild(box);
-  }
-}
+function bxTrack(lv, max) { return '<div class="bx-track" aria-label="Niveau ' + lv + ' sur ' + max + '">' + Array.from({ length: max }, (_, n) => '<i class="' + (n < lv ? 'on' : '') + '"></i>').join('') + '</div>'; }
+function bxBar(pct, label) { return '<div class="bx-prog"><div class="bar"><i style="width:' + Math.round(pct * 100) + '%"></i></div><span>' + bxEsc(label) + '</span></div>'; }
 function fmtBonus(id, lv) {
   const u = CONFIG.upgrades[id], v = u.per * lv;
   return u.per < 1 ? '+' + Math.round(v * 100) + ' %' : '+' + v;
@@ -707,6 +653,140 @@ function buyButton(cost, disabled, onClick, label) {
   b.addEventListener('click', () => { if (!b.disabled) onClick(); });
   return b;
 }
+function shopBuy(cost, id, fn) { addGems(-cost); fn(); shopFlash = id; SFX.play('coin'); renderShop(); refreshMenu(); }
+
+// Achats possibles par onglet (pastille sur l'onglet) et meilleure cible à viser (conseil du marchand)
+function shopStats() {
+  const g = SAVE.gems, n = { up: 0, towers: 0, spells: 0, chest: g >= CONFIG.chest.cost ? 1 : 0 }, goals = [];
+  for (const id of Object.keys(CONFIG.upgrades)) {
+    const u = CONFIG.upgrades[id], lv = upLevel(id); if (lv >= u.max) continue;
+    if (g >= u.costs[lv]) n.up++;
+    goals.push({ tab: 'up', name: u.name, cost: u.costs[lv] });
+  }
+  for (const t of TOWER_TYPES) {
+    if (towerUnlocked(t)) continue;
+    const def = CONFIG.towers[t]; if (g >= def.unlock) n.towers++;
+    goals.push({ tab: 'towers', name: def.name, cost: def.unlock });
+  }
+  for (const id of SPELL_IDS) if (g >= CONFIG.spells[id].cost) n.spells++;
+  goals.sort((a, b) => a.cost - b.cost);
+  return { n, goal: goals[0] || null };
+}
+function shopTip(body, goal) {
+  const tip = document.createElement('div'); tip.className = 'bx-tip';
+  if (!goal) { tip.innerHTML = '<i>★</i><p><b>Le marchand est impressionné.</b> Tu as tout acheté : il ne reste que les sorts et le coffre.</p>'; body.appendChild(tip); return; }
+  const miss = goal.cost - SAVE.gems, ok = miss <= 0;
+  tip.classList.toggle('ok', ok);
+  tip.innerHTML = '<i>' + (ok ? '✔' : '☞') + '</i><p></p>';
+  tip.querySelector('p').innerHTML = ok ? 'Bon plan : tu peux t’offrir <b>' + bxEsc(goal.name) + '</b> pour ' + goal.cost + ' ' + GEM + '.' : 'Prochain achat : <b>' + bxEsc(goal.name) + '</b> — encore <b>' + miss + '</b> ' + GEM + ' à gagner.';
+  if (goal.tab !== shopTab) {
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'small'; go.textContent = 'Voir';
+    go.addEventListener('click', () => { shopTab = goal.tab; SFX.play('click'); renderShop(); });
+    tip.appendChild(go);
+  }
+  body.appendChild(tip);
+}
+function shopHead(body, title, hint, prog) {
+  const h = document.createElement('div'); h.className = 'bx-sec';
+  h.innerHTML = '<div><h3></h3><span></span></div>' + (prog || '');
+  h.querySelector('h3').textContent = title; h.querySelector('span').textContent = hint || '';
+  body.appendChild(h);
+}
+function renderShopUp(body) {
+  const ids = Object.keys(CONFIG.upgrades);
+  const lvls = ids.reduce((n, id) => n + upLevel(id), 0), tot = ids.reduce((n, id) => n + CONFIG.upgrades[id].max, 0);
+  shopHead(body, 'Améliorations permanentes', 'valables pour toutes les parties', bxBar(lvls / tot, lvls + ' / ' + tot + ' niveaux'));
+  const list = document.createElement('div'); list.className = 'bx-list'; body.appendChild(list);
+  for (const id of ids) {
+    const u = CONFIG.upgrades[id], lv = upLevel(id), max = lv >= u.max, cost = u.costs[lv];
+    const row = bxCard('bx-up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : '')), UP_COL[id] || '#8f9bff', UP_ICON[id] || '★', 'up' + id);
+    row.querySelector('h4').innerHTML = bxEsc(u.name) + ' <em>niv. ' + lv + ' / ' + u.max + '</em>';
+    row.querySelector('p').textContent = u.desc;
+    row.querySelector('.bx-body').insertAdjacentHTML('beforeend', bxTrack(lv, u.max) +
+      '<div class="bx-cmp"><span><small>Actuel</small><b>' + (lv ? fmtBonus(id, lv) : '—') + '</b></span>' + (max ? '' : '<i>→</i><span class="nx"><small>Prochain</small><b>' + fmtBonus(id, lv + 1) + '</b></span>') + '</div>');
+    row.querySelector('.bx-foot').appendChild(buyButton(max ? 'MAX' : cost, max || SAVE.gems < cost, () => shopBuy(cost, 'up' + id, () => { SAVE.up[id] = lv + 1; })));
+    list.appendChild(row);
+  }
+}
+function renderShopTowers(body) {
+  const owned = TOWER_TYPES.filter((t) => towerUnlocked(t)).length;
+  shopHead(body, 'Arsenal', 'chaque tour débloquée rejoint ton deck', bxBar(owned / TOWER_TYPES.length, owned + ' / ' + TOWER_TYPES.length + ' tours'));
+  const f = document.createElement('div'); f.className = 'bx-filter';
+  for (const [k, l] of [['all', 'Toutes'], ['owned', 'Possédées'], ['locked', 'À débloquer']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pill' + (shopFilter === k ? ' on' : ''); b.textContent = l;
+    b.addEventListener('click', () => { shopFilter = k; SFX.play('click'); renderShop(); }); f.appendChild(b);
+  }
+  body.appendChild(f);
+  const grid = document.createElement('div'); grid.className = 'bx-grid'; body.appendChild(grid);
+  for (const type of TOWER_TYPES) {
+    const def = CONFIG.towers[type], have = towerUnlocked(type);
+    if ((shopFilter === 'owned' && !have) || (shopFilter === 'locked' && have)) continue;
+    const row = bxCard('bx-tw' + (have ? ' done' : (SAVE.gems >= def.unlock ? ' can' : ' locked')), def.color, '<canvas></canvas>' + (have ? '' : '<span class="lock">🔒</span>'), 'tw' + type);
+    drawIcon(row.querySelector('canvas'), type, 64);
+    row.querySelector('h4').textContent = def.name;
+    row.querySelector('p').textContent = def.description;
+    const l1 = def.levels[0], l4 = def.levels[def.levels.length - 1];
+    bxChips(row.querySelector('.bx-body'), [['Coût', def.cost + ' or'], l1.damage ? ['Dégâts', l1.damage + ' → ' + l4.damage] : (l1.aura ? ['Bonus', '+' + Math.round(l1.aura * 100) + ' % → +' + Math.round(l4.aura * 100) + ' %'] : ['Or / 6 s', l1.income + ' → ' + l4.income])]);
+    if (have) row.querySelector('.bx-foot').innerHTML = '<span class="owned">Possédée ✓</span>';
+    else row.querySelector('.bx-foot').appendChild(buyButton(def.unlock, SAVE.gems < def.unlock, () => shopBuy(def.unlock, 'tw' + type, () => { SAVE.towers[type] = 1; SFX.play('unlock'); toast('Tour ' + def.name + ' débloquée !', 'merge'); })));
+    grid.appendChild(row);
+  }
+  if (!grid.children.length) grid.innerHTML = '<p class="bx-empty">' + (shopFilter === 'locked' ? 'Tout est débloqué, bravo !' : 'Aucune tour possédée.') + '</p>';
+}
+function renderShopSpells(body) {
+  const stock = SPELL_IDS.reduce((n, id) => n + SAVE.spells[id], 0);
+  shopHead(body, 'Sorts', 'consommés en partie, rechargés ici', '<div class="bx-prog"><span class="bx-stock">En réserve : <b>' + stock + '</b></span></div>');
+  const grid = document.createElement('div'); grid.className = 'bx-grid'; body.appendChild(grid);
+  for (const id of SPELL_IDS) {
+    const sp = CONFIG.spells[id], pack = Math.round(sp.cost * PACK_MUL);
+    const row = bxCard('bx-sp' + (SAVE.gems >= sp.cost ? ' can' : ''), sp.color || '#8f9bff', ICONS[id] + '<span class="stock">×' + SAVE.spells[id] + '</span>', 'sp' + id);
+    row.querySelector('h4').textContent = sp.name;
+    row.querySelector('p').textContent = sp.desc;
+    bxChips(row.querySelector('.bx-body'), [['Recharge', sp.cd + ' s']]);
+    const bx = row.querySelector('.bx-foot'); bx.classList.add('buys');
+    bx.appendChild(buyButton(sp.cost, SAVE.gems < sp.cost, () => shopBuy(sp.cost, 'sp' + id, () => { SAVE.spells[id]++; }), '×1 ·'));
+    const b3 = buyButton(pack, SAVE.gems < pack, () => shopBuy(pack, 'sp' + id, () => { SAVE.spells[id] += 3; toast('Pack de 3 ' + sp.name + ' !', 'merge'); }), '×3 ·');
+    b3.insertAdjacentHTML('beforeend', '<em class="save">−' + Math.round((1 - PACK_MUL / 3) * 100) + ' %</em>');
+    bx.appendChild(b3);
+    grid.appendChild(row);
+  }
+}
+function chestOdds() {
+  const C = CONFIG.chest, pc = (p) => Math.round(p * 100) + ' %';
+  return [['gems', 'Gemmes', C.small.min + ' à ' + C.small.max + ' ' + GEM, pc(C.small.p)],
+    ['jackpot', 'Jackpot', C.jackpot.min + ' à ' + C.jackpot.max + ' ' + GEM, pc(C.jackpot.p)],
+    ['spell', 'Sort', C.spellN + ' sorts au hasard', pc(1 - C.small.p - C.jackpot.p)]];
+}
+function chestLogHtml() {
+  return chestLog.length ? chestLog.map((r) => '<li class="' + (r.big ? 'big' : '') + '">' + bxEsc(r.text) + '</li>').join('') : '<li class="none">Aucun tirage pour l’instant</li>';
+}
+function renderShopChest(body) {
+  shopHead(body, 'Coffre mystère', 'un tirage au sort : gemmes, jackpot ou sorts');
+  const box = document.createElement('div'); box.className = 'bx-chest';
+  box.innerHTML = '<div class="bx-stage"><div class="rays"></div><div class="chest-box" role="button" tabindex="0" aria-label="Coffre mystère">🎁</div><div class="chest-res" id="chest-res">Tente ta chance !</div></div>' +
+    '<div class="bx-side"><h4>Butin possible</h4><ul class="bx-odds">' + chestOdds().map(([k, n, d, p]) => '<li class="o-' + k + '"><b>' + n + '</b><span>' + d + '</span><em>' + p + '</em></li>').join('') + '</ul>' +
+    '<h4>Derniers tirages</h4><ul class="bx-log" id="chest-log">' + chestLogHtml() + '</ul></div>';
+  const go = buyButton(CONFIG.chest.cost, SAVE.gems < CONFIG.chest.cost, () => openChestUi(box), 'Ouvrir ·'); go.classList.add('big');
+  box.querySelector('.bx-stage').appendChild(go);
+  box.querySelector('.chest-box').addEventListener('click', () => { if (!go.disabled) go.click(); });
+  body.appendChild(box);
+}
+function renderShop() {
+  document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
+  const st = shopStats();
+  document.querySelectorAll('#screen-shop .tab').forEach((t) => {
+    t.classList.toggle('on', t.dataset.tab === shopTab);
+    const n = st.n[t.dataset.tab], badge = t.querySelector('.tab-n'); badge.hidden = !n; badge.textContent = n; badge.title = n + ' achat(s) possible(s)';
+  });
+  const body = $('shop-body');
+  body.innerHTML = '';
+  if (shopTab !== 'chest') shopTip(body, st.goal);
+  if (shopTab === 'up') renderShopUp(body);
+  else if (shopTab === 'towers') renderShopTowers(body);
+  else if (shopTab === 'spells') renderShopSpells(body);
+  else renderShopChest(body);
+  shopFlash = null;
+}
 function openChestUi(box) {
   const res = openChest();
   if (!res) return;
@@ -718,9 +798,12 @@ function openChestUi(box) {
   setTimeout(() => {
     out.textContent = res.text; out.className = 'chest-res big';
     SFX.play(res.big ? 'jackpot' : 'gem');
+    chestLog.unshift(res); chestLog.length = Math.min(chestLog.length, 5);
+    const lg = box.querySelector('#chest-log'); if (lg) lg.innerHTML = chestLogHtml();
     document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
     document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = false; });
     const btn = box.querySelector('.buy'); if (btn) btn.disabled = SAVE.gems < CONFIG.chest.cost;
+    const st = shopStats(); document.querySelectorAll('#screen-shop .tab').forEach((t) => { const n = st.n[t.dataset.tab], bd = t.querySelector('.tab-n'); bd.hidden = !n; bd.textContent = n; });
     refreshMenu();
   }, 700);
 }
