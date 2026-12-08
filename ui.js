@@ -29,6 +29,14 @@ function toast(msg, kind) {
 
 /* ---------- HUD ---------- */
 const audioOn = () => SAVE.audio.sfxOn || SAVE.audio.musicOn;
+// Bandeau central du bas : la composition de la vague (pastilles « 8 × Gelée »)
+function waveChips(n, label) {
+  const groups = genWave(WORLD, n);
+  return '<small>' + label + ' <b>' + n + '</b></small>' + groups.map((g) => {
+    const d = CONFIG.enemies[g.type];
+    return '<span class="wc' + (d.boss ? ' boss' : '') + '"><i style="background:' + enemyColor(g.type) + '"></i>' + g.count + ' × ' + bxEsc(d.name) + '</span>';
+  }).join('');
+}
 function updateHud() {
   if (!S) return;
   $('gold').textContent = S.gold;
@@ -43,15 +51,14 @@ function updateHud() {
     btn.disabled = false;
     const boss = isBossWave(WORLD, next);
     btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next + (riskAvailable(next) ? ' · risque ?' : '');
-    nw.textContent = waveSummary(WORLD, next) + (boss ? ' · ' + CONFIG.enemies[WORLD.boss].name : '');
-    nw.className = boss ? 'boss' : '';
+    nw.innerHTML = waveChips(next, 'Prochaine vague'); nw.className = boss ? 'boss' : '';
     btn.classList.toggle('boss', boss);
     btn.classList.toggle('ready', !S.demo && !S.paused);
   } else {
     btn.classList.remove('boss', 'ready');
     btn.disabled = true;
     btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
-    nw.textContent = '';
+    nw.innerHTML = S.mode === 'wave' && !S.demo ? waveChips(S.wave, 'En cours') : ''; nw.className = '';
   }
   $('btn-speed').textContent = '×' + S.speed;
   $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
