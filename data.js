@@ -489,6 +489,12 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-08h', date: '8 déc. 2026', tag: 'Nouveau', title: 'Quatre nouvelles tours et des tours qui ont une âme',
+    items: ['Prisme : un rayon qui traverse tous les ennemis alignés (deux rayons de plus au niveau 5).',
+      'Carillon : une onde sonore qui touche et ralentit tout autour de lui, et étourdit au niveau 5.',
+      'Ronces : un buisson épineux qui fait des dégâts continus et ralentit.',
+      'Chasseur : il vise toujours l’ennemi le plus costaud et lui retire une part de ses PV.',
+      'Toutes les tours respirent, rebondissent quand elles tirent et brillent de leur couleur.'] },
   { id: '2026-12-08g', date: '8 déc. 2026', tag: 'Nouveau', title: 'Quatre créatures de plus : Ninja, Automate, Dragonnet, Gelée royale',
     items: ['Le Ninja file à toute vitesse, écharpe au vent : un vrai casse-tête pour les tours lentes.',
       'L’Automate est un petit robot blindé dont le cœur s’affole quand il est abîmé.',
