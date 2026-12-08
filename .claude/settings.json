@@ -83,7 +83,14 @@
     "xlsx": "off",
     "mcp-builder": "off",
     "session-start-hook": "off",
-    "dataviz": "off"
+    "dataviz": "off",
+    "token-reducer": "off",
+    "webapp-testing": "off",
+    "skill-creator": "off",
+    "frontend-design": "off",
+    "claude-api": "off",
+    "plugin-authoring": "off",
+    "keybindings-help": "off"
   },
   "enabledPlugins": {
     "superpowers@anthropic-plugin-directory": false,

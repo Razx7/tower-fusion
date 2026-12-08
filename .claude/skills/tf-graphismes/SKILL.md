@@ -5,7 +5,7 @@ description: Tower Fusion — dessin sur canvas (gfx.js, models.js, bestiary.js,
 
 # Graphismes — où est quoi
 
-Les fichiers de dessin sont gros (models.js 41 Ko, worlds.js 48 Ko, bestiary.js 60 Ko, render.js 29 Ko) : `tools/map.sh FICHIER` puis lecture de la seule fonction visée.
+Les fichiers de dessin sont gros (voir `tools/index.sh` pour les tailles ; bestiary*.js, worlds.js, mondes*.js, heroart.js) : `tools/map.sh FICHIER` puis lecture de la seule fonction visée.
 
 - `gfx.js` : contour `INK`, ombres douces (sprite en cache `SHADOW_SPRITE`), réglages `FX` (effets réduits, secousses). `shade()` renvoie une couleur hex : on peut l'appliquer plusieurs fois.
 - `models.js` : toutes les tours. Gatling (`drawGatling`) + `drawModelTower` et `TOWER_HEADS` pour les autres et les 4 hybrides, qui partagent le socle (violet prismatique et gemme pour un hybride). Aussi la Gelée (`drawSlime`) et les mascottes du menu. `drawTower` (render.js) ne fait qu'aiguiller vers `drawGatling` / `drawModelTower`.
