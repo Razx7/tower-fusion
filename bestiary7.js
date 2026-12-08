@@ -14,6 +14,8 @@ Object.assign(ENEMY_ART, {
     c.save(); c.translate(0, -hop * r * 0.15 - bz2Bob(p, 0.03)); c.scale(f, 1);
     // images rémanentes
     if (!bzLite() && !p.frozen) for (let i = 1; i <= 3; i++) { c.globalAlpha = 0.16 / i; c.beginPath(); c.ellipse(-r * 0.5 * i, r * 0.2, r * 0.4, r * 0.65, 0, 0, TAU); c.fillStyle = col; c.fill(); } c.globalAlpha = 1;
+    // pétales de cerisier qui tourbillonnent derrière lui
+    if (!bzLite() && !p.frozen) for (let i = 0; i < 6; i++) { const t = (T * 0.9 + i / 6) % 1; c.save(); c.globalAlpha = Math.sin(t * Math.PI) * 0.9; c.translate(-r * (0.4 + t * 1.6), -r * 0.6 + t * r * 1.2 + Math.sin(T * 4 + i * 2) * r * 0.2); c.rotate(T * 3 + i); c.beginPath(); c.ellipse(0, 0, r * 0.1, r * 0.05, 0, 0, TAU); c.fillStyle = i % 2 ? '#ffc0d8' : '#ff9ac0'; c.fill(); c.restore(); }
     // écharpe qui flotte loin derrière
     c.beginPath(); c.moveTo(-r * 0.1, -r * 0.35);
     for (let i = 1; i <= 6; i++) c.lineTo(-r * (0.1 + i * 0.22), -r * 0.35 + Math.sin(T * 9 - i * 0.8 + p.ph) * r * 0.1 * i * 0.4 - i * r * 0.03);
@@ -56,6 +58,8 @@ Object.assign(ENEMY_ART, {
     // bras pince : l'un salue, l'autre balance
     bz3Limb(c, -r * 0.6, 0, -r * 0.8, r * 0.38 + sw * r * 0.05, r * 0.15, steel, lw); bz3Limb(c, r * 0.6, 0, r * 0.85, -r * 0.1 - Math.abs(Math.sin(T * 4)) * r * 0.1, r * 0.15, steel, lw);
     for (const [x, y] of [[-0.8, 0.45 + sw * 0.05], [0.88, -0.2]]) { c.beginPath(); c.arc(r * x, r * y, r * 0.12, 0.3, TAU - 0.3); c.lineWidth = lw * 1.3; c.strokeStyle = BZ3INK; c.stroke(); c.lineWidth = lw * 0.5; c.strokeStyle = '#6a6a80'; c.stroke(); }
+    { const fx = r * 0.88, fy = -r * 0.2 - Math.abs(Math.sin(T * 4)) * r * 0.1; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx + r * 0.05, fy - r * 0.4); c.lineWidth = lw * 1.1; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = lw * 0.5; c.strokeStyle = '#4ab04a'; c.stroke();
+      c.save(); c.translate(fx + r * 0.05, fy - r * 0.44); c.rotate(Math.sin(T * 3) * 0.3); for (let k = 0; k < 6; k++) { c.save(); c.rotate(k / 6 * TAU); c.beginPath(); c.ellipse(0, -r * 0.1, r * 0.05, r * 0.09, 0, 0, TAU); inked(c, '#fffaf0', lw * 0.4); c.restore(); } circle(c, 0, 0, r * 0.06); inked(c, '#ffd23f', lw * 0.4); c.restore(); }
     // tête carrée à grand œil-lentille, antenne à ampoule
     bzBody(c, () => { c.beginPath(); c.moveTo(-r * 0.45, -r * 0.35); c.lineTo(-r * 0.45, -r * 0.95); c.quadraticCurveTo(-r * 0.45, -r * 1.05, -r * 0.35, -r * 1.05); c.lineTo(r * 0.35, -r * 1.05); c.quadraticCurveTo(r * 0.45, -r * 1.05, r * 0.45, -r * 0.95); c.lineTo(r * 0.45, -r * 0.35); c.closePath(); }, col, 0, -r * 0.7, r * 0.55, lw);
     c.beginPath(); c.ellipse(-r * 0.05, -r * 0.7, r * 0.3, r * 0.22, 0, 0, TAU); inked(c, '#1e1e30', lw * 0.8);
@@ -75,6 +79,9 @@ Object.assign(ENEMY_ART, {
     c.beginPath(); c.moveTo(-r * 0.4, r * 0.4); c.quadraticCurveTo(-r * 1.0, r * 0.7 + Math.sin(T * 4) * r * 0.1, -r * 1.2, r * 0.2 + Math.sin(T * 4 + 1) * r * 0.15); c.lineWidth = r * 0.2; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); c.lineWidth = r * 0.13; c.strokeStyle = col; c.stroke();
     c.save(); c.translate(-r * 1.2, r * 0.2 + Math.sin(T * 4 + 1) * r * 0.15); c.beginPath(); c.moveTo(0, 0); c.lineTo(-r * 0.2, -r * 0.18); c.lineTo(-r * 0.15, r * 0.02); c.lineTo(-r * 0.2, r * 0.22); c.closePath(); inked(c, '#ff6a2a', lw * 0.6); c.restore();
     for (const sd of [-0.1, 0.2]) { c.save(); c.translate(r * sd, -r * 0.1); c.rotate(-0.9 - fl * 0.5); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-r * 0.4, -r * 0.5, -r * 0.8, -r * 0.2); c.quadraticCurveTo(-r * 0.6, -r * 0.1, -r * 0.7, r * 0.1); c.quadraticCurveTo(-r * 0.4, r * 0.0, 0, r * 0.2); c.closePath(); inked(c, shade(col, sd < 0 ? -0.2 : 0.05), lw * 0.8); c.restore(); }
+    { const t = T * 2 + p.ph, bx = r * 0.9 + Math.cos(t) * r * 0.15, by = -r * 1.1 + Math.sin(t * 1.3) * r * 0.12, fk = Math.sin(T * 14) * r * 0.03;
+      bzGlow(c, bx, by, r * 0.45, '#ff9a3a', 0.6); c.beginPath(); c.moveTo(bx - r * 0.12, by + r * 0.1); c.quadraticCurveTo(bx - r * 0.16, by - r * 0.1, bx + fk, by - r * 0.3); c.quadraticCurveTo(bx + r * 0.16, by - r * 0.05, bx + r * 0.12, by + r * 0.1); c.quadraticCurveTo(bx, by + r * 0.2, bx - r * 0.12, by + r * 0.1); c.closePath(); inked(c, '#ff8a2a', lw * 0.6);
+      c.beginPath(); c.ellipse(bx, by + r * 0.08, r * 0.06, r * 0.08, 0, 0, TAU); c.fillStyle = '#ffe070'; c.fill(); for (const sd of [-1, 1]) { circle(c, bx + sd * r * 0.04, by + r * 0.03, r * 0.025); c.fillStyle = BZ3INK; c.fill(); } }
     // pattes
     for (const x of [-0.25, 0.2]) { c.beginPath(); c.ellipse(r * x, r * 0.78, r * 0.18, r * 0.12, 0, 0, TAU); inked(c, shade(col, -0.1), lw * 0.7); for (let k = -1; k <= 1; k++) { circle(c, r * x + k * r * 0.08 + r * 0.04, r * 0.88, r * 0.03); c.fillStyle = '#fff0d0'; c.fill(); } }
     // gros ventre rond + écailles du ventre + dos à pointes
@@ -107,6 +114,9 @@ Object.assign(ENEMY_ART, {
     c.save(); body(); c.clip();
     for (const [x, y, s] of [[-0.5, 0.5, 0.12], [0.55, 0.2, 0.09], [-0.2, 0.75, 0.07], [0.3, 0.65, 0.1]]) { const yy = y - ((T * 0.15 + x) % 0.3); circle(c, r * x, r * yy, r * s); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = lw * 0.5; c.stroke(); }
     c.save(); c.translate(r * 0.4, r * 0.55); c.rotate(Math.sin(T * 1.5) * 0.3); c.beginPath(); c.ellipse(0, 0, r * 0.14, r * 0.1, 0, 0, TAU); inked(c, '#ffd23f', lw * 0.5); c.beginPath(); c.moveTo(-r * 0.14, 0); c.lineTo(-r * 0.26, -r * 0.08); c.lineTo(-r * 0.26, r * 0.08); c.closePath(); c.fillStyle = '#ffd23f'; c.fill(); c.beginPath(); c.moveTo(r * 0.14, 0); c.lineTo(r * 0.26, -r * 0.08); c.lineTo(r * 0.26, r * 0.08); c.closePath(); c.fill(); c.restore();
+    { const dy = Math.sin(T * 1.8 + p.ph) * r * 0.05; c.save(); c.translate(-r * 0.5, r * 0.55 + dy); c.rotate(Math.sin(T * 1.8) * 0.15); c.globalAlpha = 0.9;
+      c.beginPath(); c.ellipse(0, 0, r * 0.17, r * 0.12, 0, 0, TAU); inked(c, '#ffe24a', lw * 0.5); circle(c, r * 0.1, -r * 0.14, r * 0.09); inked(c, '#ffe24a', lw * 0.5);
+      c.beginPath(); c.moveTo(r * 0.17, -r * 0.15); c.lineTo(r * 0.27, -r * 0.12); c.lineTo(r * 0.17, -r * 0.09); c.closePath(); c.fillStyle = '#ff8a2a'; c.fill(); circle(c, r * 0.12, -r * 0.16, r * 0.02); c.fillStyle = BZ3INK; c.fill(); c.restore(); }
     c.restore();
     // visage hautain : yeux mi-clos brillants, petit sourire en coin, joues
     for (const sd of [-1, 1]) { bz3Eye(c, p, sd * r * 0.3, r * 0.1, r * 0.17, '#a02a6a', sd * -0.2); c.beginPath(); c.moveTo(sd * r * 0.5, r * 0.0); c.lineTo(sd * r * 0.1, r * 0.03 - sd * r * 0.03); c.lineWidth = lw * 1.3; c.strokeStyle = BZ3INK; c.lineCap = 'round'; c.stroke(); bzBlush(c, sd * r * 0.5, r * 0.32, r * 0.14); }
