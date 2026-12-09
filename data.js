@@ -363,8 +363,8 @@ const CONFIG = {
   },
 
   upgrades: {
-    gold:   { name: 'Trésor de départ', desc: '+25 or au départ',        per: 25,   max: 5, costs: [8, 14, 22, 34, 50] },
-    lives:  { name: 'Remparts',         desc: '+2 vies au départ',       per: 2,    max: 5, costs: [10, 16, 24, 36, 52] },
+    gold:   { name: 'Trésor de départ', desc: '+15 or au départ',        per: 15,   max: 5, costs: [8, 14, 22, 34, 50] },
+    lives:  { name: 'Remparts',         desc: '+1 vie au départ',         per: 1,    max: 5, costs: [10, 16, 24, 36, 52] },
     power:  { name: 'Puissance',        desc: '+4 % de dégâts',          per: 0.04, max: 5, costs: [12, 20, 30, 44, 64] },
     vision: { name: 'Longue-vue',       desc: '+2,5 % de portée',        per: 0.025, max: 5, costs: [10, 18, 28, 40, 58] },
     loot:   { name: 'Pillage',          desc: '+5 % d\'or par ennemi',   per: 0.05, max: 5, costs: [10, 18, 28, 40, 58] },
@@ -490,7 +490,7 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    ===================================================================== */
 const NEWS = [
   { id: '2026-12-09b', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Améliorations de la boutique moins puissantes',
-    items: ['Par niveau : Puissance +4 % (avant 6), Longue-vue +2,5 % (avant 4), Pillage +5 % (avant 8), Négoce +3 % (avant 5), Chasseur de gemmes +10 % (avant 15).'] },
+    items: ['Par niveau : Puissance +4 % (avant 6), Longue-vue +2,5 % (avant 4), Pillage +5 % (avant 8), Négoce +3 % (avant 5), Chasseur de gemmes +10 % (avant 15), Trésor de départ +15 or (avant 25), Remparts +1 vie (avant 2).'] },
   { id: '2026-12-09a', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des vagues plus dures et une économie plus serrée',
     items: ['Ennemis : +30 % de PV dès la première vague, puis une croissance qui s\'accélère à chaque vague ; +30 % d\'ennemis par vague ; boss plus costauds.',
       'Mode infini : la montée en puissance démarre bien plus tôt et les boucliers arrivent dès la vague 11.',
