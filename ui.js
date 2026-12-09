@@ -78,6 +78,8 @@ function tickWaveBar() {   // effectifs restants (par type et global), mis à jo
   for (const q of S.spawnQueue) by[q.type] = (by[q.type] || 0) + 1;
   document.querySelectorAll('#next-wave .ec').forEach((el) => { const n = by[el.dataset.t] || 0; el.querySelector('b').textContent = n; el.classList.toggle('done', n === 0); });
 }
+// Texte du bouton de vague + texte fantôme (le plus long) : la taille du bouton ne change jamais
+function setWaveBtn(t) { $('btn-wave').innerHTML = '<span>' + t + '</span><span class="ghost" aria-hidden="true">Lancer la vague 99 · risque ?</span>'; }
 function updateHud() {
   if (!S) return;
   $('gold').textContent = S.gold;
@@ -91,14 +93,14 @@ function updateHud() {
   if (S.mode === 'build') {
     btn.disabled = false;
     const boss = isBossWave(WORLD, next);
-    btn.textContent = boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next + (riskAvailable(next) ? ' · risque ?' : '');
+    setWaveBtn(boss ? 'Vague ' + next + ' · BOSS' : 'Lancer la vague ' + next + (riskAvailable(next) ? ' · risque ?' : ''));
     nw.innerHTML = waveChips(next, 'Prochaine vague'); nw.className = boss ? 'boss' : '';
     btn.classList.toggle('boss', boss);
     btn.classList.toggle('ready', !S.demo && !S.paused);
   } else {
     btn.classList.remove('boss', 'ready');
     btn.disabled = true;
-    btn.textContent = S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée';
+    setWaveBtn(S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée');
     nw.innerHTML = S.mode === 'wave' && !S.demo ? waveChips(S.wave, 'En cours') : ''; nw.className = '';
   }
   $('btn-speed').textContent = '×' + S.speed;

@@ -489,6 +489,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09j', date: '9 déc. 2026', tag: 'Interface', title: 'Plus de bas d\'écran qui grandit',
+    items: ['Dès que les vagues contiennent 3 espèces d\'ennemis (vers la vague 7), la liste de la prochaine vague empilait les ennemis et agrandissait le bas d\'écran : la carte rétrécissait. Elle tient maintenant sur une ligne (portrait + nombre).',
+      'Le bouton « Lancer la vague » garde toujours la même taille, même avec « · risque ? » ou « · BOSS ».'] },
   { id: '2026-12-09i', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Vagues un peu moins lourdes',
     items: ['Les vagues montent toujours en niveau, mais avec 5 % d\'ennemis en moins et 5 % de PV en moins (boss compris), dans tous les mondes et en mode infini.'] },
   { id: '2026-12-09h', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : un début plus doux',
