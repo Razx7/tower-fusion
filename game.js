@@ -219,7 +219,6 @@ function spawnEnemy(type, opts) {
     if (WORLD.waves === Infinity && S.wave <= 5) scale *= 0.55 + 0.09 * (S.wave - 1);   // infini : début plus doux (×0,55 → ×0,91 sur les 5 premières vagues)
   }
   if (S.rules.hpMul) scale *= S.rules.hpMul;
-  if (WORLD.waves === Infinity) scale *= 0.95;                 // infini : −5 % de PV sur toutes les vagues
   scale *= 0.95;   // toutes les vagues : −5 % de PV (boss compris)
   if (S.T && !S.demo) scale *= (def.boss ? S.T.bossHp : S.T.hp);
   if (S.demo) scale = 0.3;
