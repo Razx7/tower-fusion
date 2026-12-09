@@ -489,6 +489,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09g', date: '9 déc. 2026', tag: 'Interface', title: 'Pastille « non lu » mieux dessinée',
+    items: ['Le nombre d\'actualités non lues est maintenant bien centré dans sa pastille et plus lisible.'] },
   { id: '2026-12-09f', date: '9 déc. 2026', tag: 'Nouveau', title: 'On peut casser les arbres et les rochers',
     items: ['Touche deux fois un obstacle pour le casser et libérer la case pour une tour. Prix : 35 or, puis +15 or à chaque obstacle cassé (par partie).'] },
   { id: '2026-12-09e', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des ennemis plus collés',

@@ -131,6 +131,9 @@ button.play { font-size: 1.5rem; padding: 15px 24px; border-radius: 20px; animat
 #world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 #world-grid > * { border-radius: 20px; }
 .badge { background: #ff4a5e; box-shadow: 0 0 0 2px var(--ink); }
+/* Pastille « non lu » : chiffre centré (horizontalement et verticalement), bien lisible */
+.badge { box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; line-height: 1; text-align: center; font-family: var(--display); font-weight: 800; font-size: .85rem; font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.badge[hidden] { display: none; }
 .howto, .end-stats { border-radius: var(--r-m); }
 .end h1, #end-title { text-shadow: var(--stroke-text); }
 
