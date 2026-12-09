@@ -29,4 +29,4 @@ Skill du domaine → `map.sh -g` → lire la plage → `Edit` ciblé (réécrire
 - Gardien (`isHero: true`) jamais vendu ni fusionné ; `S.demo` ne rapporte rien.
 - `'use strict'`, aucune dépendance ni ressource distante, aucune clé ni service en ligne.
 - `.js`/`.css` modifié → `tools/bump-version.sh` ; README à jour si contenu ou commandes changent.
-- Pas de pull request sans demande explicite.
+- Livraison (demande de l'utilisateur) : chaque mise à jour du jeu ajoute une entrée en tête de `NEWS` (data.js, « Actualités »), puis commit et **push direct sur `main`** (pas de PR).

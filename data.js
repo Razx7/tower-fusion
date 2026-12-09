@@ -489,6 +489,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09a', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des vagues plus dures et une économie plus serrée',
+    items: ['Ennemis : +30 % de PV dès la première vague, puis une croissance qui s\'accélère à chaque vague ; +30 % d\'ennemis par vague ; boss plus costauds.',
+      'Mode infini : la montée en puissance démarre bien plus tôt et les boucliers arrivent dès la vague 11.',
+      'Économie : 110 or au départ, revente à 50 %, bonus de fin de vague réduit et moins d\'or par ennemi.'] },
   { id: '2026-12-08i', date: '8 déc. 2026', tag: 'Nouveau', title: 'Cinq nouvelles tours hybrides',
     items: ['Symphonie (Prisme + Carillon) : un rayon qui traverse tout, puis une onde sonore qui ralentit.',
       'Rôdeur (Ronces + Chasseur) : traque le plus costaud et fait pousser des épines sous ses pieds.',
