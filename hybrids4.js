@@ -93,7 +93,7 @@ Object.assign(FIRE2H, {
   },
   mancenillier(t, target, st, cx, cy) {
     zoneShot(t, target, st, cx, cy, 'thorn');
-    for (const e of nearTarget(target.x, target.y, st.zoneR)) { poison(e, st.pdps, st.dotTime); if (st.spread) e.spread = st.spread; }
+    for (const e of nearTarget(target.x, target.y, zoneRadius(st))) { poison(e, st.pdps, st.dotTime); if (st.spread) e.spread = st.spread; }
     burst(target.x, target.y, '#7fe05a', 6, 1.6, 0.4);
   },
 });

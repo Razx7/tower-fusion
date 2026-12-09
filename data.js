@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09t', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Taches au sol moins grandes',
+    items: ['Les taches laissées au sol (Goudron, Geyser, Ronces, Poix et leurs hybrides) sont réduites : leur taille ne dépasse plus la largeur du chemin.'] },
   { id: '2026-12-09s', date: '9 déc. 2026', tag: 'Nouveau', title: 'Passer la vague : aussi dans le mode infini',
     items: ['Le bouton « Passer la vague » (touche K) fonctionne maintenant aussi avec les vagues du mode infini qui comptent des soigneurs, des capitaines ou des furies : le jeu les prend en compte avec une marge de sécurité encore plus large (soins au maximum, ennemis accélérés). Toujours jamais proposé sur un boss.'] },
   { id: '2026-12-09r', date: '9 déc. 2026', tag: 'Nouveau', title: 'Bouton « dégâts par seconde » (total)',

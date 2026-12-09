@@ -206,10 +206,13 @@ const FIRE2 = {
   geyser(t, target, st, cx, cy) { zoneShot(t, target, st, cx, cy, 'lava'); },
   goudron(t, target, st, cx, cy) { zoneShot(t, target, st, cx, cy, 'tar'); },
 };
+// Rayon d'une tache au sol (goudron, lave, ronces, poix…) : au plus la largeur du chemin (diamètre ≈ 1 case)
+const ZONE_MAX = 0.5;
+const zoneRadius = (st) => Math.min(st.zoneR, ZONE_MAX);
 function zoneShot(t, target, st, cx, cy, kind) {
-  const r2 = st.zoneR * st.zoneR;
+  const zr = zoneRadius(st), r2 = zr * zr;
   for (const e of S.enemies) if (!e.dead && dist2(target.x, target.y, e.x, e.y) <= r2) hurt(e, st.damage);
-  S.zones.push({ x: target.x, y: target.y, r: st.zoneR, life: st.zoneT, max: st.zoneT, dps: st.dps, slow: st.slow || 0, kind });
+  S.zones.push({ x: target.x, y: target.y, r: zr, life: st.zoneT, max: st.zoneT, dps: st.dps, slow: st.slow || 0, kind });
   if (S.zones.length > 60) S.zones.shift();
   S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.14, max: 0.14, color: kind === 'lava' ? '#ff9a3a' : '#8a84b0' });
   burst(target.x, target.y, kind === 'lava' ? '#ff6a2a' : '#4a4660', 8, 2, 0.4);
