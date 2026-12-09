@@ -489,6 +489,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09e', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des ennemis plus collés',
+    items: ['Les ennemis arrivent en paquets serrés (presque deux fois plus rapprochés) et les groupes d\'une vague se suivent de près : plus d\'ennemis atteignent le château si la défense est trop faible.'] },
   { id: '2026-12-09d', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or plus lente, un seul niveau 5',
     items: ['La Mine d\'or produit de l\'or toutes les 12 secondes au lieu de 6.',
       'Un seul niveau 5 (5 étoiles) peut être créé par partie.'] },
@@ -689,8 +691,8 @@ function genWave(wd, n) {
   picks.forEach((t, i) => {
     const def = CONFIG.enemies[t];
     const count = Math.max(2, Math.round((budget * shares[i]) / def.cost));
-    const interval = clamp(def.cost * 0.3 + 0.28 - n * 0.01, 0.22, 1.5);
-    groups.push({ type: t, count, interval, delay: i ? 1.5 : 0 });
+    const interval = clamp((def.cost * 0.3 + 0.28 - n * 0.01) * 0.55, 0.12, 0.85);   // ennemis plus collés : ils arrivent en paquets serrés
+    groups.push({ type: t, count, interval, delay: i ? 0.6 : 0 });
   });
   if (isBossWave(wd, n)) groups.push({ type: wd.boss, count: 1, interval: 1, delay: 3 });
   return groups;
