@@ -79,6 +79,7 @@ function tickWaveBar() {   // effectifs restants (par type et global), mis à jo
   document.querySelectorAll('#next-wave .ec').forEach((el) => { const n = by[el.dataset.t] || 0; el.querySelector('b').textContent = n; el.classList.toggle('done', n === 0); });
 }
 // Texte du bouton de vague + texte fantôme (le plus long) : la taille du bouton ne change jamais
+const fmtNum = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' M' : n >= 1e4 ? Math.round(n / 1000) + ' k' : n >= 1000 ? (n / 1000).toFixed(1) + ' k' : String(Math.round(n));
 function setWaveBtn(t) { $('btn-wave').innerHTML = '<span>' + t + '</span><span class="ghost" aria-hidden="true">Lancer la vague 99 · risque ?</span>'; }
 function updateHud() {
   if (!S) return;
@@ -103,6 +104,12 @@ function updateHud() {
     setWaveBtn(S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée');
     nw.innerHTML = S.mode === 'wave' && !S.demo ? waveChips(S.wave, 'En cours') : ''; nw.className = '';
   }
+  const dpsOn = !S.demo && S.mode !== 'menu' && S.mode !== 'defeat' && S.mode !== 'victory';
+  $('btn-dps').hidden = !dpsOn;
+  if (dpsOn) {
+    const D = totalDps(); $('btn-dps').querySelector('b').textContent = fmtNum(D.total);
+    if (!$('dps-panel').hidden) $('dps-panel').innerHTML = '<h4>Dégâts par seconde</h4>' + Object.entries(D.by).sort((a, b) => b[1].dps - a[1].dps).map(([n, v]) => '<p><span>' + n + (v.n > 1 ? ' ×' + v.n : '') + '</span><b>' + fmtNum(v.dps) + '</b></p>').join('') + '<p class="tot"><span>Total</span><b>' + fmtNum(D.total) + ' /s</b></p><small>Tirs directs sur une cible, sans zones ni effets.</small>';
+  } else $('dps-panel').hidden = true;
   $('btn-skip').hidden = !(S.mode === 'build' && !S.demo && canSkipWave());   // proposé seulement si la vague est gagnée d'avance
   $('btn-speed').textContent = '×' + S.speed;
   $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
@@ -1387,6 +1394,7 @@ function init() {
   $('btn-sound').addEventListener('click', cycleSound);
   initAudioUi();
 
+  $('btn-dps').addEventListener('click', () => { const p = $('dps-panel'); p.hidden = !p.hidden; $('btn-dps').setAttribute('aria-expanded', String(!p.hidden)); updateHud(); });
   $('btn-skip').addEventListener('click', () => { if (skipWave()) { SFX.play('clear'); refreshShop(); } });
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });

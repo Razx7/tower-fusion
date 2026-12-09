@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09r', date: '9 déc. 2026', tag: 'Nouveau', title: 'Bouton « dégâts par seconde » (total)',
+    items: ['Un bouton ⚔ en haut à gauche de la carte affiche les dégâts par seconde de toute ta défense (tours + gardien). Touche-le pour voir le détail par type de tour. Estimation des tirs directs sur une cible, sans zones ni effets.'] },
   { id: '2026-12-09q', date: '9 déc. 2026', tag: 'Nouveau', title: 'Passer une vague gagnée d\'avance',
     items: ['Quand le jeu est certain que ta défense écrasera la prochaine vague (marge très large, sans boss), un bouton vert « Passer la vague » (touche K) apparaît sur la carte : la vague est gagnée tout de suite, avec son or, son score et le bonus de fin de vague.',
       'Pas de gemmes d\'ennemis sur une vague passée. Jamais proposé sur un boss, sur des ennemis soigneurs ou accélérateurs, ni dans le tutoriel.'] },

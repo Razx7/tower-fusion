@@ -540,3 +540,14 @@ button:focus-visible { outline: 3px solid #5ee7ff; outline-offset: 2px; }
 #btn-skip { position: absolute; right: 18px; bottom: 14px; z-index: 4; padding: 8px 14px; font-size: .9rem; border-radius: 14px; background: linear-gradient(180deg, #8bf08e, #34c35a 58%, #1f9a45); color: #08331a; text-shadow: 0 1px 0 rgba(255,255,255,.45); animation: pop 1.6s infinite; }
 #btn-skip[hidden] { display: none; }
 #btn-skip kbd { margin-left: 6px; padding: 0 6px; border-radius: 6px; font: inherit; font-size: .75rem; background: rgba(0,0,0,.18); }
+
+/* Bouton « Dégâts par seconde » (total de la défense) : flotte en haut à gauche de la carte */
+#btn-dps { position: absolute; left: 10px; top: 10px; z-index: 4; padding: 5px 12px; font-size: .85rem; border-radius: 14px; background: linear-gradient(180deg, #4b3f9a, #2f2870); color: #fff; text-shadow: 0 1px 0 var(--ink); }
+#btn-dps b { font-family: var(--display); color: #ffe27a; font-size: 1rem; }
+#btn-dps[hidden], #dps-panel[hidden] { display: none; }
+#dps-panel { position: absolute; left: 10px; top: 52px; z-index: 4; width: min(230px, 62%); padding: 8px 12px; border-radius: 16px; background: rgba(20,14,60,.94); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); color: var(--text); font-size: .8rem; max-height: 55%; overflow: auto; }
+#dps-panel h4 { margin: 0 0 4px; font-family: var(--display); color: #ffe27a; font-size: .95rem; }
+#dps-panel p { display: flex; justify-content: space-between; gap: 10px; margin: 2px 0; }
+#dps-panel p b { color: #fff; font-variant-numeric: tabular-nums; }
+#dps-panel p.tot { margin-top: 5px; padding-top: 4px; border-top: 2px solid rgba(255,255,255,.15); font-weight: 900; }
+#dps-panel small { display: block; margin-top: 4px; color: var(--muted); font-size: .66rem; }

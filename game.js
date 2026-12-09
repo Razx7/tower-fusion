@@ -270,6 +270,26 @@ function placeEnemy(e) {
   }
 }
 
+// Dégâts par seconde estimés d'une tour sur UNE cible (tirs directs + dégâts continus ; hors zones, ralentissements et critiques)
+function towerDps(t) {
+  const st = t.st; if (!st) return 0;
+  let d = 0;
+  if (st.damage > 0 && st.rate > 0) d += st.damage / st.rate * (st.hits || 1);
+  if (st.dps > 0) d += st.dps * (st.rate > 0 && st.damage > 0 ? Math.min(1, (st.dotTime || 1) / st.rate) : 1);
+  return d;
+}
+// Total de toute la défense (tours + gardien) et détail par type : { total, by: { nom: { n, dps } } }
+function totalDps() {
+  const by = {}; let total = 0;
+  for (const t of [...S.towers, S.hero]) {
+    if (!t || !t.st) continue;
+    const d = towerDps(t); if (d <= 0) continue;
+    const name = t.isHero ? 'Gardien' : towerDef(t.type).name;
+    (by[name] = by[name] || { n: 0, dps: 0 }); by[name].n++; by[name].dps += d; total += d;
+  }
+  return { total, by };
+}
+
 // Or rapporté par un ennemi tué (partagé avec « Passer la vague »)
 const killGold = (def) => Math.round(def.gold * (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.1 : 1));
 
