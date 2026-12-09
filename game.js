@@ -313,23 +313,31 @@ function skipEnemies(n) {                 // ennemis de la vague n (PV réels, a
     return { hp: (e.maxHp + e.maxShield) * (1 + (d.regen || 0) * 8), v: d.speed * (S.rules.speedMul || 1) * S.T.speed * (e.waveSpeed || 1),
       armor: d.armor * S.T.armorMul + S.T.armorAdd + (e.waveArmor || 0), flying: !!d.flying };
   };
-  let t = 0, last = 0;
+  let t = 0, last = 0, healers = 0, healRate = 0, haste = 1;
+  const add = (type, count, interval) => {              // null si la créature est trop spéciale (boss, division en cascade)
+    const d = CONFIG.enemies[type];
+    if (d.boss) return false;
+    const p = probe(type);
+    if (d.enrage) p.v *= 1 + d.enrage;                    // Furie : jusqu'à ×1,9 en vitesse
+    if (d.haste) haste = Math.max(haste, d.haste.mul);   // Capitaine : tous les ennemis vont plus vite
+    if (d.heals) { healers += count; healRate = Math.max(healRate, d.heals.pct / d.heals.every); }
+    out.push(Object.assign(p, { n: count, interval }));
+    return true;
+  };
   try {
     S.wave = n;
     for (const g of genWave(WORLD, n)) {
-      const def = CONFIG.enemies[g.type];
-      if (def.boss || def.heals || def.haste || def.enrage) return null;
-      const count = Math.ceil(g.count * S.T.count), p = probe(g.type);
-      t += g.delay || 0; last = Math.max(last, t + (count - 1) * g.interval);
-      out.push(Object.assign(p, { n: count, interval: g.interval }));
-      t += count * g.interval;
+      const def = CONFIG.enemies[g.type], count = Math.ceil(g.count * S.T.count);
+      if (!add(g.type, count, g.interval)) return null;
+      t += g.delay || 0; last = Math.max(last, t + (count - 1) * g.interval); t += count * g.interval;
       if (def.splits) {
-        const cd = CONFIG.enemies[def.splits];
-        if (cd.boss || cd.heals || cd.haste || cd.enrage || cd.splits) return null;
-        out.push(Object.assign(probe(def.splits), { n: count * 2, interval: 0 }));
+        if (CONFIG.enemies[def.splits].splits || !add(def.splits, count * 2, 0)) return null;
       }
     }
   } finally { S.wave = saved.wave; S.nextId = saved.id; S.enemies.length = saved.len; }
+  // pire cas des soins : jusqu'à 4 soigneurs agissent sur chaque ennemi pendant 8 s ; accélération du Capitaine pour tous
+  const healMul = 1 + Math.min(4, healers) * healRate * 8;
+  for (const e of out) { e.hp *= healMul; e.v *= haste; }
   out.span = last;
   return out;
 }
