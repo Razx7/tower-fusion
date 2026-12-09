@@ -493,6 +493,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09o', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : des ennemis plus costauds, moins d\'essaims',
+    items: ['La vie de chaque ennemi grimpe plus vite vague après vague (+16 % par vague au lieu de 13 %), et les essaims de minuscules créatures disparaissent peu à peu : à partir de la vague 13, les vagues se composent de plus en plus d\'ennemis costauds.',
+      'Le nombre d\'ennemis monte moins vite : la difficulté globale reste proche, mais elle vient davantage de la vie à l\'unité.'] },
   { id: '2026-12-09n', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or : 16 achats par partie',
     items: ['Tu ne peux plus acheter que 16 Mines d\'or par partie (vendre ne les rend pas) : juste assez pour fusionner une seule Mine niveau 5. La limite d\'« un seul niveau 5 » est remplacée par celle-ci.'] },
   { id: '2026-12-09l', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Niveau 5 : limite seulement pour la Mine d\'or',
@@ -697,11 +700,13 @@ function isBossWave(wd, n) {
 // Renvoie la liste de groupes { type, count, interval, delay } de la vague n (1, 2, 3…)
 function genWave(wd, n) {
   const rnd = rng(wd.seed * 977 + n * 31);
-  const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
+  const endlessN = wd.waves === Infinity;
+  let pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
+  if (endlessN && n > 12) { const minCost = Math.min(4, 1 + (n - 12) * 0.25), big = pool.filter((t) => CONFIG.enemies[t].cost >= minCost); if (big.length >= 3) pool = big; }   // infini : de moins en moins de petites créatures, de plus en plus de costauds (la vie à l'unité monte vague après vague)
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
   const endless = wd.waves === Infinity;
   const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.235 *   // effectifs : ×1,3 puis −5 %
-     (n <= 3 ? 0.9 : 1) * (endless ? (n <= 5 ? 0.65 + 0.07 * (n - 1) : 1 + (n - 5) * 0.1) : 1);   // infini : de plus en plus d'ennemis
+     (n <= 3 ? 0.9 : 1) * (endless ? (n <= 5 ? 0.65 + 0.07 * (n - 1) : 1 + (n - 5) * 0.08) : 1);   // infini : de plus en plus d'ennemis
   const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);
