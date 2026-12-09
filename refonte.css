@@ -535,3 +535,8 @@ button:focus-visible { outline: 3px solid #5ee7ff; outline-offset: 2px; }
 .ecs:has(.ec:nth-child(3)) .ec b::before { content: none; }
 .ecs:has(.ec:nth-child(3)) .ec.done b::before { content: "✓"; color: var(--green); }
 .ecs:has(.ec:nth-child(3)) .ec u { top: -8px; right: -6px; }
+
+/* Bouton « Passer la vague » : flotte en bas à droite de la carte (n'agrandit pas le bas d'écran) */
+#btn-skip { position: absolute; right: 18px; bottom: 14px; z-index: 4; padding: 8px 14px; font-size: .9rem; border-radius: 14px; background: linear-gradient(180deg, #8bf08e, #34c35a 58%, #1f9a45); color: #08331a; text-shadow: 0 1px 0 rgba(255,255,255,.45); animation: pop 1.6s infinite; }
+#btn-skip[hidden] { display: none; }
+#btn-skip kbd { margin-left: 6px; padding: 0 6px; border-radius: 6px; font: inherit; font-size: .75rem; background: rgba(0,0,0,.18); }

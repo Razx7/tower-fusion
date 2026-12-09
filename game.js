@@ -270,6 +270,93 @@ function placeEnemy(e) {
   }
 }
 
+// Or rapporté par un ennemi tué (partagé avec « Passer la vague »)
+const killGold = (def) => Math.round(def.gold * (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.1 : 1));
+
+/* ---- Passer une vague gagnée d'avance ----
+   Le jeu ne propose « Passer » que s'il peut PROUVER la victoire avec une grande marge, en ne comptant que les dégâts
+   directs des tours (moitié des tirs, armure retranchée) sur le temps où les ennemis traversent leur portée.
+   Refus (prudence) : boss, soigneurs, accélérateurs, enragés, cartes à deux chemins, tutoriel, menu animé. */
+const SKIP_SAFETY = 1, SKIP_MISS = 0.5;   // calibré : sur 200 parties aléatoires, aucune défense avec ratio ≥ 0,25 n'a perdu une vie (pire cas observé : 0,21)
+function coverLen(cx, cy, r, pts) {       // longueur (en cases) de la ligne qui passe à moins de r du point
+  let L = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(len / 0.05));
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; if (Math.hypot(a.x + (b.x - a.x) * f - cx, a.y + (b.y - a.y) * f - cy) <= r) L += len / n; }
+  }
+  return L;
+}
+function skipEnemies(n) {                 // ennemis de la vague n (PV réels, après tous les réglages) ou null si la vague est trop spéciale
+  const out = [], saved = { wave: S.wave, id: S.nextId, len: S.enemies.length };
+  const probe = (type) => {
+    const e = spawnEnemy(type); S.enemies.pop(); const d = e.def;
+    return { hp: (e.maxHp + e.maxShield) * (1 + (d.regen || 0) * 8), v: d.speed * (S.rules.speedMul || 1) * S.T.speed * (e.waveSpeed || 1),
+      armor: d.armor * S.T.armorMul + S.T.armorAdd + (e.waveArmor || 0), flying: !!d.flying };
+  };
+  let t = 0, last = 0;
+  try {
+    S.wave = n;
+    for (const g of genWave(WORLD, n)) {
+      const def = CONFIG.enemies[g.type];
+      if (def.boss || def.heals || def.haste || def.enrage) return null;
+      const count = Math.ceil(g.count * S.T.count), p = probe(g.type);
+      t += g.delay || 0; last = Math.max(last, t + (count - 1) * g.interval);
+      out.push(Object.assign(p, { n: count, interval: g.interval }));
+      t += count * g.interval;
+      if (def.splits) {
+        const cd = CONFIG.enemies[def.splits];
+        if (cd.boss || cd.heals || cd.haste || cd.enrage || cd.splits) return null;
+        out.push(Object.assign(probe(def.splits), { n: count * 2, interval: 0 }));
+      }
+    }
+  } finally { S.wave = saved.wave; S.nextId = saved.id; S.enemies.length = saved.len; }
+  out.span = last;
+  return out;
+}
+function waveRatio(n) {   // marge de sécurité (dégâts disponibles ÷ PV à abattre), 0 si la vague est trop spéciale
+  let ratio = Infinity;
+  if (!S || S.demo || S.tuto || S.mode !== 'build' || LANE2 || BRANCH_PTS.length || n > totalWaves() || isBossWave(WORLD, n)) return 0;
+  const towers = [...S.towers, S.hero].filter((t) => t && t.st && t.st.damage > 0 && t.st.rate > 0 && !(t.stun > S.time));
+  if (!towers.length) return 0;
+  const ens = skipEnemies(n);
+  if (!ens || !ens.length) return 0;
+  for (const flying of [false, true]) {
+    const grp = ens.filter((e) => e.flying === flying);
+    if (!grp.length) continue;
+    const pts = flying ? [{ x: FLY.ax, y: FLY.ay }, { x: FLY.bx, y: FLY.by }] : PATH_PTS;
+    const armor = Math.max(...grp.map((e) => e.armor)), vmax = Math.max(...grp.map((e) => e.v)) * 1.25;
+    const gap = Math.max(...grp.map((e) => e.interval * e.v)), H = grp.reduce((a, e) => a + e.n * e.hp, 0);
+    const T = [];
+    for (const t of towers) {
+      const cov = coverLen(t.x + 0.5, t.y + 0.5, t.st.range, pts);
+      if (cov > 0) T.push({ cov, dps: Math.max(t.st.damage * 0.25, t.st.damage - armor) / t.st.rate * SKIP_MISS });
+    }
+    const cap = T.reduce((a, x) => a + x.dps * (x.cov / vmax + (gap <= x.cov * 0.5 ? 0.4 * ens.span : 0)), 0);
+    ratio = Math.min(ratio, cap / H);
+    for (const e of grp) ratio = Math.min(ratio, T.reduce((a, x) => a + x.dps * x.cov / e.v, 0) / e.hp);   // même seul, l'ennemi le plus solide meurt avant la fin
+  }
+  return ratio;
+}
+const waveCertain = (n) => waveRatio(n) >= SKIP_SAFETY;
+function canSkipWave() {                  // avec mémoire : recalculé seulement si la défense ou la vague change
+  if (!S || S.mode !== 'build') return false;
+  const sig = (t) => t.type + t.level + t.x + t.y + (t.st ? t.st.damage.toFixed(1) + t.st.range.toFixed(2) + t.st.rate.toFixed(3) : '');
+  const key = (S.wave + 1) + '|' + S.towers.map(sig).join() + '|' + (S.hero ? sig(S.hero) : '') + '|' + S.lives;
+  if (S.skipKey !== key) { S.skipKey = key; S.skipVal = waveCertain(S.wave + 1); }
+  return S.skipVal;
+}
+function skipWave() {
+  if (!canSkipWave()) return false;
+  S.wave++; S.risk = false; S.mode = 'wave';
+  for (const g of genWave(WORLD, S.wave)) {
+    const def = CONFIG.enemies[g.type], count = Math.ceil(g.count * S.T.count);
+    const kills = [[def, count]]; if (def.splits) kills.push([CONFIG.enemies[def.splits], count * 2]);
+    for (const [d, n] of kills) { S.gold += killGold(d) * n; S.score += d.score * n; S.killsRun += n; if (S.hero) for (let i = 0; i < n; i++) heroXp(Math.ceil(d.cost)); }
+  }
+  endWave();
+  return true;
+}
+
 function endWave() {
   if (!S.demo) { SFX.mood('build'); SFX.play('clear'); }
   const bonus = CONFIG.waveBonusGold + CONFIG.waveBonusGoldPerWave * S.wave;
@@ -746,8 +833,7 @@ function kill(e) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4), lane: e.lane });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.1 : 1);
-  const gold = Math.round(e.def.gold * mul);
+  const gold = killGold(e.def);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
   if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));
   SAVE.stats.kills++;

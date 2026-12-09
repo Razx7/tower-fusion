@@ -103,6 +103,7 @@ function updateHud() {
     setWaveBtn(S.mode === 'wave' ? 'Vague ' + S.wave + (S.risk ? ' risquée' : '') + ' en cours…' : S.mode === 'menu' ? 'Lancer la vague 1' : 'Partie terminée');
     nw.innerHTML = S.mode === 'wave' && !S.demo ? waveChips(S.wave, 'En cours') : ''; nw.className = '';
   }
+  $('btn-skip').hidden = !(S.mode === 'build' && !S.demo && canSkipWave());   // proposé seulement si la vague est gagnée d'avance
   $('btn-speed').textContent = '×' + S.speed;
   $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
   $('btn-pause').setAttribute('aria-label', S.paused ? 'Reprendre' : 'Pause');
@@ -1386,6 +1387,7 @@ function init() {
   $('btn-sound').addEventListener('click', cycleSound);
   initAudioUi();
 
+  $('btn-skip').addEventListener('click', () => { if (skipWave()) { SFX.play('clear'); refreshShop(); } });
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
   $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
@@ -1432,6 +1434,7 @@ function init() {
     if (!canPlay()) return;
     const k = e.key.toLowerCase();
     if (k === ' ' || k === 'enter') { e.preventDefault(); requestWave(); }
+    else if (k === 'k') { if (skipWave()) { SFX.play('clear'); refreshShop(); } }
     else if (k === 'p') openPause();
     else if (k === 'f') $('btn-speed').click();
     else if (k === 'h') { if (S.hero) castHero(); else { S.armed = S.armed === 'hero' ? null : 'hero'; refreshShop(); } }
