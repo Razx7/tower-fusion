@@ -365,11 +365,11 @@ const CONFIG = {
   upgrades: {
     gold:   { name: 'Trésor de départ', desc: '+25 or au départ',        per: 25,   max: 5, costs: [8, 14, 22, 34, 50] },
     lives:  { name: 'Remparts',         desc: '+2 vies au départ',       per: 2,    max: 5, costs: [10, 16, 24, 36, 52] },
-    power:  { name: 'Puissance',        desc: '+6 % de dégâts',          per: 0.06, max: 5, costs: [12, 20, 30, 44, 64] },
-    vision: { name: 'Longue-vue',       desc: '+4 % de portée',          per: 0.04, max: 5, costs: [10, 18, 28, 40, 58] },
-    loot:   { name: 'Pillage',          desc: '+8 % d\'or par ennemi',   per: 0.08, max: 5, costs: [10, 18, 28, 40, 58] },
-    sell:   { name: 'Négoce',           desc: '+5 % de revente',         per: 0.05, max: 5, costs: [6, 10, 16, 24, 34] },
-    gems:   { name: 'Chasseur de gemmes', desc: '+15 % de gemmes trouvées', per: 0.15, max: 5, costs: [12, 20, 32, 46, 66] },
+    power:  { name: 'Puissance',        desc: '+4 % de dégâts',          per: 0.04, max: 5, costs: [12, 20, 30, 44, 64] },
+    vision: { name: 'Longue-vue',       desc: '+2,5 % de portée',        per: 0.025, max: 5, costs: [10, 18, 28, 40, 58] },
+    loot:   { name: 'Pillage',          desc: '+5 % d\'or par ennemi',   per: 0.05, max: 5, costs: [10, 18, 28, 40, 58] },
+    sell:   { name: 'Négoce',           desc: '+3 % de revente',         per: 0.03, max: 5, costs: [6, 10, 16, 24, 34] },
+    gems:   { name: 'Chasseur de gemmes', desc: '+10 % de gemmes trouvées', per: 0.10, max: 5, costs: [12, 20, 32, 46, 66] },
   },
 
   // ---- Cartes bonus : toutes les 3 vagues, on en choisit 1 parmi 3 (valables pour la partie en cours) ----
@@ -489,6 +489,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09b', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Améliorations de la boutique moins puissantes',
+    items: ['Par niveau : Puissance +4 % (avant 6), Longue-vue +2,5 % (avant 4), Pillage +5 % (avant 8), Négoce +3 % (avant 5), Chasseur de gemmes +10 % (avant 15).'] },
   { id: '2026-12-09a', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des vagues plus dures et une économie plus serrée',
     items: ['Ennemis : +30 % de PV dès la première vague, puis une croissance qui s\'accélère à chaque vague ; +30 % d\'ennemis par vague ; boss plus costauds.',
       'Mode infini : la montée en puissance démarre bien plus tôt et les boucliers arrivent dès la vague 11.',
