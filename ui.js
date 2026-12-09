@@ -297,7 +297,7 @@ function showHeroInfo(h) {
   const st = h.st, need = h.level < CONFIG.hero.maxLevel ? CONFIG.hero.xpToLevel[h.level - 1] : 0;
   const hd = heroDef(h.id);
   infoTitle(hd.name, h.level, CONFIG.hero.maxLevel);
-  const chips = [['Dégâts', Math.round(st.damage)], ['Coups/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]];
+  const chips = [['DPS', fmtNum(statDps(st)) + '/s'], ['Dégâts', Math.round(st.damage)], ['Coups/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]];
   if (need) chips.push(['XP', h.xp + '/' + need, 'xp']);
   infoChips(chips);
   infoIcon((c, s) => drawHero(c, s / 2, s / 2 - 2, s * 1.05, h.level, -Math.PI / 4, 0.4, 0, 0, h.id));
@@ -312,7 +312,7 @@ function showInfo(t) {
   const def = towerDef(t.type), st = t.st;
   infoTitle(t.hybrid ? def.name + ' · hybride' : def.name, t.hybrid ? t.level - 2 : t.level, t.hybrid ? 3 : CONFIG.maxLevel);   // hybride : 1 à 3 étoiles
   const chips = [];
-  const dps = ((st.damage || 0) / st.rate) * (st.hits || 1) + (st.dps || 0);   // estimation sur une cible : tirs + poison/zone
+  const dps = statDps(st);   // estimation sur une cible : tirs + poison/zone
   if (dps > 0) chips.push(['DPS', Math.round(dps) + '/s']);
   if (st.damage) chips.push(['Dégâts', Math.round(st.damage)]);
   chips.push(['Tirs/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]);
@@ -779,6 +779,7 @@ const TRAITS = {
 function towerMax() {   // maxima de comparaison : toutes les tours, tous les niveaux
   const m = { dmg: 1, rate: 1, range: 1, aura: 0.01, income: 1 };
   for (const t of TOWER_TYPES) for (const l of CONFIG.towers[t].levels) {
+    m.dps = Math.max(m.dps || 1, statDps(l));
     if (l.damage) { m.dmg = Math.max(m.dmg, l.damage); m.rate = Math.max(m.rate, 1 / l.rate); m.range = Math.max(m.range, l.range); }
     if (l.aura) m.aura = Math.max(m.aura, l.aura);
     if (l.income) m.income = Math.max(m.income, l.income);
@@ -786,7 +787,7 @@ function towerMax() {   // maxima de comparaison : toutes les tours, tous les ni
   return m;
 }
 function towerBars(l, M) {
-  if (l.damage) return [['Dégâts', l.damage, l.damage / M.dmg, String(l.damage)], ['Cadence', 1 / l.rate, (1 / l.rate) / M.rate, (1 / l.rate).toFixed(1) + ' / s'], ['Portée', l.range, l.range / M.range, l.range + ' cases']];
+  if (l.damage) return [['Dégâts', l.damage, l.damage / M.dmg, String(l.damage)], ['Cadence', 1 / l.rate, (1 / l.rate) / M.rate, (1 / l.rate).toFixed(1) + ' / s'], ['Portée', l.range, l.range / M.range, l.range + ' cases'], ['Dégâts / s', statDps(l), statDps(l) / M.dps, fmtNum(statDps(l))]];
   if (l.aura) return [['Bonus', l.aura, l.aura / M.aura, '+' + Math.round(l.aura * 100) + ' %']].concat(l.range ? [['Portée', l.range, l.range / M.range, l.range + ' cases']] : []);
   if (l.income) return [['Or / 6 s', l.income, l.income / M.income, String(l.income)]];
   return [];
@@ -959,8 +960,8 @@ const HTRAITS = Object.assign({}, TRAITS, {
   slowTime: ['Ralenti', (v) => v + ' s'],
 });
 function hybridMax() {
-  const m = { dmg: 1, rate: 1, range: 1 };
-  for (const h of Object.values(CONFIG.hybrids)) for (const s of [h.stats3, h.stats, h.stats5]) if (s && s.damage) { m.dmg = Math.max(m.dmg, s.damage); m.rate = Math.max(m.rate, 1 / s.rate); m.range = Math.max(m.range, s.range); }
+  const m = { dmg: 1, rate: 1, range: 1, dps: 1 };
+  for (const h of Object.values(CONFIG.hybrids)) for (const s of [h.stats3, h.stats, h.stats5]) if (s && s.damage) { m.dps = Math.max(m.dps, statDps(s)); m.dmg = Math.max(m.dmg, s.damage); m.rate = Math.max(m.rate, 1 / s.rate); m.range = Math.max(m.range, s.range); }
   return m;
 }
 function recipeReady(h) { return towerUnlocked(h.a) && towerUnlocked(h.b); }
@@ -1043,8 +1044,8 @@ function renderRecipePage(id) {
       b.addEventListener('click', () => { recStar = i; SFX.play('click'); renderRecipes(); }); stars.appendChild(b);
     });
     const S0 = [h.stats3 || h.stats, h.stats, h.stats5 || h.stats], s = S0[recStar], p = recStar ? S0[recStar - 1] : null, M = hybridMax();
-    const rows = s.damage ? [['Dégâts', s.damage, s.damage / M.dmg, String(Math.round(s.damage))], ['Cadence', 1 / s.rate, (1 / s.rate) / M.rate, (1 / s.rate).toFixed(1) + ' / s'], ['Portée', s.range, s.range / M.range, (Math.round(s.range * 10) / 10) + ' cases']] : [];
-    const prow = p && p.damage ? [p.damage, 1 / p.rate, p.range] : [];
+    const rows = s.damage ? [['Dégâts', s.damage, s.damage / M.dmg, String(Math.round(s.damage))], ['Cadence', 1 / s.rate, (1 / s.rate) / M.rate, (1 / s.rate).toFixed(1) + ' / s'], ['Portée', s.range, s.range / M.range, (Math.round(s.range * 10) / 10) + ' cases'], ['Dégâts / s', statDps(s), statDps(s) / M.dps, fmtNum(statDps(s))]] : [];
+    const prow = p && p.damage ? [p.damage, 1 / p.rate, p.range, statDps(p)] : [];
     bars.innerHTML = rows.map(([n, v, pct, txt], i) => '<div class="bx-bar"><span>' + n + '</span><div class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(pct * 100))) + '%"></i></div><b>' + txt + (prow[i] && v > prow[i] ? '<i class="up">▲</i>' : '') + '</b></div>').join('');
     for (const k of Object.keys(HTRAITS)) if (s[k]) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = HTRAITS[k][0] + ' <b></b>'; c.querySelector('b').textContent = HTRAITS[k][1](s[k]); tr.appendChild(c); }
     if (!tr.children.length) tr.hidden = true;

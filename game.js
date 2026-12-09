@@ -271,8 +271,8 @@ function placeEnemy(e) {
 }
 
 // Dégâts par seconde estimés d'une tour sur UNE cible (tirs directs + dégâts continus ; hors zones, ralentissements et critiques)
-function towerDps(t) {
-  const st = t.st; if (!st) return 0;
+function towerDps(t) { return t.st ? statDps(t.st) : 0; }
+function statDps(st) {
   let d = 0;
   if (st.damage > 0 && st.rate > 0) d += st.damage / st.rate * (st.hits || 1);
   if (st.dps > 0) d += st.dps * (st.rate > 0 && st.damage > 0 ? Math.min(1, (st.dotTime || 1) / st.rate) : 1);
