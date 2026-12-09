@@ -489,6 +489,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09d', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or plus lente, un seul niveau 5',
+    items: ['La Mine d\'or produit de l\'or toutes les 12 secondes au lieu de 6.',
+      'Un seul niveau 5 (5 étoiles) peut être créé par partie.'] },
   { id: '2026-12-09c', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Or plus rare, tours plus chères',
     items: ['Toutes les tours coûtent 40 % plus cher : monter des niveaux 4 demande vraiment de l\'or.',
       'Or de départ 90, bonus de fin de vague 8 + 2 par vague, et encore moins d\'or par ennemi tué.'] },

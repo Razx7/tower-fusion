@@ -792,6 +792,7 @@ function evaluateDrop(src, x, y) {
   }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
   if ((there.hybrid && !CONFIG.hybrids[there.type].stats5) || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
+  if (there.level + 1 >= CONFIG.maxLevel && S.lvl5Done && !S.demo) return { ok: false, reason: 'Un seul niveau 5 par partie' };
   return { ok: true, action: 'merge', target: there };
 }
 
@@ -855,6 +856,7 @@ function mergeInto(target, addedValue) {
     if (lv === 4) SAVE.stats.lvl4++;
   }
   if (lv === CONFIG.maxLevel) {                       // ascension : niveau 5
+    S.lvl5Done = true;                                // un seul niveau 5 par partie
     const st5 = SAVE.stats;
     st5.lvl4 = Math.max(st5.lvl4, 1); st5.lvl5 = (st5.lvl5 || 0) + 1;
     st5.ascTypes = st5.ascTypes || {}; st5.ascTypes[target.type] = 1;                    // types déjà passés au niveau 5
