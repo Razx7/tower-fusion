@@ -44,6 +44,7 @@ const CONFIG = {
   // Contrôle : un gel dure au plus sa durée puis l'ennemi résiste freezeCd s ; ralentissement maximal (avant résistance)
   control: { freezeCd: 3, slowCap: 0.65 },
   hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
+  mineMaxBuys: 16,   // Mine d'or : nombre d'achats par partie (16 = juste de quoi fusionner UN niveau 5 : 2^4)
   startGold: 90,
   startLives: 20,
   sellRefund: 0.5,
@@ -492,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09n', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or : 16 achats par partie',
+    items: ['Tu ne peux plus acheter que 16 Mines d\'or par partie (vendre ne les rend pas) : juste assez pour fusionner une seule Mine niveau 5. La limite d\'« un seul niveau 5 » est remplacée par celle-ci.'] },
   { id: '2026-12-09l', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Niveau 5 : limite seulement pour la Mine d\'or',
     items: ['Correction : la limite d\'un seul niveau 5 par partie ne concerne que la Mine d\'or. Toutes les autres tours peuvent de nouveau atteindre le niveau 5 sans limite.'] },
   { id: '2026-12-09k', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des gardiens plus forts',
@@ -512,7 +515,7 @@ const NEWS = [
     items: ['Les ennemis arrivent en paquets serrés (presque deux fois plus rapprochés) et les groupes d\'une vague se suivent de près : plus d\'ennemis atteignent le château si la défense est trop faible.'] },
   { id: '2026-12-09d', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or plus lente, un seul niveau 5',
     items: ['La Mine d\'or produit de l\'or toutes les 12 secondes au lieu de 6.',
-      'Une seule Mine d\'or niveau 5 (5 étoiles) par partie.'] },
+      'Mine d\'or limitée à 16 achats par partie (de quoi fusionner un seul niveau 5).'] },
   { id: '2026-12-09c', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Or plus rare, tours plus chères',
     items: ['Toutes les tours coûtent 40 % plus cher : monter des niveaux 4 demande vraiment de l\'or.',
       'Or de départ 90, bonus de fin de vague 8 + 2 par vague, et encore moins d\'or par ennemi tué.'] },

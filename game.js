@@ -794,6 +794,7 @@ function evaluateDrop(src, x, y) {
   if (there && there.isHero) return { ok: false, reason: 'Le gardien occupe cette case' };
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
+    if (src.type === 'mine' && !S.demo && (S.minesBought || 0) >= CONFIG.mineMaxBuys) return { ok: false, reason: 'Limite atteinte : ' + CONFIG.mineMaxBuys + ' Mines d\'or par partie' };
     if (S.gold < def.cost) return { ok: false, reason: 'Pas assez d\'or' };
     if (!there) return { ok: true, action: 'place' };
     if (there.type === src.type && !there.hybrid && there.level === 1) return { ok: true, action: 'merge', target: there };
@@ -809,7 +810,6 @@ function evaluateDrop(src, x, y) {
   }
   if (there.level !== t.level) return { ok: false, reason: 'Fusion : il faut deux tours de même niveau' };
   if ((there.hybrid && !CONFIG.hybrids[there.type].stats5) || there.level >= CONFIG.maxLevel) return { ok: false, reason: 'Niveau maximum déjà atteint' };
-  if (there.type === 'mine' && there.level + 1 >= CONFIG.maxLevel && S.lvl5Done && !S.demo) return { ok: false, reason: 'Une seule Mine d\'or niveau 5 par partie' };
   return { ok: true, action: 'merge', target: there };
 }
 
@@ -830,6 +830,7 @@ function applyDrop(src, x, y) {
   if (src.kind === 'shop') {
     const def = CONFIG.towers[src.type];
     S.gold -= def.cost;
+    if (src.type === 'mine') S.minesBought = (S.minesBought || 0) + 1;   // achats de Mines d'or (vendre ne les rend pas)
     if (r.action === 'place') {
       const t = { id: S.nextId++, type: src.type, level: 1, x, y, cd: 0, angle: -Math.PI / 2, spent: def.cost, flash: 0, mergeFx: 0.35, stun: 0, mode: 'first' };
       refreshTowerStats(t);
@@ -873,7 +874,6 @@ function mergeInto(target, addedValue) {
     if (lv === 4) SAVE.stats.lvl4++;
   }
   if (lv === CONFIG.maxLevel) {                       // ascension : niveau 5
-    if (target.type === 'mine') S.lvl5Done = true;    // une seule Mine d'or niveau 5 par partie (les autres tours : pas de limite)
     const st5 = SAVE.stats;
     st5.lvl4 = Math.max(st5.lvl4, 1); st5.lvl5 = (st5.lvl5 || 0) + 1;
     st5.ascTypes = st5.ascTypes || {}; st5.ascTypes[target.type] = 1;                    // types déjà passés au niveau 5
