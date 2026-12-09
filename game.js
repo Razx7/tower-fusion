@@ -1004,7 +1004,8 @@ const heroStats = (h) => heroDef(h.id).levels[h.level - 1];
 function refreshHeroStats(h) {
   const b = heroStats(h);
   const hm = (1 + mod('hero')) * ((CONFIG.heroTune || {})[h.id] || 1);   // réglage fin par gardien (CONFIG.heroTune)
-  h.st = { range: b.range * S.rangeMul * (1 + mod('range')), damage: b.damage * S.dmgMul * hm, rate: b.rate, abDamage: b.abDamage * S.dmgMul * hm, abRadius: b.abRadius, abCd: b.abCd * (1 - Math.min(0.6, mod('heroCd'))), abEff: b.abEff };
+  const HB = CONFIG.heroBoost;   // bonus global de tous les gardiens
+  h.st = { range: b.range * HB.range * S.rangeMul * (1 + mod('range')), damage: b.damage * HB.damage * S.dmgMul * hm, rate: b.rate * HB.rate, abDamage: b.abDamage * HB.damage * S.dmgMul * hm, abRadius: b.abRadius * HB.radius, abCd: b.abCd * HB.cd * (1 - Math.min(0.6, mod('heroCd'))), abEff: b.abEff };
 }
 function placeHero(x, y) {
   const h = { isHero: true, id: S.heroId, x, y, xp: 0, level: 1, cd: 0, abCd: 0, angle: -Math.PI / 2, flash: 0, lvFx: 0, st: null };

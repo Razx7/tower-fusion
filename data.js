@@ -472,6 +472,9 @@ const CONFIG = {
     ],
   },
 
+  // Bonus global des gardiens (tous les héros) : dégâts et capacité ×1,35, portée et rayon ×1,1, tirs 10 % plus rapides, capacité 10 % plus souvent
+  heroBoost: { damage: 1.35, range: 1.1, radius: 1.1, rate: 0.9, cd: 0.9 },
+
   // Coffre mystère : probabilités lues par save.js (openChest) ET affichées dans le Bazar. Le reste des tirages donne des sorts.
   chest: { cost: 25, small: { p: 0.34, min: 10, max: 25 }, jackpot: { p: 0.16, min: 40, max: 70 }, spellN: 2, healN: 1 },
   recipeGems: 6,        // gemmes la première fois qu'on découvre une recette
@@ -489,6 +492,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09k', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des gardiens plus forts',
+    items: ['Tous les gardiens : +35 % de dégâts (tirs et capacité), +10 % de portée et de rayon, tirs 10 % plus rapides, capacité qui revient 10 % plus vite.'] },
   { id: '2026-12-09j', date: '9 déc. 2026', tag: 'Interface', title: 'Plus de bas d\'écran qui grandit',
     items: ['Dès que les vagues contiennent 3 espèces d\'ennemis (vers la vague 7), la liste de la prochaine vague empilait les ennemis et agrandissait le bas d\'écran : la carte rétrécissait. Elle tient maintenant sur une ligne (portrait + nombre).',
       'Le bouton « Lancer la vague » garde toujours la même taille, même avec « · risque ? » ou « · BOSS ».'] },
