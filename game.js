@@ -216,6 +216,7 @@ function spawnEnemy(type, opts) {
     if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
     if (WORLD.waves === Infinity && S.wave > 5) scale += Math.pow(1.13, S.wave - 5) - 1;   // infini : croissance exponentielle sur la durée
     if (S.risk) scale *= CONFIG.risk.hp;
+    if (WORLD.waves === Infinity && S.wave <= 5) scale *= 0.55 + 0.09 * (S.wave - 1);   // infini : début plus doux (×0,55 → ×0,91 sur les 5 premières vagues)
   }
   if (S.rules.hpMul) scale *= S.rules.hpMul;
   if (S.T && !S.demo) scale *= (def.boss ? S.T.bossHp : S.T.hp);
@@ -742,7 +743,7 @@ function kill(e) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4), lane: e.lane });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold;
+  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.15 : 1);
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
   if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));

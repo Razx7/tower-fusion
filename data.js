@@ -347,7 +347,7 @@ const CONFIG = {
       roster: [['normal', 1], ['mineur', 1], ['prisme', 2], ['araignee', 3], ['cristal', 4], ['ver', 5], ['orbe', 6], ['bouclier', 7], ['essaim', 8], ['diviseur', 9], ['automate', 6], ['gelee', 6], ['mage', 7], ['mastodonte', 8], ['capitaine', 5], ['guerisseur', 5]],
     },
     {
-      id: 'vide', name: 'Le Vide', bonusGold: 120, theme: 'void', waves: Infinity, hpGrowth: 0.34, diff: 1.5, boss: 'voidlord', seed: 5, gemsStar: 0,
+      id: 'vide', name: 'Le Vide', bonusGold: 180, theme: 'void', waves: Infinity, hpGrowth: 0.34, diff: 1.5, boss: 'voidlord', seed: 5, gemsStar: 0,
       blurb: 'Mode infini : tiens le plus longtemps possible.',
       path: [[-1, 2], [2, 2], [2, 6], [4, 6], [4, 1], [6, 1], [6, 6], [8, 6], [8, 3], [10, 3]],
       blocks: [[0, 5], [3, 3], [5, 4], [7, 2], [9, 6], [1, 0]],
@@ -489,6 +489,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09h', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : un début plus doux',
+    items: ['Les 5 premières vagues sont plus faibles (moins d\'ennemis, moins de PV), puis la difficulté rejoint la courbe habituelle.',
+      'Un peu plus d\'or : 180 au départ (au lieu de 120) et +15 % d\'or par ennemi dans Le Vide.'] },
   { id: '2026-12-09g', date: '9 déc. 2026', tag: 'Interface', title: 'Pastille « non lu » mieux dessinée',
     items: ['Le nombre d\'actualités non lues est maintenant bien centré dans sa pastille et plus lisible.'] },
   { id: '2026-12-09f', date: '9 déc. 2026', tag: 'Nouveau', title: 'On peut casser les arbres et les rochers',
@@ -682,7 +685,7 @@ function genWave(wd, n) {
   const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
   const endless = wd.waves === Infinity;
-  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.3 * (n <= 3 ? 0.9 : 1) * (endless ? 1 + Math.max(0, n - 5) * 0.1 : 1);   // infini : de plus en plus d'ennemis
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.3 * (n <= 3 ? 0.9 : 1) * (endless ? (n <= 5 ? 0.65 + 0.07 * (n - 1) : 1 + (n - 5) * 0.1) : 1);   // infini : de plus en plus d'ennemis
   const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);
