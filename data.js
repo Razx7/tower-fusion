@@ -44,13 +44,13 @@ const CONFIG = {
   // Contrôle : un gel dure au plus sa durée puis l'ennemi résiste freezeCd s ; ralentissement maximal (avant résistance)
   control: { freezeCd: 3, slowCap: 0.65 },
   hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
-  startGold: 110,
+  startGold: 90,
   startLives: 20,
   sellRefund: 0.5,
   maxLevel: 5,        // tours de base : 5 étoiles (hybrides : 4, voir HYBRID_LEVEL)
   hybridLevel: 4,
-  waveBonusGold: 10,
-  waveBonusGoldPerWave: 3,
+  waveBonusGold: 8,
+  waveBonusGoldPerWave: 2,
   scorePerWave: 100,
   scorePerLifeAtVictory: 50,
   // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
@@ -59,7 +59,7 @@ const CONFIG = {
   // Difficile et Cauchemar suivent automatiquement (ils sont des multiples de cette base).
   // Durcissement par vague (en plus des PV du monde) : +vitesse et +armure à chaque vague, plafonnés
   waveScale: { speed: 0.012, speedMax: 0.3, armor: 0.25, armorMax: 7 },
-  difficulty: { hp: 2.57, bossHp: 3.09, count: 2.16, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 1.1 },
+  difficulty: { hp: 2.57, bossHp: 3.09, count: 2.16, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 0.85 },
   tiers: [
     // Chaque palier est un MULTIPLE de la difficulté de base (CONFIG.difficulty, appliquée après la définition de CONFIG) :
     // hp / bossHp = PV ; count = nombre d'ennemis par vague ; speed = vitesse ; armorMul = × armure ; armorAdd = armure en plus (× hp du palier) ;
@@ -489,6 +489,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09c', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Or plus rare, tours plus chères',
+    items: ['Toutes les tours coûtent 40 % plus cher : monter des niveaux 4 demande vraiment de l\'or.',
+      'Or de départ 90, bonus de fin de vague 8 + 2 par vague, et encore moins d\'or par ennemi tué.'] },
   { id: '2026-12-09b', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Améliorations de la boutique moins puissantes',
     items: ['Par niveau : Puissance +4 % (avant 6), Longue-vue +2,5 % (avant 4), Pillage +5 % (avant 8), Négoce +3 % (avant 5), Chasseur de gemmes +10 % (avant 15), Trésor de départ +15 or (avant 25), Remparts +1 vie (avant 2).'] },
   { id: '2026-12-09a', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des vagues plus dures et une économie plus serrée',

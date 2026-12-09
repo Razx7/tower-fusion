@@ -1,4 +1,6 @@
 'use strict';
+// Équilibrage : prix des tours ×1,4 (appliqué une fois, après le chargement de towers2.js / towers3.js)
+if (!CONFIG.towerCostScaled) { CONFIG.towerCostScaled = true; for (const k in CONFIG.towers) CONFIG.towers[k].cost = Math.round(CONFIG.towers[k].cost * 1.4); }
 
 /* =====================================================================
    INTERFACE : HUD, boutique de tours, sorts, écrans, saisie, démarrage
