@@ -491,7 +491,7 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
 const NEWS = [
   { id: '2026-12-09h', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : un début plus doux',
     items: ['Les 5 premières vagues sont plus faibles (moins d\'ennemis, moins de PV), puis la difficulté rejoint la courbe habituelle.',
-      'Un peu plus d\'or : 180 au départ (au lieu de 120) et +15 % d\'or par ennemi dans Le Vide.'] },
+      'Un peu plus d\'or : 180 au départ (au lieu de 120) et +10 % d\'or par ennemi dans Le Vide.'] },
   { id: '2026-12-09g', date: '9 déc. 2026', tag: 'Interface', title: 'Pastille « non lu » mieux dessinée',
     items: ['Le nombre d\'actualités non lues est maintenant bien centré dans sa pastille et plus lisible.'] },
   { id: '2026-12-09f', date: '9 déc. 2026', tag: 'Nouveau', title: 'On peut casser les arbres et les rochers',

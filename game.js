@@ -743,7 +743,7 @@ function kill(e) {
     for (let i = 0; i < 2; i++) spawnEnemy(e.def.splits, { dist: Math.max(0, e.dist - 0.2 + i * 0.4), lane: e.lane });
   }
   if (S.demo) return;
-  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.15 : 1);
+  const mul = (1 + upBonus('loot')) * (1 + mod('loot')) * (S.goldRainUntil > S.time ? 2 : 1) * S.T.gold * (WORLD.waves === Infinity ? 1.1 : 1);
   const gold = Math.round(e.def.gold * mul);
   S.gold += gold; S.score += e.def.score; S.killsRun++;
   if (S.hero) heroXp(e.def.boss ? 25 : Math.ceil(e.def.cost));
