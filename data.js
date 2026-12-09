@@ -664,7 +664,7 @@ function genWave(wd, n) {
   const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
   const endless = wd.waves === Infinity;
-  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * (n <= 3 ? 0.8 : 1) * (endless ? 1 + Math.max(0, n - 8) * 0.06 : 1);   // infini : de plus en plus d'ennemis
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.3 * (n <= 3 ? 0.9 : 1) * (endless ? 1 + Math.max(0, n - 5) * 0.1 : 1);   // infini : de plus en plus d'ennemis
   const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);
