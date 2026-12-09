@@ -489,6 +489,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09i', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Vagues un peu moins lourdes',
+    items: ['Les vagues montent toujours en niveau, mais avec 5 % d\'ennemis en moins et 5 % de PV en moins (boss compris), dans tous les mondes et en mode infini.'] },
   { id: '2026-12-09h', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : un début plus doux',
     items: ['Les 5 premières vagues sont plus faibles (moins d\'ennemis, moins de PV), puis la difficulté rejoint la courbe habituelle.',
       'Un peu plus d\'or : 180 au départ (au lieu de 120) et +10 % d\'or par ennemi dans Le Vide.'] },
@@ -685,7 +687,8 @@ function genWave(wd, n) {
   const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
   const endless = wd.waves === Infinity;
-  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.3 * (n <= 3 ? 0.9 : 1) * (endless ? (n <= 5 ? 0.65 + 0.07 * (n - 1) : 1 + (n - 5) * 0.1) : 1);   // infini : de plus en plus d'ennemis
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.235 *   // effectifs : ×1,3 puis −5 %
+     (n <= 3 ? 0.9 : 1) * (endless ? (n <= 5 ? 0.65 + 0.07 * (n - 1) : 1 + (n - 5) * 0.1) : 1);   // infini : de plus en plus d'ennemis
   const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);
