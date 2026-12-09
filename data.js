@@ -44,13 +44,13 @@ const CONFIG = {
   // Contrôle : un gel dure au plus sa durée puis l'ennemi résiste freezeCd s ; ralentissement maximal (avant résistance)
   control: { freezeCd: 3, slowCap: 0.65 },
   hybridBoost: 1.15,   // bonus de dégâts de toutes les tours hybrides
-  startGold: 150,
+  startGold: 110,
   startLives: 20,
-  sellRefund: 0.6,
+  sellRefund: 0.5,
   maxLevel: 5,        // tours de base : 5 étoiles (hybrides : 4, voir HYBRID_LEVEL)
   hybridLevel: 4,
-  waveBonusGold: 15,
-  waveBonusGoldPerWave: 5,
+  waveBonusGold: 10,
+  waveBonusGoldPerWave: 3,
   scorePerWave: 100,
   scorePerLifeAtVictory: 50,
   // Niveaux de difficulté d'un monde : Difficile s'ouvre en finissant le mode Normal, Cauchemar en finissant Difficile.
@@ -59,7 +59,7 @@ const CONFIG = {
   // Difficile et Cauchemar suivent automatiquement (ils sont des multiples de cette base).
   // Durcissement par vague (en plus des PV du monde) : +vitesse et +armure à chaque vague, plafonnés
   waveScale: { speed: 0.012, speedMax: 0.3, armor: 0.25, armorMax: 7 },
-  difficulty: { hp: 2.57, bossHp: 3.09, count: 2.16, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 1.5 },
+  difficulty: { hp: 2.57, bossHp: 3.09, count: 2.16, speed: 1.25, armorMul: 1.35, armorAdd: 2.1, gold: 1.1 },
   tiers: [
     // Chaque palier est un MULTIPLE de la difficulté de base (CONFIG.difficulty, appliquée après la définition de CONFIG) :
     // hp / bossHp = PV ; count = nombre d'ennemis par vague ; speed = vitesse ; armorMul = × armure ; armorAdd = armure en plus (× hp du palier) ;
@@ -664,7 +664,7 @@ function genWave(wd, n) {
   const pool = wd.roster.filter(([, from]) => from <= n).map(([t]) => t);
   const fresh = wd.roster.filter(([, from]) => from === n).map(([t]) => t);
   const endless = wd.waves === Infinity;
-  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * (n <= 3 ? 0.8 : 1) * (endless ? 1 + Math.max(0, n - 8) * 0.06 : 1);   // infini : de plus en plus d'ennemis
+  const budget = (4 + n * 4.2 + n * n * 0.2) * wd.diff * 1.3 * (n <= 3 ? 0.9 : 1) * (endless ? 1 + Math.max(0, n - 5) * 0.1 : 1);   // infini : de plus en plus d'ennemis
   const kinds = Math.min(pool.length, n < 3 ? 1 : n < 7 ? 2 : endless && n > 25 ? 4 : 3);
   const picks = [];
   if (fresh.length && n > 1) picks.push(fresh[0]);

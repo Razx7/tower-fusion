@@ -5,9 +5,9 @@ description: Tower Fusion — interface HTML/CSS et ui.js (écrans, HUD, boutiqu
 
 # Interface — où est quoi
 
-- `index.html` : structure et écrans (`.screen`) ; `style.css` (36 Ko) : chercher le sélecteur avec `grep -n` avant de lire.
+- `index.html` : structure et écrans (`.screen`) ; `style.css` + `refonte.css` (chargé après, prioritaire ; ~90 Ko à eux deux) : chercher le sélecteur avec `grep -n` avant de lire.
 - **Langage visuel** (même style cartoon que le jeu) : variables `--ink` (contour), `--bevel` (reflet), `--lift` (ombre dure sous les boutons), `--well` (fonds creusés), `--stroke-text` (titres cerclés d'encre). Boutons : bleu par défaut, `.big` doré, `.play` / `.good` vert, `.danger` rouge, `.ghost`.
-- `ui.js` (46 Ko) : HUD, écrans, boutique, saisie souris/tactile, boucle principale, `init()`. Le panneau d'une tour se remplit avec `infoTitle` (étoiles de niveau), `infoChips` (pastilles de stats) et `infoIcon` (portrait). `requestWave()` ouvre le choix de vague risquée. `tickTuto()` pilote le tutoriel (`#coach`).
+- `ui.js` (le plus gros fichier) : HUD, écrans, boutique, saisie souris/tactile, boucle principale, `init()`. Le panneau d'une tour se remplit avec `infoTitle` (étoiles de niveau), `infoChips` (pastilles de stats) et `infoIcon` (portrait). `requestWave()` ouvre le choix de vague risquée. `tickTuto()` pilote le tutoriel (`#coach`).
 - **Robustesse** : `errors.js` est chargé en premier et affiche les erreurs à l'écran (`showError`). La boucle `frame()` relance `requestAnimationFrame` avant tout et attrape les erreurs, pour qu'une erreur ne fige jamais le jeu. Ne jamais nommer une fonction globale comme une fonction native du navigateur (ex. `reportError`).
 - API de test : `window.TowerFusion` (fin de ui.js) expose `CONFIG`, `state`, `update(dt)`, `startWave()`, `applyDrop()`, `startRun(i)`, `castSpell()`, `SAVE()`.
 

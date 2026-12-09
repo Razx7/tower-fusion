@@ -2,13 +2,13 @@
 
 Tower defense 2D en HTML/CSS/JS pur, sans build, npm ni serveur (`index.html` en `file://`). Jeu, commentaires, README et réponses : **français**.
 
-## Fichiers (scripts globaux sans modules, dans cet ordre)
-`errors.js` · `data.js` (`CONFIG`, `genWave`) · `save.js` · `audio.js` · `gfx.js` · `game.js` (état `S`) · `models.js` (tours) · `bestiary.js` (ennemis) · `scenery.js` · `worlds.js` · `render.js` · `ui.js` (`init`) · `index.html` · `style.css`. Tous > 12 Ko sauf errors, save, audio, gfx. `tools/` = scripts de travail.
+## Fichiers
+Scripts globaux sans modules, chargés dans l'ordre d'`index.html` (état `S` dans `game.js`, `init` dans `ui.js`, `CONFIG`/`genWave` dans `data.js`). **`tools/index.sh`** donne la liste à jour (ordre, taille, rôle, ~3 Ko) : ne pas la recopier ici ni explorer le dépôt. Presque tous > 12 Ko. `tools/` = scripts de travail.
 
 ## Lecture du code
-1. Localiser : `tools/map.sh FICHIER` (carte des fonctions), `tools/map.sh -g SYMBOLE [fichier]` (définition puis usages, 30 lignes max), Grep `-n`.
-2. Lire seulement la plage utile (`Read` offset/limit). Un hook refuse la lecture intégrale d'un fichier > 12 Ko, plus de 250 lignes ou 15 Ko par lecture (≈ 150 lignes dans les fichiers aux lignes longues), `cat` sur ces fichiers, et ramène Grep à 40 lignes.
-3. Ne pas explorer le dépôt pour « comprendre » : ce fichier et les Skills disent où chercher. Ne pas relire après un `Edit` réussi.
+1. Localiser : `tools/index.sh` (quel fichier ?), `tools/map.sh FICHIER` (carte des fonctions), `tools/map.sh -g SYMBOLE [fichier]` (définition puis usages, 30 lignes max), Grep `-n`.
+2. Lire seulement la plage utile (`Read` offset/limit). Un hook refuse la lecture intégrale d'un fichier > 12 Ko, plus de 250 lignes ou 15 Ko par lecture (≈ 150 lignes dans les fichiers aux lignes longues), `cat` sur ces fichiers, une relecture identique d'un fichier inchangé (1er refus seulement), et ramène Grep à 40 lignes.
+3. Ne pas explorer le dépôt pour « comprendre » : `tools/index.sh` et les Skills disent où chercher. Une seule Skill par tâche. Ne pas relire après un `Edit` réussi.
 
 ## Méthode
 Skill du domaine → `map.sh -g` → lire la plage → `Edit` ciblé (réécrire un fichier entier seulement si plus d'un tiers change) → `node tools/check.js` → `tools/bump-version.sh` si `.js`/`.css` modifié.
