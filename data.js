@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09p', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : une montée régulière',
+    items: ['La vie des ennemis du mode infini augmente maintenant de façon régulière à chaque vague (linéaire) au lieu d\'exploser exponentiellement. Les boss suivent la même logique. Les autres modes ne changent pas.'] },
   { id: '2026-12-09o', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mode infini : des ennemis plus costauds, moins d\'essaims',
     items: ['La vie de chaque ennemi grimpe plus vite vague après vague (+16 % par vague au lieu de 13 %), et les essaims de minuscules créatures disparaissent peu à peu : à partir de la vague 13, les vagues se composent de plus en plus d\'ennemis costauds.',
       'Le nombre d\'ennemis monte moins vite : la difficulté globale reste proche, mais elle vient davantage de la vie à l\'unité.'] },

@@ -210,11 +210,13 @@ function spawnEnemy(type, opts) {
   opts = opts || {};
   const def = CONFIG.enemies[type];
   let scale;
-  if (def.boss) scale = WORLD.waves === Infinity ? Math.max(1.4, (1 + (S.wave / 10 - 1) * 1.2) * Math.pow(1.16, Math.max(0, S.wave - 10) / 10 * 3) * 1.4) : 1.5;   // boss : plus costauds (×1.5 mondes, ×1.4+ infini)
+  if (def.boss) scale = WORLD.waves === Infinity ? Math.max(1.4, (1 + (S.wave / 10 - 1) * 1.2) * (1 + Math.max(0, S.wave - 10) * 0.06) * 1.4) : 1.5;   // boss : plus costauds (×1.5 mondes, ×1.4+ infini)
   else {
-    scale = (1 + WORLD.hpGrowth * (S.wave - 1)) * 1.3 * Math.pow(1.07, Math.max(0, S.wave - 3));   // ×1.3 dès le début + croissance composée : les vagues durcissent vraiment
-    if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
-    if (WORLD.waves === Infinity && S.wave > 5) scale += Math.pow(1.16, S.wave - 5) - 1;   // infini : croissance exponentielle sur la durée
+    if (WORLD.waves === Infinity) scale = 1.3 + 1.1 * (S.wave - 1);   // infini : croissance LINÉAIRE (+1,1 par vague), pas exponentielle
+    else {
+      scale = (1 + WORLD.hpGrowth * (S.wave - 1)) * 1.3 * Math.pow(1.07, Math.max(0, S.wave - 3));   // ×1.3 dès le début + croissance composée : les vagues durcissent vraiment
+      if (S.wave > 15) scale += Math.pow(1.06, S.wave - 15) - 1;
+    }
     if (S.risk) scale *= CONFIG.risk.hp;
     if (WORLD.waves === Infinity && S.wave <= 5) scale *= 0.55 + 0.09 * (S.wave - 1);   // infini : début plus doux (×0,55 → ×0,91 sur les 5 premières vagues)
   }
