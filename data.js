@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09v', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Gravité : les ennemis avancent à nouveau',
+    items: ['Gravité, Singularité et Zéro absolu ne clouent plus les ennemis sur place : l\'aspiration est plafonnée et l\'ennemi y résiste 1,5 s après chaque aspiration.'] },
   { id: '2026-12-09u', date: '9 déc. 2026', tag: 'Interface', title: 'Dégâts par seconde sur toutes les fiches',
     items: ['Les fiches de tours (Arsenal) et d\'hybrides (Grimoire) affichent maintenant une barre « Dégâts / s » (dégâts × cadence), et la fiche du gardien en jeu affiche son DPS. Les fiches montrent les stats de base, sans bonus de partie.'] },
   { id: '2026-12-09t', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Taches au sol moins grandes',

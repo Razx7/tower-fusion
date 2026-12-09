@@ -178,7 +178,10 @@ const FIRE2 = {
     for (const e of inRange(t, st)) {
       hurt(e, st.damage);
       if (e.dead) continue;
-      e.dist = Math.max(0, e.dist - st.pull * (e.def.boss ? 0.4 : 1)); placeEnemy(e);
+      if (S.time >= (e.pullImmune || 0)) {   // l'ennemi résiste un moment : sinon les tirs rapides le clouent sur place
+        e.dist = Math.max(0, e.dist - Math.min(st.pull, 0.7) * (e.def.boss ? 0.4 : 1)); placeEnemy(e);
+        e.pullImmune = S.time + 1.5;
+      }
       burst(e.x, e.y, '#b58cff', 3, 1.2, 0.3);
     }
     S.rings.push({ x: cx, y: cy, r: st.range, life: 0.45, max: 0.45, color: '#8a5aff' });
