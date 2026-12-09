@@ -10,7 +10,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 // ---- Monde courant et chemin ----
 let WORLD = CONFIG.worlds[0], WORLD_IDX = 0;
 let PATH_PTS = [], PATH_SEGS = [], PATH_LEN = 0, PATH_NODES = [];
-let PATH_TILES = new Set(), BLOCKS = new Set();
+let PATH_TILES = new Set(), BLOCKS = new Set(), BLOCKS_ALL = [];   // BLOCKS_ALL : obstacles d'origine (BLOCKS perd ceux qu'on casse)
 // Seconde entrée (monde avec `path2`) : voie 1 = branche + fin du chemin principal. null si le monde n'en a pas.
 let LANE2 = null, BRANCH_PTS = [];
 let FLY2 = null;
@@ -58,6 +58,7 @@ function setWorld(i) {
     FLY2 = { ax: fa.x, ay: fa.y, bx: fb.x, by: fb.y, len: Math.hypot(fb.x - fa.x, fb.y - fa.y) };
   }
   BLOCKS = new Set(WORLD.blocks.map(([x, y]) => (x + PADX) + ',' + (y + PADY)));
+  BLOCKS_ALL = [...BLOCKS];
   const a = PATH_PTS[0], b = PATH_PTS[PATH_PTS.length - 1];
   FLY = { ax: a.x, ay: a.y, bx: b.x, by: b.y, len: Math.hypot(b.x - a.x, b.y - a.y) };
 }
@@ -77,6 +78,20 @@ function pathPos(d, lane) {
 const inGrid = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 const isPath = (x, y) => PATH_TILES.has(x + ',' + y);
 const isBlocked = (x, y) => BLOCKS.has(x + ',' + y);
+
+// Casser un obstacle (arbre, rocher…) libère la case pour une tour ; le prix augmente à chaque obstacle cassé.
+const breakCost = () => 35 + 15 * ((S && S.broken) || 0);
+function breakBlock(x, y) {
+  if (!S || S.demo || S.tuto || !isBlocked(x, y)) return { ok: false };
+  const c = breakCost();
+  if (S.gold < c) return { ok: false, reason: 'Casser l\'obstacle coûte ' + c + ' or' };
+  S.gold -= c; S.broken = (S.broken || 0) + 1;
+  BLOCKS.delete(x + ',' + y);
+  burst(x + 0.5, y + 0.5, '#8a6a3a', 22, 3, 0.7); burst(x + 0.5, y + 0.5, '#ffe27a', 10, 2, 0.5);
+  S.shake = Math.max(S.shake || 0, 0.15);
+  buildBackground();
+  return { ok: true, cost: c };
+}
 
 /* =====================================================================
    ÉTAT DE LA PARTIE

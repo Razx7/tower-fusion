@@ -13,9 +13,10 @@ function prairieFree(x, y) { const tx = Math.floor(x / TILE), ty = Math.floor(y 
 
 function prairieInit(r) {
   PRAIRIE = { props: [], tufts: [], flies: [], clouds: [] };
-  for (const key of BLOCKS) {
+  for (const key of BLOCKS_ALL) {
     const [bx, by] = key.split(',').map(Number), q = r();
-    PRAIRIE.props.push({ x: bx + 0.5, y: by + 0.5, ph: r() * 6, kind: q < 0.6 ? 'tree' : q < 0.82 ? 'rock' : 'bush', sz: 0.92 + r() * 0.2 });
+    const o = { x: bx + 0.5, y: by + 0.5, ph: r() * 6, kind: q < 0.6 ? 'tree' : q < 0.82 ? 'rock' : 'bush', sz: 0.92 + r() * 0.2 };
+    if (BLOCKS.has(key)) PRAIRIE.props.push(o);
   }
   for (let i = 0; i < 34; i++) {
     const x = r() * W, y = r() * H;

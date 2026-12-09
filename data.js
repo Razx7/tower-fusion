@@ -489,6 +489,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-09f', date: '9 déc. 2026', tag: 'Nouveau', title: 'On peut casser les arbres et les rochers',
+    items: ['Touche deux fois un obstacle pour le casser et libérer la case pour une tour. Prix : 35 or, puis +15 or à chaque obstacle cassé (par partie).'] },
   { id: '2026-12-09e', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Des ennemis plus collés',
     items: ['Les ennemis arrivent en paquets serrés (presque deux fois plus rapprochés) et les groupes d\'une vague se suivent de près : plus d\'ennemis atteignent le château si la défense est trop faible.'] },
   { id: '2026-12-09d', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Mine d\'or plus lente, un seul niveau 5',

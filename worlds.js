@@ -17,9 +17,10 @@ let SCENE = null;     // état animé du monde courant
 const sceneFree = (x, y) => prairieFree(x, y);
 function scenePropsFrom(r, pick) {
   const out = [];
-  for (const key of BLOCKS) {
+  for (const key of BLOCKS_ALL) {   // tous les obstacles d'origine (même suite aléatoire), seuls ceux qui restent sont gardés
     const [bx, by] = key.split(',').map(Number);
-    out.push({ x: bx + 0.5, y: by + 0.5, ph: r() * 6, kind: pick(r()), sz: 0.9 + r() * 0.2, seed: r() });
+    const o = { x: bx + 0.5, y: by + 0.5, ph: r() * 6, kind: pick(r()), sz: 0.9 + r() * 0.2, seed: r() };
+    if (BLOCKS.has(key)) out.push(o);
   }
   return out;
 }

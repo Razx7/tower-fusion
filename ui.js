@@ -1193,6 +1193,16 @@ function onCanvasDown(e) {
   const tx = Math.floor(p.x), ty = Math.floor(p.y);
   if (!inGrid(tx, ty)) return;
   const t = S.grid[ty][tx];
+  if (!t && isBlocked(tx, ty)) {                        // obstacle : deux touches pour le casser (évite les clics par erreur)
+    const key = tx + ',' + ty, c = breakCost();
+    if (S.breakAsk === key) {
+      const r = breakBlock(tx, ty); S.breakAsk = null;
+      if (r.ok) { SFX.play('coin'); toast('Obstacle cassé (−' + r.cost + ' or) : la case est libre', 'merge'); updateHud(); refreshShop(); }
+      else { SFX.play('error'); toast(r.reason || 'Impossible', 'warn'); }
+    } else { S.breakAsk = key; toast('Casser cet obstacle ? Touche-le encore (' + c + ' or)', 'warn'); }
+    return;
+  }
+  S.breakAsk = null;
   if (S.armed === 'hero') {
     if (applyDrop({ kind: 'hero' }, tx, ty)) S.armed = null;
     else if (t) { S.armed = null; showInfo(t); }
