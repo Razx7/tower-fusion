@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-10a', date: '10 déc. 2026', tag: 'Correctif', title: 'Mine d\'or : plus de plantage',
+    items: ['Poser une mine d\'or ne provoque plus l\'erreur « Oups, une erreur est survenue » (la mine n\'a pas de dégâts, ce que le calcul de fusion ne gérait pas).'] },
   { id: '2026-12-09v', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Gravité : les ennemis avancent à nouveau',
     items: ['Gravité, Singularité et Zéro absolu ne clouent plus les ennemis sur place : l\'aspiration est plafonnée et l\'ennemi y résiste 1,5 s après chaque aspiration.'] },
   { id: '2026-12-09u', date: '9 déc. 2026', tag: 'Interface', title: 'Dégâts par seconde sur toutes les fiches',

@@ -368,7 +368,7 @@ function waveRatio(n) {   // marge de sécurité (dégâts disponibles ÷ PV à 
 const waveCertain = (n) => waveRatio(n) >= SKIP_SAFETY;
 function canSkipWave() {                  // avec mémoire : recalculé seulement si la défense ou la vague change
   if (!S || S.mode !== 'build') return false;
-  const sig = (t) => t.type + t.level + t.x + t.y + (t.st ? t.st.damage.toFixed(1) + t.st.range.toFixed(2) + t.st.rate.toFixed(3) : '');
+  const sig = (t) => t.type + t.level + t.x + t.y + (t.st ? (t.st.damage || 0).toFixed(1) + (t.st.range || 0).toFixed(2) + (t.st.rate || 0).toFixed(3) : '');
   const key = (S.wave + 1) + '|' + S.towers.map(sig).join() + '|' + (S.hero ? sig(S.hero) : '') + '|' + S.lives;
   if (S.skipKey !== key) { S.skipKey = key; S.skipVal = waveCertain(S.wave + 1); }
   return S.skipVal;
