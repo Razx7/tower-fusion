@@ -188,3 +188,9 @@ for (const id of NEW_HYBRIDS4) {
     if (p.level >= 4) crown(c, u, -40 * u, 6 * u);
   };
 }
+
+// Équilibrage : −25 % de dégâts au niveau max des hybrides (★★★), une fois toutes les recettes chargées
+for (const h of Object.values(CONFIG.hybrids)) {
+  if (!h.stats5) continue;
+  for (const k of ['damage', 'dps', 'crush', 'quake']) if (h.stats5[k]) h.stats5[k] = Math.round(h.stats5[k] * 0.75 * 10) / 10;
+}

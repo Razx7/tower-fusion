@@ -493,6 +493,8 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-11a', date: '11 déc. 2026', tag: 'Équilibrage', title: 'Hybrides niveau max : −25 % de dégâts',
+    items: ['Les hybrides au niveau maximum (★★★) infligent 25 % de dégâts en moins (coups, poison et zones) pour garder une vraie difficulté en fin de partie.'] },
   { id: '2026-12-10a', date: '10 déc. 2026', tag: 'Correctif', title: 'Mine d\'or : plus de plantage',
     items: ['Poser une mine d\'or ne provoque plus l\'erreur « Oups, une erreur est survenue » (la mine n\'a pas de dégâts, ce que le calcul de fusion ne gérait pas).'] },
   { id: '2026-12-09v', date: '9 déc. 2026', tag: 'Équilibrage', title: 'Gravité : les ennemis avancent à nouveau',
