@@ -101,76 +101,10 @@ function buyHero(id) {
 }
 
 /* ---------- Dessin ---------- */
-function drawHeroFigure(c, x, y, s, level, angle, time, flash, lvFx, id) {
+function drawHeroFigure(c, x, y, s, level, angle, time, flash, lvFx, id) {   // personnages : heroart.js
   const d = heroDef(id || curHeroId());
-  if (HERO_ART[d.id]) return hgFrame(c, x, y, s, level, angle, time, flash, lvFx, d, HERO_ART[d.id]);
-  const L = d.look, col = d.color, bob = Math.sin(time * 3) * s * 0.012, OUT = '#2b2433';
-  c.fillStyle = 'rgba(' + hexRgb(col) + ',' + (0.14 + level * 0.04 + Math.sin(time * 3) * 0.04) + ')';
-  c.beginPath(); c.ellipse(x, y + s * 0.2, s * (0.4 + level * 0.025), s * 0.17, 0, 0, 6.283); c.fill();
-  if (lvFx > 0) { c.strokeStyle = 'rgba(255,240,150,' + lvFx + ')'; c.lineWidth = 3; circle(c, x, y, s * (0.9 - lvFx * 0.35)); c.stroke(); }
-  c.save(); c.translate(x, y + bob);
-  c.lineWidth = s * 0.02; c.strokeStyle = OUT; c.lineJoin = 'round';
-  const sway = Math.sin(time * 4) * s * 0.02;
-  // arme (vers la cible)
-  c.save(); c.rotate(angle);
-  const hot = flash > 0, W = s * (0.34 + level * 0.02);
-  c.lineCap = 'round';
-  const glow = (r, cc) => { c.fillStyle = cc || d.atk.color; if (hot) { c.shadowColor = col; c.shadowBlur = 12; } circle(c, W + s * 0.1, 0, r); c.fill(); c.shadowBlur = 0; c.stroke(); };
-  const shaft = (a, b, w, cc) => { c.strokeStyle = cc; c.lineWidth = w; c.beginPath(); c.moveTo(a, 0); c.lineTo(b, 0); c.stroke(); c.strokeStyle = OUT; c.lineWidth = s * 0.02; };
-  switch (L.weapon) {
-    case 'sword': shaft(s * 0.12, s * (0.46 + level * 0.02), s * 0.06, hot ? '#fff5b4' : '#dfe6f3'); shaft(s * 0.12, s * 0.12 + 0.1, s * 0.12, '#8a5a1a'); break;
-    case 'bow': c.strokeStyle = '#8a5a1a'; c.lineWidth = s * 0.05; c.beginPath(); c.arc(s * 0.16, 0, s * 0.26, -1.2, 1.2); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = s * 0.015; c.beginPath(); c.moveTo(s * 0.16 + Math.cos(1.2) * s * 0.26, Math.sin(1.2) * s * 0.26); c.lineTo(s * (hot ? 0.06 : 0.14), 0); c.lineTo(s * 0.16 + Math.cos(1.2) * s * 0.26, -Math.sin(1.2) * s * 0.26); c.stroke(); if (!hot) shaft(s * 0.14, s * 0.42, s * 0.02, '#e8d8a8'); break;
-    case 'staff': shaft(s * 0.05, W, s * 0.05, '#7a4a20'); glow(s * 0.08); break;
-    case 'wrench': shaft(s * 0.1, W, s * 0.06, '#9aa6bf'); glow(s * 0.08, '#c8d0e0'); break;
-    case 'torch': shaft(s * 0.08, W, s * 0.05, '#7a4a20'); c.fillStyle = hot ? '#fff0a0' : '#ff8a2a'; c.beginPath(); c.moveTo(W, -s * 0.08); c.quadraticCurveTo(W + s * 0.2 + Math.sin(time * 12) * s * 0.03, 0, W, s * 0.08); c.quadraticCurveTo(W + s * 0.04, 0, W, -s * 0.08); c.fill(); c.stroke(); break;
-    case 'trident': shaft(s * 0.05, W, s * 0.045, '#d8c080'); c.strokeStyle = '#9fd8ff'; c.lineWidth = s * 0.04; for (const k of [-1, 0, 1]) { c.beginPath(); c.moveTo(W, k * s * 0.08); c.lineTo(W + s * 0.12, k * s * 0.08); c.stroke(); } break;
-    case 'crystal': shaft(s * 0.05, W, s * 0.04, '#6a8aa0'); c.fillStyle = '#d8f8ff'; c.beginPath(); c.moveTo(W + s * 0.2, 0); c.lineTo(W, -s * 0.09); c.lineTo(W - s * 0.02, 0); c.lineTo(W, s * 0.09); c.closePath(); c.fill(); c.strokeStyle = OUT; c.stroke(); break;
-    case 'orb': glow(s * (0.1 + (hot ? 0.04 : 0)), '#fff8a0'); break;
-    case 'vine': shaft(s * 0.05, W, s * 0.045, '#4a7a30'); glow(s * 0.08, '#e8a0d0'); break;
-    case 'hammer': shaft(s * 0.05, W, s * 0.06, '#7a4a20'); c.fillStyle = '#9a8a78'; c.fillRect(W - s * 0.06, -s * 0.12, s * 0.2, s * 0.24); c.strokeRect(W - s * 0.06, -s * 0.12, s * 0.2, s * 0.24); break;
-    case 'dagger': shaft(s * 0.1, s * 0.4, s * 0.04, hot ? '#fff' : '#c8c0e0'); shaft(s * 0.1, s * 0.1 + 0.1, s * 0.09, '#3a2a50'); break;
-    case 'mace': shaft(s * 0.05, W - s * 0.04, s * 0.05, '#b8902a'); glow(s * 0.09, '#ffe27a'); break;
-    case 'cutlass': c.strokeStyle = hot ? '#fff' : '#dfe6f3'; c.lineWidth = s * 0.055; c.beginPath(); c.moveTo(s * 0.12, 0); c.quadraticCurveTo(s * 0.34, -s * 0.1, s * 0.46, s * 0.02); c.stroke(); shaft(s * 0.1, s * 0.1 + 0.1, s * 0.08, '#e0a030'); break;
-    case 'fan': c.fillStyle = '#e0fff0'; c.beginPath(); c.moveTo(s * 0.1, 0); c.arc(s * 0.1, 0, s * 0.3, -0.7, 0.7); c.closePath(); c.fill(); c.strokeStyle = OUT; c.stroke(); break;
-  }
-  c.restore();
-  // corps
-  c.fillStyle = radial(c, 0, 0, s * 0.32, shade(L.body, 0.35), shade(L.body, -0.25), -s * 0.06, -s * 0.06);
-  c.beginPath();
-  if (L.stone) { c.moveTo(-s * 0.26, -s * 0.06); c.lineTo(s * 0.26, -s * 0.06); c.lineTo(s * 0.3, s * 0.3); c.lineTo(-s * 0.3, s * 0.3); c.closePath(); }
-  else { c.moveTo(-s * 0.17, -s * 0.06); c.lineTo(s * 0.17, -s * 0.06); c.lineTo(s * 0.27 + sway, s * 0.32); c.lineTo(-s * 0.27 - sway, s * 0.32); c.closePath(); }
-  c.fill(); c.stroke();
-  c.fillStyle = L.trim; c.fillRect(-s * 0.18, s * 0.08, s * 0.36, s * 0.05);
-  c.fillStyle = col; circle(c, 0, s * 0.1, s * 0.045); c.fill();
-  // tête
-  c.fillStyle = L.stone ? '#a08060' : (L.hat === 'ice' ? '#d8f4ff' : '#ffd9b0');
-  circle(c, 0, -s * 0.2, s * 0.15); c.fill(); c.stroke();
-  c.fillStyle = OUT; circle(c, -s * 0.05, -s * 0.2, s * 0.02); c.fill(); circle(c, s * 0.05, -s * 0.2, s * 0.02); c.fill();
-  const tip = (path, fill) => { c.fillStyle = fill; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
-  switch (L.hat) {
-    case 'knight': tip(() => { c.arc(0, -s * 0.22, s * 0.16, Math.PI, 0); c.lineTo(s * 0.16, -s * 0.18); c.lineTo(-s * 0.16, -s * 0.18); }, '#c8d0e0'); tip(() => { c.moveTo(0, -s * 0.36); c.quadraticCurveTo(s * 0.18, -s * 0.46 + Math.sin(time * 5) * s * 0.02, s * 0.14, -s * 0.26); c.lineTo(0, -s * 0.3); }, '#e0334a'); break;
-    case 'hood': tip(() => { c.moveTo(-s * 0.18, -s * 0.12); c.quadraticCurveTo(-s * 0.2, -s * 0.4, 0, -s * 0.38); c.quadraticCurveTo(s * 0.2, -s * 0.4, s * 0.18, -s * 0.12); c.lineTo(s * 0.12, -s * 0.28); c.lineTo(-s * 0.12, -s * 0.28); }, L.body); break;
-    case 'wizard': tip(() => { c.moveTo(-s * 0.2, -s * 0.28); c.lineTo(s * 0.2, -s * 0.28); c.lineTo(s * 0.04, -s * 0.52 + Math.sin(time * 4) * s * 0.01); }, L.body); c.fillStyle = L.trim; c.fillRect(-s * 0.19, -s * 0.31, s * 0.38, s * 0.04); break;
-    case 'cap': tip(() => { c.arc(0, -s * 0.23, s * 0.16, Math.PI, 0); c.lineTo(s * 0.2, -s * 0.2); c.lineTo(-s * 0.16, -s * 0.2); }, '#e8a030'); c.fillStyle = L.trim; circle(c, -s * 0.06, -s * 0.28, s * 0.045); c.fill(); circle(c, s * 0.06, -s * 0.28, s * 0.045); c.fill(); break;
-    case 'cap2': tip(() => { c.arc(0, -s * 0.23, s * 0.16, Math.PI, 0); c.lineTo(s * 0.2, -s * 0.2); c.lineTo(-s * 0.16, -s * 0.2); }, '#ffffff'); c.fillStyle = '#1f5fa8'; c.fillRect(-s * 0.16, -s * 0.27, s * 0.32, s * 0.035); break;
-    case 'flame': for (let i = -2; i <= 2; i++) tip(() => { c.moveTo(i * s * 0.06 - s * 0.05, -s * 0.3); c.quadraticCurveTo(i * s * 0.06, -s * (0.5 + (i & 1 ? 0 : 0.05)) + Math.sin(time * 9 + i) * s * 0.03, i * s * 0.06 + s * 0.05, -s * 0.3); }, i & 1 ? '#ffd24a' : '#ff6a2a'); break;
-    case 'ice': for (let i = -2; i <= 2; i++) tip(() => { c.moveTo(i * s * 0.06 - s * 0.03, -s * 0.31); c.lineTo(i * s * 0.07, -s * (0.44 + (2 - Math.abs(i)) * 0.03)); c.lineTo(i * s * 0.06 + s * 0.03, -s * 0.31); }, '#e8fbff'); break;
-    case 'spiky': for (let i = -2; i <= 2; i++) tip(() => { c.moveTo(i * s * 0.06 - s * 0.04, -s * 0.3); c.lineTo(i * s * 0.09, -s * (0.46 + (i & 1 ? 0.04 : 0))); c.lineTo(i * s * 0.06 + s * 0.04, -s * 0.3); }, '#ffe84a'); break;
-    case 'leaf': for (let i = -1; i <= 1; i++) tip(() => { c.ellipse(i * s * 0.09, -s * 0.33 - Math.abs(i) * -s * 0.02, s * 0.05, s * 0.09, i * 0.5, 0, 6.283); }, '#58c46a'); break;
-    case 'horn': tip(() => { c.moveTo(-s * 0.15, -s * 0.28); c.lineTo(-s * 0.22, -s * 0.44); c.lineTo(-s * 0.06, -s * 0.34); }, '#e8e0c8'); tip(() => { c.moveTo(s * 0.15, -s * 0.28); c.lineTo(s * 0.22, -s * 0.44); c.lineTo(s * 0.06, -s * 0.34); }, '#e8e0c8'); break;
-    case 'band': tip(() => { c.rect(-s * 0.16, -s * 0.27, s * 0.32, s * 0.06); }, L.body); tip(() => { c.rect(-s * 0.16, -s * 0.18, s * 0.32, s * 0.09); }, L.body); c.fillStyle = L.trim; c.fillRect(-s * 0.07, -s * 0.215, s * 0.14, s * 0.02); break;
-    case 'halo': c.strokeStyle = '#ffd24a'; c.lineWidth = s * 0.035; c.beginPath(); c.ellipse(0, -s * 0.4 + Math.sin(time * 3) * s * 0.01, s * 0.13, s * 0.04, 0, 0, 6.283); c.stroke(); tip(() => { c.arc(0, -s * 0.22, s * 0.16, Math.PI, 0); c.lineTo(s * 0.16, -s * 0.24); c.lineTo(-s * 0.16, -s * 0.24); }, '#fff4c0'); break;
-    case 'pirate': tip(() => { c.moveTo(-s * 0.24, -s * 0.24); c.lineTo(0, -s * 0.44); c.lineTo(s * 0.24, -s * 0.24); c.quadraticCurveTo(0, -s * 0.18, -s * 0.24, -s * 0.24); }, '#2a2030'); c.fillStyle = '#fff'; circle(c, 0, -s * 0.31, s * 0.03); c.fill(); break;
-    case 'feather': for (let i = 0; i < 3; i++) tip(() => { c.ellipse(s * (0.08 + i * 0.05), -s * (0.36 - i * 0.03), s * 0.03, s * 0.1, 0.5 + i * 0.3 + Math.sin(time * 3 + i) * 0.05, 0, 6.283); }, i === 1 ? '#ffffff' : '#aef0d0'); break;
-  }
-  c.restore();
-  if (level >= 3) { c.save(); c.globalAlpha = 0.5 + Math.sin(time * 4) * 0.2; c.fillStyle = col; for (let i = 0; i < level - 2; i++) { const a = time * 1.6 + i * 3.14; circle(c, x + Math.cos(a) * s * 0.4, y - s * 0.05 + Math.sin(a) * s * 0.16, s * 0.04); c.fill(); } c.restore(); }
-  for (let i = 0; i < level; i++) {
-    c.fillStyle = '#ffcb3d'; c.strokeStyle = '#5a4008'; c.lineWidth = s * 0.015;
-    star(c, x + (i - (level - 1) / 2) * s * 0.13, y + s * 0.42, s * 0.06); c.fill(); c.stroke();
-  }
+  hrCadre(c, x, y, s, level, angle, time, flash || 0, lvFx || 0, d, HERO_ART[d.id]);
 }
-function hexRgb(h) { return parseInt(h.slice(1, 3), 16) + ',' + parseInt(h.slice(3, 5), 16) + ',' + parseInt(h.slice(5, 7), 16); }
 
 /* ---------- Effets d'attaque et de capacité ---------- */
 function heroStatus(e, kind, dmg, eff, colorOut) {

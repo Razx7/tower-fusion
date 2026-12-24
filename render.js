@@ -135,7 +135,7 @@ function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx
    ===================================================================== */
 function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) {
   c.save(); c.translate(x, y);
-  relief(c, s * 0.95, s * 1.05, s * 0.75, (k) => drawHeroFigure(k, 0, 0, s, level, angle, time, flash, lvFx, id), { d: s * 0.028 });
+  relief(c, s * 1.15, s * 1.1, s * 0.75, (k) => drawHeroFigure(k, 0, 0, s, level, angle, time, flash, lvFx, id), { d: s * 0.028 });
   c.restore();
 }
 

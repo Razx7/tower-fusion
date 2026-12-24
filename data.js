@@ -493,6 +493,11 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24b', date: '24 déc. 2026', tag: 'Graphismes', title: 'Les 14 héros redessinés',
+    items: ['Chaque héros a sa propre silhouette, son costume et son arme : cape et écu du Chevalier, grand chapeau du Mage, chevelure de feu du Pyromane, ramures du Druide, nuage du Sage du vent…',
+      'L\'équipement grandit avec le niveau : casques, capes et ornements d\'or, puis ailes, compagnons ou auras au niveau 5.',
+      'Les héros se tournent vers leur cible et donnent de vrais coups d\'épée, de masse ou de marteau.',
+      'Portraits plus nets dans la galerie des héros et la préparation de partie.'] },
   { id: '2026-12-24a', date: '24 déc. 2026', tag: 'Graphismes', title: 'Tout le jeu redessiné : tours, ennemis, boss et effets',
     items: ['Tours : chacune a son propre bâtiment (brique, glace, basalte, rondins, marbre…) et une nouvelle machine-personnage qui gagne des pièces à chaque niveau. Les 45 tours et hybrides sont redessinés.',
       'Ascension (niveau 5) : grandes ailes de lumière, halo rayonnant et cercle de runes.',

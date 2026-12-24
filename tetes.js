@@ -53,6 +53,10 @@ function tkGemme(c, x, y, r, col, rot) {
   c.fillStyle = shade(col, -0.35); tkPath(c, [[r * 0.72, -r * 0.32], [-r * 0.12, -r * 0.1], [r * 0.5, r * 0.78]]); c.fill();
   c.fillStyle = 'rgba(255,255,255,0.9)'; circle(c, -r * 0.35, -r * 0.45, r * 0.15); c.fill(); c.restore();
 }
+function tkRoue(c, x, y, r, n, col, rot) {         // engrenage
+  c.beginPath(); for (let i = 0; i < n * 4; i++) { const a = rot + i * Math.PI / (n * 2), q = i % 4 < 2 ? r : r * 0.78; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  c.closePath(); inked(c, volume(c, x, y, r, col), 1.3); circle(c, x, y, r * 0.4); inked(c, shade(col, -0.45), 1);
+}
 // Éclair de bouche en (x, 0)
 function tkFeu(c, x, s, fk, col, time) { if (fk <= 0) return; glow(c, x + s * 0.4, 0, s * 2.6, col, fk); flare(c, x + s * 0.3, 0, s * 1.5 * (0.6 + 0.6 * fk), shade(col, 0.45), time * 31, 5); }
 function tkArc(c, x1, y1, x2, y2, col, seed, amp, w) {   // petit arc électrique

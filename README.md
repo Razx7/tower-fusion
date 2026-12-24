@@ -114,7 +114,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
 - `hybrids4.js` : 5 hybrides de plus ; `towers3.js` : 4 tours de plus (données, tirs) ; `towers2.js` : les 11 tours supplémentaires (données, tirs, zones) ; `hybrids2.js` : les 15 nouvelles hybrides et les niveaux 3 des hybrides.
-- `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 14 héros.
+- `heroes.js` : les 14 héros (données, effets) ; `heroart.js` : leurs dessins (équipement selon le niveau 1 à 5).
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
 - `gfx.js` : outils du style cartoon ; `lumiere.js` : éclairage commun et images en cache ; `socles.js` : le bâtiment de chaque tour ; `tetes.js` / `tetes2.js` : les personnages des 21 tours de base et des 24 hybrides ; `models.js` : assemblage d'une tour, Gelée, mascottes ; `effets.js` : projectiles, explosions, éclairs, zones, particules.
 - `bestiary.js` à `bestiary8.js`, `bosses3.js` : ennemis et boss.

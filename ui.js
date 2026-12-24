@@ -141,7 +141,7 @@ function buildHeroCard(wrap) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = 56 * dpr; cv.height = 56 * dpr;
     const c = cv.getContext('2d'); c.scale(dpr, dpr);
-    drawHero(c, 28, 26, 60, 1, -Math.PI / 4, 0.4, 0, 0, S && S.heroId);
+    drawHero(c, 26, 33, 46, 1, -Math.PI / 4, 0.4, 0, 0, S && S.heroId);
     const nm = card.querySelector('.card-name'); if (nm) nm.textContent = heroDef(S && S.heroId).name;
     if (heroBtn) { const hd = heroDef(S && S.heroId); heroBtn.title = hd.ab.name + ' — ' + hd.ab.desc + ' (touche H)'; }
   };
@@ -300,7 +300,7 @@ function showHeroInfo(h) {
   const chips = [['DPS', fmtNum(statDps(st)) + '/s'], ['Dégâts', Math.round(st.damage)], ['Coups/s', (1 / st.rate).toFixed(1)], ['Portée', st.range.toFixed(1)]];
   if (need) chips.push(['XP', h.xp + '/' + need, 'xp']);
   infoChips(chips);
-  infoIcon((c, s) => drawHero(c, s / 2, s / 2 - 2, s * 1.05, h.level, -Math.PI / 4, 0.4, 0, 0, h.id));
+  infoIcon((c, s) => drawHero(c, s * 0.47, s * 0.59, s * 0.76, h.level, -Math.PI / 4, 0.4, 0, 0, h.id));
   $('info-hint').textContent = hd.ab.name + ' : ' + hd.ab.desc + ' ' + Math.round(st.abDamage) + ' dégâts' + (hd.ab.kind === 'storm' ? '' : ', rayon ' + st.abRadius.toFixed(1)) + ', recharge ' + st.abCd.toFixed(0) + ' s. Passif : ' + hd.passive.desc + ' Glisse-le pour le déplacer.';
   $('btn-sell').hidden = true; $('btn-mode').hidden = true;
   $('tower-info').hidden = false;
@@ -590,7 +590,7 @@ function renderHeroes() {
     const ok = heroUnlocked(d.id), sel = SAVE.hero === d.id;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hcard' + (sel ? ' on' : '') + (ok ? '' : ' locked');
     b.style.setProperty('--hc', d.color); b.style.setProperty('--n', n);
-    b.innerHTML = '<span class="h-rib"></span><div class="h-stage"><canvas width="132" height="132"></canvas></div><b class="h-name"></b><small class="bl"></small>'
+    b.innerHTML = '<span class="h-rib"></span><div class="h-stage"><canvas width="264" height="264" style="width:132px;height:132px"></canvas></div><b class="h-name"></b><small class="bl"></small>'
       + '<div class="h-skill"><i class="key">H</i><span><u class="abn"></u><em class="abd"></em></span></div>'
       + '<div class="h-skill pas"><i class="key">✦</i><span><u>Passif</u><em class="pad"></em></span></div><span class="h-cta"></span>';
     b.querySelector('.h-rib').textContent = sel ? 'Équipé' : ok ? 'Libre' : 'Verrou';
@@ -602,7 +602,7 @@ function renderHeroes() {
     const w = d.world ? CONFIG.worlds.find((x) => x.id === d.world) : null;
     b.querySelector('.h-cta').innerHTML = sel ? 'Choisi ✓' : ok ? 'Choisir' : d.cost + ' ' + GEM + (w ? ' <small>ou finir ' + w.name + '</small>' : '');
     const cv = b.querySelector('canvas'), c = cv.getContext('2d');
-    drawHero(c, 66, 60, 132, ok ? 5 : 1, -Math.PI / 4, 0.4, 0, 0, d.id);
+    c.scale(2, 2); drawHero(c, 62, 80, 98, ok ? 5 : 1, -Math.PI / 4, 0.4, 0, 0, d.id);
     if (!ok) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(10,12,24,0.55)'; c.fillRect(0, 0, 132, 132); c.globalCompositeOperation = 'source-over'; }
     b.addEventListener('click', () => {
       if (!ok) {
@@ -653,9 +653,10 @@ function renderPrep() {
     if (!heroUnlocked(d.id)) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hpick' + (SAVE.hero === d.id ? ' on' : '');
     b.style.setProperty('--hc', d.color);
-    b.innerHTML = '<canvas width="72" height="72"></canvas><span></span>';
+    b.innerHTML = '<canvas width="144" height="144"></canvas><span></span>';
     b.querySelector('span').textContent = d.name;
-    drawHero(b.querySelector('canvas').getContext('2d'), 36, 33, 72, 5, -Math.PI / 4, 0.4, 0, 0, d.id);
+    const hc = b.querySelector('canvas').getContext('2d'); hc.scale(2, 2);
+    drawHero(hc, 34, 43, 53, 5, -Math.PI / 4, 0.4, 0, 0, d.id);
     b.addEventListener('click', () => { SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderPrep(); });
     hb.appendChild(b);
   }
