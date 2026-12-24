@@ -66,7 +66,7 @@ Object.assign(FIRE2, {
       }
       S.beams.push({ x1: cx, y1: cy, x2: tx + dx * L, y2: ty + dy * L, life: 0.18, max: 0.18, color: cols[k], k: 'arc' });
     });
-    SFX.play('rapide');
+    SFX.play('prisme', cx, cy);
   },
   carillon(t, target, st) {
     const tx = t.x + 0.5, ty = t.y + 0.5;
@@ -76,7 +76,7 @@ Object.assign(FIRE2, {
     }
     S.rings.push({ x: tx, y: ty, r: st.range, life: 0.35, max: 0.35, color: '#ffe08a' });
     S.rings.push({ x: tx, y: ty, r: st.range * 0.6, life: 0.25, max: 0.25, color: '#fff4c0' });
-    SFX.play('ice');
+    SFX.play('cloche', tx, ty);
   },
   ronces(t, target, st, cx, cy) { zoneShot(t, target, st, cx, cy, 'thorn'); },
   chasseur(t, target, st, cx, cy) {
@@ -87,6 +87,6 @@ Object.assign(FIRE2, {
     if (st.marked && !prey.dead) slowEnemy(prey, 0.3, st.marked);
     S.beams.push({ x1: cx, y1: cy, x2: prey.x, y2: prey.y, life: 0.12, max: 0.12, color: '#ffd9a0' });
     burst(prey.x, prey.y, '#ffb86a', 5, 1.8, 0.3); addText(prey.x, prey.y - 0.5, '◎', '#ffd9a0');
-    SFX.play('rapide');
+    SFX.play('chasseur', cx, cy);
   },
 });

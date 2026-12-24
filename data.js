@@ -493,6 +493,13 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24e', date: '24 déc. 2026', tag: 'Audio', title: 'Musique et bruitages entièrement refaits',
+    items: ['15 nouveaux morceaux : chaque monde a sa composition et son orchestre (gigue à la Prairie, oud et duduk au Désert, valse au Glacier, steel-drum à la Plage, orgue au Cimetière…).',
+      'De vrais timbres d\'instruments à la place des sons électroniques.',
+      'Les boss ont leur propre musique, avec chœur, cuivres et timbales. La musique change au rythme des vagues.',
+      '75 bruitages : chaque famille de tours, chaque héros, chaque sort et chaque famille d\'ennemis a le sien.',
+      'Fusions, gemmes et récompenses sonnent toujours juste avec la musique.',
+      'Ambiance sonore discrète dans chaque monde : oiseaux, vent, vagues, grenouilles…'] },
   { id: '2026-12-24d', date: '24 déc. 2026', tag: 'Interface', title: 'Toute l\'interface et les menus refaits',
     items: ['Nouveau logo et menu d\'accueil : une enseigne de bois suspendue, avec le défi, le cadeau du jour et les actualités.',
       'Cadres de bois sculpté à coins dorés, rubans de titre, tentures et parchemins sur tous les écrans.',

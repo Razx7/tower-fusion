@@ -14,3 +14,9 @@ description: Tower Fusion — interface HTML/CSS et ui.js (écrans, HUD, boutiqu
 - API de test : `window.TowerFusion` (fin de ui.js) expose `CONFIG`, `state`, `update(dt)`, `startWave()`, `applyDrop()`, `startRun(i)`, `castSpell()`, `SAVE()`.
 
 Vérifier : `node tools/check.js --shots DOSSIER` puis regarder les captures bureau et mobile.
+
+## Son
+- `instruments.js` (`INSTR.son(nom, midi)`, fiches `FICHES`, percussions `PERCU`) → `partitions.js` (`PARTITIONS`, format expliqué en tête, `mix` = correction en dB par couche) → `bruitages.js` (`BRUITS(k)`, `BRUITS_NIVEAU`, `MORTS`, `SON_HEROS`, `AMBIANCES`) → `audio.js` (moteur, séquenceur, `SFX`).
+- `SFX.play(nom, x, y)` : x, y en cases (facultatif) placent le son à gauche ou à droite. Ambiances de musique : calm, menu, build, battle, risque, boss (boss = morceau à part).
+- Les tirs et les morts d'ennemis sont volontairement très bas (demande de l'utilisateur : −60 %) : ne pas les remonter.
+- Tout son ou morceau modifié : `node tools/audio-test.js` (`--musique-seule`, `--bruitages-seuls`).

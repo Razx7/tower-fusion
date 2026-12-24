@@ -148,21 +148,21 @@ const FIRE2 = {
       S.particles.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4, max: 0.4, color: i % 2 ? '#ffb02e' : '#ff5a1a', size: 0.2, k: 'feu' });
     }
     if (st.cone > 3) S.rings.push({ x: t.x + 0.5, y: t.y + 0.5, r: st.range, life: 0.25, max: 0.25, color: '#ff8a2a' });
-    SFX.play('poison');
+    SFX.play('flamme', cx, cy);
   },
   seisme(t, target, st) {
     const cx = t.x + 0.5, cy = t.y + 0.5;
     for (const e of inRange(t, st)) { hurt(e, st.damage); slowEnemy(e, st.slow, st.slowTime); if (st.stun) freezeEnemy(e, st.stun); }
     S.rings.push({ x: cx, y: cy, r: st.range, life: 0.4, max: 0.4, color: '#c9a070' });
     S.rings.push({ x: cx, y: cy, r: st.range * 0.6, life: 0.3, max: 0.3, color: '#ffffff' });
-    fxPoussiere(cx, cy, st.range * 0.7); S.shake = Math.max(S.shake, 0.06 + t.level * 0.03); SFX.play('boom');
+    fxPoussiere(cx, cy, st.range * 0.7); S.shake = Math.max(S.shake, 0.06 + t.level * 0.03); SFX.play('seisme', cx, cy);
   },
   laser(t, target, st, cx, cy) {
     if (t.lzTarget !== target) { t.lzTarget = target; t.lzN = 0; }
     t.lzN = Math.min(st.rampMax, (t.lzN || 0) + 1);
     hurt(target, st.damage * (1 + st.ramp * t.lzN), { pierce: true });
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.1, max: 0.1, color: t.lzN > st.rampMax * 0.7 ? '#ff8aff' : '#7ff3ff', k: 'laser' });
-    if (t.lzN % 5 === 1) { burst(target.x, target.y, '#7ff3ff', 3, 1.4, 0.2); SFX.play('rapide'); }
+    if (t.lzN % 5 === 1) { burst(target.x, target.y, '#7ff3ff', 3, 1.4, 0.2); SFX.play('laser', cx, cy); }
   },
   eventail(t, target, st, cx, cy) {
     const list = inRange(t, st).sort((a, b) => b.prog - a.prog).slice(0, st.hits);
@@ -171,7 +171,7 @@ const FIRE2 = {
       S.beams.push({ x1: cx, y1: cy, x2: e.x, y2: e.y, life: 0.2, max: 0.2, color: '#e0d0ff', k: 'shuriken' });
       burst(e.x, e.y, '#c9a8ff', 4, 1.6, 0.25);
     }
-    SFX.play('rapide');
+    SFX.play('eventail', cx, cy);
   },
   gravite(t, target, st) {
     const cx = t.x + 0.5, cy = t.y + 0.5;
@@ -186,14 +186,14 @@ const FIRE2 = {
     }
     S.rings.push({ x: cx, y: cy, r: st.range, life: 0.45, max: 0.45, color: '#8a5aff' });
     S.rings.push({ x: cx, y: cy, r: st.range * 0.5, life: 0.3, max: 0.3, color: '#d0b0ff' });
-    SFX.play('spell');
+    SFX.play('gravite', cx, cy);
   },
   filet(t, target, st, cx, cy) {
     const list = st.netR ? S.enemies.filter((e) => !e.dead && dist2(target.x, target.y, e.x, e.y) <= st.netR * st.netR) : [target];
     for (const e of list) { hurt(e, st.damage); freezeEnemy(e, st.freeze); burst(e.x, e.y, '#d8f0b0', 4, 1.4, 0.3); }
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.26, max: 0.26, color: '#cfe8a0', k: 'filet' });
     S.rings.push({ x: target.x, y: target.y, r: st.netR || 0.5, life: 0.35, max: 0.35, color: '#b8e07a' });
-    SFX.play('ice');
+    SFX.play('filet', cx, cy);
   },
   grele(t, target, st) {
     const pool = inRange(t, st);
@@ -204,7 +204,7 @@ const FIRE2 = {
       S.beams.push({ x1: e.x + 0.15, y1: e.y - 1.4, x2: e.x, y2: e.y, life: 0.2, max: 0.2, color: '#e8f8ff', k: 'grele' });
       burst(e.x, e.y, '#d8f4ff', 3, 1.4, 0.25);
     }
-    SFX.play('ice');
+    SFX.play('grele', target.x, target.y);
   },
   geyser(t, target, st, cx, cy) { zoneShot(t, target, st, cx, cy, 'lava'); },
   goudron(t, target, st, cx, cy) { zoneShot(t, target, st, cx, cy, 'tar'); },
@@ -219,7 +219,7 @@ function zoneShot(t, target, st, cx, cy, kind) {
   if (S.zones.length > 60) S.zones.shift();
   S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.24, max: 0.24, color: kind === 'lava' ? '#ff9a3a' : kind === 'thorn' ? '#6ad04a' : '#8a84b0', k: 'jet' });
   burst(target.x, target.y, kind === 'lava' ? '#ff6a2a' : '#4a4660', 8, 2, 0.4);
-  SFX.play(kind === 'lava' ? 'boom' : 'poison');
+  SFX.play(kind === 'lava' ? 'lave' : kind === 'thorn' ? 'ronces' : 'goudron', target.x, target.y);
 }
 
 // Soutien et économie : appelé à la place du tir
@@ -232,7 +232,7 @@ function towerSupport(t, st, dt) {
       if (!S.demo) {
         const g = Math.round(st.income * (1 + mod('loot')) * (1 + mod('mine.income')));
         S.gold += g; S.score += 0;
-        addText(t.x + 0.5, t.y, '+' + g, '#ffcb3d'); burst(t.x + 0.5, t.y + 0.4, '#ffd24a', 6, 1.6, 0.4); SFX.play('coin');
+        addText(t.x + 0.5, t.y, '+' + g, '#ffcb3d'); burst(t.x + 0.5, t.y + 0.4, '#ffd24a', 6, 1.6, 0.4); SFX.play('coin', t.x, t.y);
       }
     }
   }

@@ -363,7 +363,7 @@ let currentScreen = 'menu';
 function show(name) {
   const prev = currentScreen;
   currentScreen = name;
-  if (prev && prev !== name && name !== 'end') SFX.play(name === 'menu' ? 'close' : 'open');
+  if (prev && prev !== name && name !== 'end') SFX.play(name === 'menu' ? 'close' : name === 'recipes' || name === 'news' ? 'page' : 'open');
   SFX.duck(name === 'pause' ? 600 : 0, name === 'pause' ? 0.35 : 1);
   for (const id of SCREEN_IDS) $('screen-' + id).hidden = id !== name;
   document.querySelectorAll('.gem-count').forEach((el) => { el.textContent = SAVE.gems; });
@@ -628,7 +628,7 @@ function renderHeroes() {
         if (buyHero(d.id)) { SFX.play('unlock'); toast(d.name + ' débloqué !', 'gem'); }
         else { SFX.play('error'); toast('Il te faut ' + d.cost + ' gemmes (ou finis ' + (w ? w.name : 'plus de mondes') + ')', 'warn'); return; }
       }
-      SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderHeroes();
+      SAVE.hero = d.id; saveSoon(); SFX.play('choix'); renderHeroes();
     });
     g.appendChild(b);
   });
@@ -676,7 +676,7 @@ function renderPrep() {
     b.querySelector('span').textContent = d.name;
     const hc = b.querySelector('canvas').getContext('2d'); hc.scale(2, 2);
     drawHero(hc, 34, 43, 53, 5, -Math.PI / 4, 0.4, 0, 0, d.id);
-    b.addEventListener('click', () => { SAVE.hero = d.id; saveSoon(); SFX.play('click'); renderPrep(); });
+    b.addEventListener('click', () => { SAVE.hero = d.id; saveSoon(); SFX.play('choix'); renderPrep(); });
     hb.appendChild(b);
   }
   const db = $('prep-deck'); db.innerHTML = '';
@@ -695,7 +695,7 @@ function renderPrep() {
       const d = getDeck();
       if (on) { if (d.length <= 1) { toast('Garde au moins une tour', 'warn'); return; } SAVE.deck = d.filter((t) => t !== type); }
       else { if (d.length >= DECK_MAX) { SFX.play('error'); toast('Deck plein : ' + DECK_MAX + ' tours maximum', 'warn'); return; } SAVE.deck = d.concat(type); }
-      saveSoon(); SFX.play('click'); renderPrep();
+      saveSoon(); SFX.play(on ? 'retire' : 'choix'); renderPrep();
     });
     db.appendChild(b);
   }
@@ -733,7 +733,7 @@ function buyButton(cost, disabled, onClick, label) {
   b.addEventListener('click', () => { if (!b.disabled) onClick(); });
   return b;
 }
-function shopBuy(cost, id, fn) { addGems(-cost); fn(); shopFlash = id; SFX.play('coin'); renderShop(); refreshMenu(); }
+function shopBuy(cost, id, fn) { addGems(-cost); fn(); shopFlash = id; SFX.play('achat'); renderShop(); refreshMenu(); }
 
 // Achats possibles par onglet (pastille sur l'onglet) et meilleure cible à viser (conseil du marchand)
 function shopStats() {
@@ -926,7 +926,7 @@ function openChestUi(box) {
   const cb = box.querySelector('.chest-box'), out = box.querySelector('#chest-res');
   out.textContent = '…'; out.className = 'chest-res';
   cb.classList.remove('shake'); void cb.offsetWidth; cb.classList.add('shake');
-  SFX.play('spell');
+  SFX.play('coffre');
   document.querySelectorAll('#screen-shop button').forEach((b) => { b.disabled = true; });
   setTimeout(() => {
     out.textContent = res.text; out.className = 'chest-res big';
@@ -1031,7 +1031,7 @@ function renderRecipes() {
     if (seen) r.appendChild(recOrb(id, 40, 4, 'res')); else r.insertAdjacentHTML('beforeend', '<div class="gr-orb res q">?</div>');
     r.insertAdjacentHTML('beforeend', '<span></span>');
     r.querySelector('span').textContent = seen ? h.name : (rdy ? 'À tenter !' : '???');
-    r.addEventListener('click', () => { recSel = id; recStar = 0; SFX.play('click'); renderRecipes(); });
+    r.addEventListener('click', () => { recSel = id; recStar = 0; SFX.play('page'); renderRecipes(); });
     idx.appendChild(r);
   }
   book.appendChild(renderRecipePage(recSel));
@@ -1228,7 +1228,7 @@ function onCanvasDown(e) {
     const key = tx + ',' + ty, c = breakCost();
     if (S.breakAsk === key) {
       const r = breakBlock(tx, ty); S.breakAsk = null;
-      if (r.ok) { SFX.play('coin'); toast('Obstacle cassé (−' + r.cost + ' or) : la case est libre', 'merge'); updateHud(); refreshShop(); }
+      if (r.ok) { SFX.play('casse', tx, ty); toast('Obstacle cassé (−' + r.cost + ' or) : la case est libre', 'merge'); updateHud(); refreshShop(); }
       else { SFX.play('error'); toast(r.reason || 'Impossible', 'warn'); }
     } else { S.breakAsk = key; toast('Casser cet obstacle ? Touche-le encore (' + c + ' or)', 'warn'); }
     return;
@@ -1421,7 +1421,7 @@ function init() {
   $('btn-wave').addEventListener('click', () => { SFX.play('click'); requestWave(); });
   $('btn-risk-no').addEventListener('click', () => { SFX.play('click'); chooseWave(false); });
   $('btn-risk-yes').addEventListener('click', () => { SFX.play('click'); chooseWave(true); });
-  $('btn-prep-go').addEventListener('click', () => { SFX.play('click'); startRun(prepWorld, null, false, prepTier); });
+  $('btn-prep-go').addEventListener('click', () => { SFX.play('depart'); startRun(prepWorld, null, false, prepTier); });
   $('btn-risk-cancel').addEventListener('click', () => { SFX.play('click'); S.paused = false; hideScreens(); updateHud(); });
   $('btn-speed').addEventListener('click', () => { if (!S) return; S.speed = S.speed >= 5 ? 1 : S.speed + 1; SFX.play('click'); updateHud(); });
   $('btn-auto').addEventListener('click', () => { if (!S) return; S.auto = !S.auto; S.autoTimer = Math.min(S.autoTimer, 1); SFX.play('click'); updateHud(); });

@@ -199,7 +199,7 @@ function startWave(risky) {
   }
   S.spawnQueue.sort((a, b) => a.time - b.time);
   const boss = groups.some((g) => CONFIG.enemies[g.type].boss);
-  if (!S.demo) SFX.mood(boss || S.risk ? 'boss' : 'battle');
+  if (!S.demo) SFX.mood(boss ? 'boss' : S.risk ? 'risque' : 'battle');
   if (boss) { toast('Attention : un boss approche !', 'warn'); SFX.play('boss'); S.shake = 0.5; }
   else if (S.risk) { toast('Vague RISQUÉE ' + S.wave + ' !', 'warn'); SFX.play('boss'); }
   else { toast('Vague ' + S.wave); SFX.play('wave'); }
@@ -568,7 +568,7 @@ function update(dt) {
       for (const e of S.enemies) if (!e.dead && dist2(m.x, m.y, e.x, e.y) <= m.r * m.r) hurt(e, 450, { pierce: true });
       burst(m.x, m.y, '#ffb347', 30, 5, 0.7); fxExplosion(m.x, m.y, m.r, '#ff5a1a'); fxExplosion(m.x, m.y, m.r * 0.6, '#ffb03a'); fxMarque(m.x, m.y, m.r, 'fissure', 6);
       S.rings.push({ x: m.x, y: m.y, r: m.r, life: 0.5, max: 0.5, color: '#ffcf7a' });
-      S.shake = Math.max(S.shake, 0.6); SFX.play('boom');
+      S.shake = Math.max(S.shake, 0.6); SFX.play('impactMeteore', m.x, m.y);
     }
   }
 
@@ -656,7 +656,7 @@ function fire(t, target, st) {
   if (type === 'foudre') return fireLightning(t, target, st, cx, cy, st.stunTime ? (e) => freezeEnemy(e, st.stunTime) : undefined);   // niveau 5 : paralyse chaque ennemi touché
   if (type === 'sniper') return fireSniper(t, target, st, cx, cy);
   S.projectiles.push({ kind: type, level: t.level, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: PROJ_SPEED[type], st, age: 0, trail: [] });
-  SFX.play(type === 'rapide' ? 'rapide' : type === 'explosive' ? 'boom' : type === 'poison' ? 'poison' : 'ice');
+  SFX.play(type === 'rapide' ? 'rapide' : type === 'explosive' ? 'mortier' : type === 'poison' ? 'poison' : 'ice', cx, cy);
   if (type === 'explosive') burst(cx, cy, '#999', 4, 1, 0.4);
   if (st.salvo && (t.shots = (t.shots || 0) + 1) % st.salvo === 0) gatlingSalvo(t, target, st, cx, cy);
 }
@@ -692,7 +692,7 @@ function fireLightning(t, target, st, cx, cy, onHit, color) {
   color = color || '#d9c2ff';
   S.bolts.push({ pts, life: 0.22, max: 0.22, color, w: 3 + t.level * 0.6 });
   for (const e of hitSet) burst(e.x, e.y, color, 4, 1.6, 0.25);
-  SFX.play('zap');
+  SFX.play('zap', cx, cy);
 }
 
 // Poison : garde le plus fort des deux
@@ -724,7 +724,7 @@ function fireHybrid(t, target, st, cx, cy) {
     fireLightning(t, target, st, cx, cy, (e) => { poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread; }, '#c8ff7a');
   } else if (shoot === 'plague') {
     S.projectiles.push({ kind: 'plague', level: 4, x: cx, y: cy, tx: target.x, ty: target.y, target, speed: 6.5, st, age: 0, trail: [] });
-    SFX.play('boom');
+    SFX.play('mortier', cx, cy);
   } else if (shoot === 'rail') {
     const dx = Math.cos(t.angle), dy = Math.sin(t.angle), ox = t.x + 0.5, oy = t.y + 0.5;
     const crit = Math.random() < st.crit, dmg = st.damage * (crit ? 2.5 : 1);
@@ -743,7 +743,7 @@ function fireHybrid(t, target, st, cx, cy) {
     }
     if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
     S.shake = Math.max(S.shake, 0.1);
-    SFX.play('snipe');
+    SFX.play('snipe', cx, cy);
   }
 }
 
@@ -764,7 +764,7 @@ function fireSniper(t, target, st, cx, cy) {
   if (crit) addText(target.x, target.y - 0.3, 'CRITIQUE', '#ff7a4a');
   burst(target.x, target.y, '#ffe9a0', 6, 2, 0.3);
   burst(cx, cy, '#fff2c0', 4, 1.2, 0.2);
-  SFX.play('snipe');
+  SFX.play('snipe', cx, cy);
   if (crit) S.shake = Math.max(S.shake, 0.12);
 }
 
@@ -776,14 +776,14 @@ function hit(p) {
   } else if (p.kind === 'explosive') {
     const r2 = st.splash * st.splash;
     for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) hurt(e, st.damage);
-    burst(p.x, p.y, '#ffb347', 8, 3.5, 0.45); fxExplosion(p.x, p.y, st.splash);
+    burst(p.x, p.y, '#ffb347', 8, 3.5, 0.45); fxExplosion(p.x, p.y, st.splash); SFX.play('boom', p.x, p.y);
     S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.3, max: 0.3, color: '#ffcf7a' });
     S.shake = Math.max(S.shake, 0.05 + p.level * 0.03);
     if (st.aftershock) {                        // niveau 5 : seconde déflagration au même endroit
       const px = p.x, py = p.y;
       S.delayed.push({ t: 0.6, fn: () => {
         for (const e of S.enemies) if (!e.dead && dist2(px, py, e.x, e.y) <= r2) hurt(e, st.damage * st.aftershock);
-        fxExplosion(px, py, st.splash); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom');
+        fxExplosion(px, py, st.splash); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom', px, py);
       } });
     }
   } else if (p.kind === 'ralentissante') {
@@ -850,7 +850,7 @@ function kill(e) {
   else { const ge = Object.assign({}, e, { hitFlash: 0.08, lumKey: e }); const L = boss ? 0.8 : 0.4; S.ghosts.push({ x: e.x, y: e.y, e: ge, life: L, max: L }); }
   burst(e.x, e.y, enemyColor(e.type), boss ? 40 : 4, boss ? 5 : 2.5, boss ? 0.9 : 0.5); fxMort(e, enemyColor(e.type), boss);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
-  SFX.play('pop');
+  SFX.play(boss ? 'mortBoss' : MORTS[e.type] || 'pop', e.x, e.y);
   if (e.spread && e.poisonUntil > S.time) {       // niveau 5 : le poison se propage à la mort
     for (const o of S.enemies) if (!o.dead && o !== e && dist2(e.x, e.y, o.x, o.y) <= e.spread * e.spread) { poison(o, e.poisonDps, 4); o.spread = e.spread * 0.8; }
     S.rings.push({ x: e.x, y: e.y, r: e.spread, life: 0.4, max: 0.4, color: '#8be85e' });
@@ -1106,7 +1106,7 @@ function pickCard(id) {
   if (c.instant && c.instant.lives) S.lives += c.instant.lives;
   recomputeMods();
   const fresh = activeSynergies(S.cards).filter((s) => !before.includes(s.tag + s.tier.n));
-  SFX.play(c.rarity === 'epique' ? 'merge4' : 'merge');
+  SFX.play(c.rarity === 'epique' ? 'merge4' : 'achat');
   toast('Bonus : ' + c.name, 'merge');
   fresh.forEach((s, i) => setTimeout(() => toast('COMBO ' + CONFIG.tags[s.tag].name + ' ! ' + s.tier.desc, 'gem'), 1400 + i * 1900));
   updateHud(); refreshShop();
@@ -1182,7 +1182,7 @@ function updateHero(h, dt) {
         from = nx; n++;
       }
     }
-    SFX.play('rapide');
+    SFX.play(SON_HEROS[h.id] || 'epee', cx, cy);
   }
 }
 function castHero() {
@@ -1213,7 +1213,7 @@ function castHero() {
     S.rings.push({ x: cx, y: cy, r: st.abRadius * 0.6, life: 0.45, max: 0.45, color: '#ffffff' });
   }
   burst(cx, cy, col, 30, 4, 0.7);
-  S.shake = Math.max(S.shake, 0.3); SFX.play('boom'); SFX.play('spell');
+  S.shake = Math.max(S.shake, 0.3); SFX.play('pouvoir');
   updateHud(); refreshSpells();
   return true;
 }
@@ -1227,7 +1227,7 @@ function sellTower(t) {
   S.towers = S.towers.filter((o) => o !== t);
   addText(t.x + 0.5, t.y + 0.5, '+' + value, '#ffcb3d');
   burst(t.x + 0.5, t.y + 0.5, '#9aa6bf', 10, 2, 0.4);
-  SFX.play('coin');
+  SFX.play('vente');
   hideInfo(); updateHud(); refreshShop();
 }
 
@@ -1254,7 +1254,7 @@ function castSpell(id, x, y) {
     burst(c.x, c.y, '#7affb0', 20, 2.5, 0.8);
   }
   SAVE.spells[id]--; S.cd[id] = sp.cd; saveSoon();
-  SFX.play('spell');
+  SFX.play({ meteor: 'meteore', freeze: 'gel', goldrain: 'pluieor', heal: 'soin' }[id] || 'spell');
   updateHud(); refreshSpells();
   return true;
 }

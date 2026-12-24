@@ -129,7 +129,7 @@ const FIRE2H = {
     hurt(target, st.damage);
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.08, max: 0.08, color: '#ffe0a0' });
     burst(target.x, target.y, '#ffd890', 2, 1.4, 0.2);
-    if ((t.shots = (t.shots || 0) + 1) % 4 === 0) SFX.play('rapide');
+    if ((t.shots = (t.shots || 0) + 1) % 4 === 0) SFX.play('canon', cx, cy);
   },
   bounty(t, target, st, cx, cy) {
     fireSniper(t, target, st, cx, cy);
@@ -157,14 +157,14 @@ const FIRE2H = {
     slowEnemy(target, Math.min(0.92, st.slow * (0.5 + t.lzN / st.rampMax)), st.slowTime);
     if (st.freezeMax && t.lzN >= st.rampMax && t.lzN % 10 === 0) freezeEnemy(target, st.freezeMax);
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.1, max: 0.1, color: '#aef4ff', k: 'laser' });
-    if (t.lzN % 6 === 1) { burst(target.x, target.y, '#bff7ff', 3, 1.4, 0.25); SFX.play('ice'); }
+    if (t.lzN % 6 === 1) { burst(target.x, target.y, '#bff7ff', 3, 1.4, 0.25); SFX.play('laser', cx, cy); }
   },
   serpent(t, target, st, cx, cy) {
     for (const e of inRange(t, st).sort((a, b) => b.prog - a.prog).slice(0, st.hits)) {
       hurt(e, st.damage); poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread;
       S.beams.push({ x1: cx, y1: cy, x2: e.x, y2: e.y, life: 0.2, max: 0.2, color: '#a8f06a', k: 'croc' }); burst(e.x, e.y, '#8be85e', 4, 1.6, 0.3);
     }
-    SFX.play('poison');
+    SFX.play('crocs', cx, cy);
   },
   zero(t, target, st) {
     FIRE2.gravite(t, target, st);
@@ -174,7 +174,7 @@ const FIRE2H = {
     for (const e of nearTarget(target.x, target.y, st.netR)) { hurt(e, st.damage); freezeEnemy(e, st.freeze); poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread; burst(e.x, e.y, '#c8a0ff', 4, 1.4, 0.3); }
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.26, max: 0.26, color: '#d8c0ff', k: 'filet' });
     S.rings.push({ x: target.x, y: target.y, r: st.netR, life: 0.4, max: 0.4, color: '#b890f0' });
-    SFX.play('ice');
+    SFX.play('filet', cx, cy);
   },
   cumulo(t, target, st) {
     const pool = inRange(t, st);
@@ -186,7 +186,7 @@ const FIRE2H = {
       if (nx) hurt(nx, st.damage * 0.6);
       burst(e.x, e.y, '#d0e0ff', 4, 1.6, 0.25);
     }
-    SFX.play('zap');
+    SFX.play('zap', target.x, target.y);
   },
   blizzard(t, target, st) {
     const pool = inRange(t, st);
@@ -196,7 +196,7 @@ const FIRE2H = {
       if (Math.random() < st.freezeChance) freezeEnemy(e, 1);
       S.beams.push({ x1: e.x - 0.2, y1: e.y - 1.5, x2: e.x, y2: e.y, life: 0.22, max: 0.22, color: '#f0fbff', k: 'grele' }); burst(e.x, e.y, '#d8f4ff', 3, 1.4, 0.25);
     }
-    SFX.play('ice');
+    SFX.play('grele', target.x, target.y);
   },
   volcano(t, target, st, cx, cy) {
     zoneShot(t, target, st, cx, cy, 'lava');

@@ -66,7 +66,7 @@ Object.assign(FIRE2H, {
   symphonie(t, target, st, cx, cy) {
     for (const { list, k } of beamLines(t, target, st, cx, cy)) for (const e of list) { hurt(e, st.damage * (k ? 0.6 : 1)); burst(e.x, e.y, '#ffb0f0', 3, 1.4, 0.25); }
     for (const e of ringPulse(t, st, 0.65)) { hurt(e, st.damage * st.pulse); slowEnemy(e, st.slow, st.slowTime); if (st.stunTime && !e.dead) freezeEnemy(e, st.stunTime); }
-    SFX.play('rapide');
+    SFX.play('prisme', cx, cy);
   },
   rodeur(t, target, st, cx, cy) {
     let prey = target, best = -1;
@@ -80,7 +80,7 @@ Object.assign(FIRE2H, {
       hurt(e, st.damage); slowEnemy(e, st.slow, st.slowTime); burst(e.x, e.y, '#bff4ff', 3, 1.4, 0.25);
       if (st.freezeChance && !e.dead && Math.random() < st.freezeChance) freezeEnemy(e, 1.2);
     }
-    SFX.play('ice');
+    SFX.play('prisme', cx, cy);
   },
   tocsin(t, target, st, cx, cy) {
     const hit = nearTarget(target.x, target.y, st.splash);
@@ -89,7 +89,7 @@ Object.assign(FIRE2H, {
     S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.1, max: 0.1, color: '#ffd0a0' });
     fxExplosion(target.x, target.y, st.splash, '#ff9a3a');
     for (const e of ringPulse(t, st, 0.6)) hurt(e, st.damage * st.pulse);
-    SFX.play('boom');
+    SFX.play('cloche', cx, cy);
   },
   mancenillier(t, target, st, cx, cy) {
     zoneShot(t, target, st, cx, cy, 'thorn');
