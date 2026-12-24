@@ -1,10 +1,7 @@
 'use strict';
 /* =====================================================================
    AMBIANCE — une âme pour chaque monde.
-   Couche ajoutée AUX scènes existantes (sans les réécrire) :
-   - fond (mis en cache) : détails de sol et lumière propres au monde ;
-   - éclairage : étalonnage chaud / froid par-dessus ;
-   - animation : vie qui passe (papillons, aurores, bulles de lave, lucioles, étoiles filantes…).
+   Animations ajoutées à celles de mondes.js : vie qui passe (papillons, aurores, bulles de lave, lucioles, étoiles filantes…).
    Les animations sont coupées avec « Effets réduits ».
    ===================================================================== */
 const AMBI = { key: '', pts: [] };
@@ -16,32 +13,7 @@ function ambPts() {
 const ambBlob = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.283); c.fill(); };
 function ambGlow(c, x, y, rad, rgb, a) { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
 function ambBird(c, x, y, s, fl, col) { c.strokeStyle = col; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - s, y - fl); c.quadraticCurveTo(x - s * 0.4, y - s * 0.5 + fl, x, y); c.quadraticCurveTo(x + s * 0.4, y - s * 0.5 + fl, x + s, y - fl); c.stroke(); }
-function ambCrack(c, r, n, col, w, step) { for (let i = 0; i < n; i++) { let x = r() * W, y = r() * H; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * step; y += (r() - 0.5) * step; c.lineTo(x, y); } c.stroke(); } }
 
-/* ---------- Fond (statique, mis en cache) ---------- */
-const AMBI_GROUND = {
-  grass(c, r) { ambGlow(c, W * 0.1, H * 0.05, W * 0.6, '255,240,170', 0.28); for (let i = 0; i < 6; i++) ambBlob(c, r() * W, r() * H, 60 + r() * 80, 30 + r() * 40, 'rgba(30,90,30,0.07)'); },
-  sand(c, r) { c.lineWidth = 2; for (let i = 0; i < 18; i++) { const x = r() * W, y = r() * H, w = 60 + r() * 120; c.strokeStyle = 'rgba(150,100,40,0.2)'; c.beginPath(); c.ellipse(x, y, w, w * 0.18, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); c.strokeStyle = 'rgba(255,240,200,0.22)'; c.beginPath(); c.ellipse(x, y - 4, w, w * 0.18, 0, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } ambGlow(c, W * 0.85, H * 0.1, W * 0.5, '255,230,150', 0.3); },
-  ice(c, r) { ambCrack(c, r, 9, 'rgba(120,180,230,0.35)', 2, 80); ambCrack(c, r, 9, 'rgba(255,255,255,0.45)', 1, 80); for (let i = 0; i < 8; i++) ambBlob(c, r() * W, r() * H, 40 + r() * 70, 14 + r() * 20, 'rgba(255,255,255,0.35)'); ambGlow(c, W * 0.5, H * 0.1, W * 0.6, '170,230,255', 0.22); },
-  lava(c, r) { c.save(); c.shadowColor = '#ff6a1a'; c.shadowBlur = 14; ambCrack(c, r, 10, 'rgba(255,110,30,0.65)', 3.2, 90); c.shadowBlur = 0; ambCrack(c, r, 10, 'rgba(255,220,120,0.55)', 1.2, 90); c.restore(); for (let i = 0; i < 7; i++) ambBlob(c, r() * W, r() * H, 40 + r() * 60, 20 + r() * 25, 'rgba(0,0,0,0.18)'); },
-  jungle(c, r) { for (let i = 0; i < 12; i++) ambBlob(c, r() * W, r() * H, 50 + r() * 80, 30 + r() * 40, 'rgba(5,40,15,0.2)'); for (let i = 0; i < 60; i++) { c.save(); c.translate(r() * W, r() * H); c.rotate(r() * 6); c.fillStyle = ['rgba(120,180,60,0.4)', 'rgba(200,170,60,0.35)', 'rgba(70,130,50,0.4)'][i % 3]; c.beginPath(); c.ellipse(0, 0, 7, 3, 0, 0, 6.283); c.fill(); c.restore(); } },
-  beach(c, r) { for (let i = 0; i < 8; i++) ambBlob(c, r() * W, r() * H, 60 + r() * 90, 20 + r() * 30, 'rgba(150,110,50,0.11)'); for (let i = 0; i < 26; i++) { c.save(); c.translate(r() * W, r() * H); c.rotate(r() * 6); c.fillStyle = ['#ffd0c0', '#fff0e0', '#ffb8a0'][i % 3]; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 4, 0, Math.PI); c.fill(); c.restore(); } ambGlow(c, W * 0.9, H * 0.05, W * 0.6, '255,235,160', 0.3); },
-  circus(c, r) { c.strokeStyle = 'rgba(255,220,120,0.14)'; c.lineWidth = 6; c.beginPath(); c.ellipse(W / 2, H / 2, W * 0.42, H * 0.4, 0, 0, 6.283); c.stroke(); for (let i = 0; i < 14; i++) ambBlob(c, r() * W, r() * H, 20 + r() * 40, 8 + r() * 14, 'rgba(255,230,170,0.1)'); },
-  swamp(c, r) { for (let i = 0; i < 12; i++) ambBlob(c, r() * W, r() * H, 40 + r() * 70, 14 + r() * 22, 'rgba(110,140,50,0.2)'); for (let i = 0; i < 40; i++) { const x = r() * W, y = r() * H; c.strokeStyle = 'rgba(40,70,25,0.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 4, y - 12 - r() * 8); c.stroke(); c.fillStyle = '#5a3a20'; c.fillRect(x - 1.5, y - 20 - r() * 4, 3, 7); } },
-  savanna(c, r) { for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H; c.strokeStyle = ['rgba(150,110,40,0.55)', 'rgba(210,170,70,0.6)', 'rgba(110,130,50,0.5)'][i % 3]; c.lineWidth = 1.4; c.beginPath(); for (const d of [-3, 0, 3]) { c.moveTo(x, y); c.lineTo(x + d, y - 7 - r() * 4); } c.stroke(); } ambGlow(c, W * 0.9, H * 0.08, W * 0.7, '255,200,100', 0.28); },
-  void(c, r) { for (let i = 0; i < 5; i++) { const x = r() * W, y = r() * H; ambGlow(c, x, y, 120 + r() * 120, ['150,80,255', '60,120,255', '255,90,200'][i % 3], 0.16); } for (let i = 0; i < 80; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.2 + r() * 0.5) + ')'; circle(c, r() * W, r() * H, 0.6 + r() * 1.2); c.fill(); } },
-  sky(c, r) { ambGlow(c, W * 0.1, 0, W * 0.8, '255,240,190', 0.3); },
-  crypt(c, r) { for (let i = 0; i < 10; i++) ambBlob(c, r() * W, r() * H, 50 + r() * 70, 22 + r() * 30, 'rgba(0,0,10,0.22)'); },
-  crystal(c, r) { for (let i = 0; i < 6; i++) ambGlow(c, r() * W, r() * H, 90 + r() * 90, ['100,200,255', '190,110,255', '110,255,200'][i % 3], 0.12); },
-};
-/* ---------- Étalonnage (par-dessus la scène) ---------- */
-const AMBI_GRADE = {
-  grass: ['rgba(255,235,160,0.10)', 'rgba(20,50,90,0.10)'], sand: ['rgba(255,200,110,0.14)', 'rgba(110,50,10,0.14)'],
-  ice: ['rgba(200,235,255,0.12)', 'rgba(20,60,120,0.12)'], lava: ['rgba(255,90,30,0.10)', 'rgba(20,0,0,0.30)'],
-  jungle: ['rgba(255,240,150,0.08)', 'rgba(0,30,10,0.26)'], beach: ['rgba(255,230,160,0.12)', 'rgba(20,100,150,0.08)'],
-  circus: ['rgba(255,170,220,0.08)', 'rgba(30,0,60,0.22)'], swamp: ['rgba(180,220,90,0.06)', 'rgba(0,20,10,0.30)'],
-  savanna: ['rgba(255,190,90,0.14)', 'rgba(90,30,0,0.14)'], void: ['rgba(160,100,255,0.08)', 'rgba(0,0,20,0.25)'],
-};
 /* ---------- Animation ---------- */
 const AMBI_HIGH = {
   grass(t, dt) {
@@ -118,13 +90,8 @@ const AMBI_HIGH = {
   },
 };
 
-// Branchement : on enveloppe les scènes existantes (aucune n'est réécrite)
-for (const th of Object.keys(SCENES)) {
-  const sc = SCENES[th], g0 = sc.ground, l0 = sc.light, h0 = sc.high;
-  if (AMBI_GROUND[th]) sc.ground = function (c, r) { g0.call(sc, c, r); AMBI_GROUND[th](c, rng(WORLD.seed * 71 + 3)); };
-  if (AMBI_GRADE[th]) sc.light = function (c) {
-    l0.call(sc, c); const [hi, lo] = AMBI_GRADE[th];
-    const g = c.createLinearGradient(0, 0, W * 0.6, H); g.addColorStop(0, hi); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, lo); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  };
-  if (AMBI_HIGH[th]) sc.high = function (time, dt) { if (h0) h0.call(sc, time, dt); if (!FX.reduced) { ctx.save(); AMBI_HIGH[th](time, dt); ctx.restore(); } };
+// Branchement : l'animation s'ajoute à celle de la scène (mondes.js)
+for (const th of Object.keys(AMBI_HIGH)) {
+  const sc = SCENES[th], h0 = sc.high;
+  sc.high = function (time, dt) { if (h0) h0.call(sc, time, dt); if (!FX.reduced) { ctx.save(); AMBI_HIGH[th](time, dt); ctx.restore(); } };
 }

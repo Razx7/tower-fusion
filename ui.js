@@ -534,22 +534,39 @@ function refreshSoundLabels() { $('btn-sound3').textContent = 'Réglages audio';
 const THUMBS = [];
 function makeThumb(i) {
   if (THUMBS[i]) return THUMBS[i];
-  const prevRot = ROT, prevIdx = WORLD_IDX, prevL = { cols: COLS, rows: ROWS };
-  ROT = false; applyLayout({ cols: BASE_COLS, rows: BASE_ROWS });   // les vignettes montrent la carte de base
-  setWorld(i); buildBackground();
+  // la carte en cours est mise de côté puis remise telle quelle (sans la redessiner)
+  const prev = { rot: ROT, idx: WORLD_IDX, L: { cols: COLS, rows: ROWS }, bg: bgCanvas, scene: SCENE, prairie: PRAIRIE, dec: DEC, amb: AMB, stage: $('stage').style.background };
+  bgCanvas = null; ROT = false; applyLayout({ cols: BASE_COLS, rows: BASE_ROWS });   // les vignettes montrent la carte de base
   const cv = document.createElement('canvas');
   cv.width = 360; cv.height = 288;
-  const c = cv.getContext('2d');
-  c.drawImage(bgCanvas, 0, 0, cv.width, cv.height);
-  drawCastleThumb(c, i);
-  ROT = prevRot; applyLayout(prevL); setWorld(prevIdx); buildBackground();
+  try {
+    setWorld(i); buildBackground();
+    const c = cv.getContext('2d');
+    c.drawImage(bgCanvas, 0, 0, cv.width, cv.height);
+    drawCastleThumb(c, i);
+  } finally {
+    if (bgCanvas) bgCanvas.width = 0;
+    ROT = prev.rot; applyLayout(prev.L); setWorld(prev.idx);
+    bgCanvas = prev.bg; SCENE = prev.scene; PRAIRIE = prev.prairie; DEC = prev.dec; AMB = prev.amb; $('stage').style.background = prev.stage;
+  }
   THUMBS[i] = cv;
   return cv;
+}
+// Vignettes dessinées une par une, entre deux images : l'écran s'ouvre tout de suite
+const THUMB_QUEUE = [];
+function queueThumb(cv, i) {
+  if (THUMBS[i]) { cv.getContext('2d').drawImage(THUMBS[i], 0, 0); return; }
+  THUMB_QUEUE.push([cv, i]);
+  if (THUMB_QUEUE.length === 1) setTimeout(function next() {
+    const [c, k] = THUMB_QUEUE[0];
+    if (c.isConnected) c.getContext('2d').drawImage(makeThumb(k), 0, 0);
+    THUMB_QUEUE.shift(); if (THUMB_QUEUE.length) setTimeout(next, 12);
+  }, 30);
 }
 function drawCastleThumb(c, i) {
   const k = 360 / W, e = PATH_PTS[PATH_PTS.length - 1];
   c.save(); c.scale(k, k);
-  drawCastle(c, 0);
+  drawObstacles(c, 0); drawCastle(c, 0);
   c.restore();
   void e; void i;
 }
@@ -562,7 +579,7 @@ function renderWorlds() {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'world' + (locked ? ' locked' : '') + (rec.stars >= 3 ? ' perfect' : '');
     const cv = document.createElement('canvas'); cv.width = 360; cv.height = 288;
-    cv.getContext('2d').drawImage(makeThumb(i), 0, 0);
+    queueThumb(cv, i);
     b.appendChild(cv);
     const body = document.createElement('div'); body.className = 'w-body';
     const stars = w.waves === Infinity ? '' : '<span class="w-stars">' + [1, 2, 3].map((n) => '<i class="' + (rec.stars >= n ? 'on' : '') + '"></i>').join('') + '</span>';

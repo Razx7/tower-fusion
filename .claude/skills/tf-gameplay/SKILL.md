@@ -22,7 +22,7 @@ Repérer d'abord avec `tools/map.sh data.js game.js` ou `tools/map.sh -g SYMBOLE
 - **Tour** : stats dans `CONFIG.towers` (4 niveaux) ; tir dans `fire()` / `hit()` ; tête dans `TOWER_HEADS` (models.js) ; vitesse de projectile dans `PROJ_SPEED`.
 - **Ennemi** : stats dans `CONFIG.enemies` ; couleur dans `enemyColor()` ; dessin dans `ENEMY_ART` (bestiary.js). Boss : `boss: true` + une `ability` gérée dans `bossAbility()`.
 - **Hybride** : recette dans `CONFIG.hybrids` (`a`, `b`, stats) ; tir dans `fireHybrid()` ; tête dans `TOWER_HEADS`. `findRecipe(a, b)` trouve la recette d'un couple de types.
-- **Monde** : entrée dans `CONFIG.worlds` (`path` avec départ à `x = -1` et arrivée à `x = 10`, `blocks`, `roster`, `theme`) ; thème dans `THEMES` (render.js) ; scène dans `SCENES` (worlds.js : `init`, `ground`, `path`, `shadows`, `light`, `low`, `high`) ; château dans `CASTLE_ART`. Segments du chemin horizontaux ou verticaux, sans croisement.
+- **Monde** : entrée dans `CONFIG.worlds` (`path` avec départ à `x = -1` et arrivée à `x = 10`, `blocks`, `roster`, `theme`) ; thème dans `THEMES` (render.js), `SCENES` (mondes.js), `DECO` et `ENTREES` (decors.js), `OBSTACLES_MONDE` (obstacles.js), `CASTLE_ART` (chateaux.js). Segments du chemin horizontaux ou verticaux, sans croisement.
 
 ## Systèmes
 - **Gardien** : `S.hero` (placement, déplacement, XP, capacité dans `updateHero` / `castHero`). C'est une tour avec `isHero: true` : l'exclure de la vente et de la fusion.

@@ -493,6 +493,12 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24c', date: '24 déc. 2026', tag: 'Graphismes', title: 'Les 13 mondes et leurs châteaux redessinés',
+    items: ['Sols refaits : herbe dense, dunes, glace, basalte et rivières de lave, mer de nuages, nébuleuse… et des centaines de petits détails.',
+      'Chemins en vraie matière : terre battue, pavés, dalles moussues, ponton à cordes, tapis étoilé bordé d\'ampoules, marbre et or, pierres à runes.',
+      '52 grands décors : igloo, barque, grande roue, idole de pierre, dragon fossile, géode, île flottante…',
+      '13 châteaux plus grands et animés : palais du sultan, phare, chapiteau, cathédrale hantée, citadelle de cristal… Ils se fissurent puis prennent feu quand il te reste peu de vies.',
+      'Le choix des mondes s\'ouvre instantanément.'] },
   { id: '2026-12-24b', date: '24 déc. 2026', tag: 'Graphismes', title: 'Les 14 héros redessinés',
     items: ['Chaque héros a sa propre silhouette, son costume et son arme : cape et écu du Chevalier, grand chapeau du Mage, chevelure de feu du Pyromane, ramures du Druide, nuage du Sage du vent…',
       'L\'équipement grandit avec le niveau : casques, capes et ornements d\'or, puis ailes, compagnons ou auras au niveau 5.',
