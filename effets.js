@@ -215,6 +215,15 @@ function drawRings(c) {
 }
 
 const FX_MAT = { fume: 1, eclat: 1, bulle: 1, flocon: 1, feu: 1, lueur: 1 };   // « matière » : dessinée avant la lumière additive
+// Étincelle : halo et point blanc réunis dans une seule image par couleur
+function etincelle(col) {
+  const id = 'pt' + col; let s = LUM.glows[id];
+  if (!s) {
+    s = LUM.glows[id] = document.createElement('canvas'); s.width = s.height = 64; const c = s.getContext('2d');
+    c.drawImage(glowSprite(col), 0, 0); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(32, 32, 6, 0, 7); c.fill();
+  }
+  return s;
+}
 function drawParticles(c, time) {
   // 1. matière : flammes, fumée, débris
   for (const q of S.particles) {
@@ -239,7 +248,7 @@ function drawParticles(c, time) {
     else if (k === 'colonne') { upright(c, x, y); const h = TILE * 2.6 * (1.15 - a * 0.4), w = s * a, g = c.createLinearGradient(0, TILE * 0.2, 0, -h); g.addColorStop(0, col + 'dd'); g.addColorStop(0.5, col + '66'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.globalAlpha = a; c.fillRect(-w, -h, w * 2, h + TILE * 0.25); const g2 = c.createLinearGradient(0, TILE * 0.2, 0, -h); g2.addColorStop(0, 'rgba(255,255,255,0.9)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g2; c.fillRect(-w * 0.35, -h, w * 0.7, h + TILE * 0.25); c.restore(); }
     else {                                                                   // étincelle : trait de vitesse + point brillant
       const v = Math.hypot(q.vx, q.vy), l = Math.min(0.09, 0.05 * v) / (v || 1); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = Math.max(1, s * (0.5 + a * 0.7)); c.beginPath(); c.moveTo(x, y); c.lineTo(x - q.vx * l * TILE * 1.6, y - q.vy * l * TILE * 1.6); c.stroke();
-      if (S.particles.length < 260) glow(c, x, y, s * 2.4, col, a * 0.85); circle(c, x, y, Math.max(0.8, s * 0.38 * (0.5 + a))); c.fillStyle = '#ffffff'; c.fill();
+      c.globalAlpha = a * 0.9; const r = s * 2.4; c.drawImage(etincelle(col), x - r, y - r, r * 2, r * 2);
     }
   }
   c.restore(); c.globalAlpha = 1;

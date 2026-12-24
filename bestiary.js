@@ -446,18 +446,26 @@ const ENEMY_ART = {
 };
 
 // Barre de vie : cadre biseauté, dégradé, traîne blanche des dégâts récents, crans pour les boss
-function drawHpBar(c, e, r, y) {
-  const boss = e.def.boss, bw = Math.max(28, r * 2.2), bh = boss ? 8 : 5, bx = -bw / 2, f = clamp(e.hp / e.maxHp, 0, 1);
-  e.hpShow = e.hpShow === undefined || e.hpShow < f ? f : Math.max(f, e.hpShow - Math.max(0.004, (e.hpShow - f) * 0.07));
+function peindreVie(c, bx, y, bw, bh, f, show) {
   roundRect(c, bx - 2, y - 2, bw + 4, bh + 4, (bh + 4) / 2); c.fillStyle = INK; c.fill();
   roundRect(c, bx, y, bw, bh, bh / 2); c.fillStyle = '#4b3a68'; c.fill();
-  if (e.hpShow > f + 0.005) { roundRect(c, bx, y, Math.max(bh, bw * e.hpShow), bh, bh / 2); c.fillStyle = '#fff2d8'; c.fill(); }
+  if (show > f + 0.005) { roundRect(c, bx, y, Math.max(bh, bw * show), bh, bh / 2); c.fillStyle = '#fff2d8'; c.fill(); }
   if (f > 0) {
     const col = f > 0.5 ? '#4fd873' : f > 0.25 ? '#ffc02e' : '#ff4a55', w = Math.max(bh, bw * f);
     roundRect(c, bx, y, w, bh, bh / 2); c.fillStyle = col; c.fill();
     roundRect(c, bx + 1, y + bh * 0.55, Math.max(1, w - 2), bh * 0.42, bh * 0.2); c.fillStyle = shade(col, -0.28); c.fill();
     c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(bx + bh / 2, y + bh * 0.14, Math.max(0, w - bh), bh * 0.2);
   }
+}
+function drawHpBar(c, e, r, y) {
+  const boss = e.def.boss, bw = Math.max(28, r * 2.2), bh = boss ? 8 : 5, bx = -bw / 2, f = clamp(e.hp / e.maxHp, 0, 1);
+  e.hpShow = e.hpShow === undefined || e.hpShow < f ? f : Math.max(f, e.hpShow - Math.max(0.004, (e.hpShow - f) * 0.07));
+  // barre au repos (le cas courant) : une image par longueur, partagée entre les ennemis de même taille
+  if (!boss && !(e.shield > 0) && e.hpShow <= f + 0.005) {
+    const n = Math.round(f * 40), g = c.globalAlpha; c.save(); c.translate(0, y);
+    enImage(c, 'vie' + bw.toFixed(1) + '|' + n, bw / 2 + 3, 3, bh + 3, (b) => peindreVie(b, bx, 0, bw, bh, n / 40, 0)); c.restore(); c.globalAlpha = g;
+  } else peindreVie(c, bx, y, bw, bh, f, e.hpShow);
+
   if (boss) { c.fillStyle = 'rgba(42,29,63,0.7)'; for (let i = 1; i < 4; i++) c.fillRect(bx + bw * i / 4 - 0.7, y, 1.4, bh); }
   if (e.shield > 0) {
     const sf = clamp(e.shield / (e.maxShield || 1), 0, 1);

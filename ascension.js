@@ -56,17 +56,22 @@ function drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx, se
   c.save(); c.translate(x, y);
   // sol : cercle de runes qui tourne + halo
   c.save(); c.translate(0, 15 * u); c.scale(1, 0.5);
-  c.strokeStyle = 'rgba(255,226,122,0.95)'; c.lineWidth = 2.2 * u; circle(c, 0, 0, 37 * u); c.stroke();
-  c.strokeStyle = col; c.lineWidth = 1.4 * u; circle(c, 0, 0, 32.5 * u); c.stroke();
-  for (let k = 0; k < 8; k++) { const a = time * 0.9 + k * 0.785; c.fillStyle = k % 2 ? '#ffe27a' : col; polygon(c, Math.cos(a) * 34.8 * u, Math.sin(a) * 34.8 * u, 3 * u, 4, a); c.fill(); }
+  c.scale(u, u); c.rotate(time * 0.9);
+  enImage(c, 'runes' + col, 40, 40, 40, (b) => {
+    b.strokeStyle = 'rgba(255,226,122,0.95)'; b.lineWidth = 2.2; circle(b, 0, 0, 37); b.stroke();
+    b.strokeStyle = col; b.lineWidth = 1.4; circle(b, 0, 0, 32.5); b.stroke();
+    for (let k = 0; k < 8; k++) { const a = k * 0.785; b.fillStyle = k % 2 ? '#ffe27a' : col; polygon(b, Math.cos(a) * 34.8, Math.sin(a) * 34.8, 3, 4, a); b.fill(); }
+  });
   c.restore();
   if (!lite) {                                               // gloire : halo et rayons qui tournent lentement
     glow(c, 0, -12 * u, 50 * u, '#ffe08a', 0.6 + 0.08 * Math.sin(time * 2)); c.save(); c.translate(0, -14 * u); c.rotate(time * 0.25); c.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 10; k++) { c.rotate(0.6283); const L = (k % 2 ? 40 : 50) * u; c.beginPath(); c.moveTo(0, 0); c.lineTo(L, -3.4 * u); c.lineTo(L, 3.4 * u); c.closePath(); c.fillStyle = tkLin(c, 8 * u, 0, L, 0, 'rgba(255,226,130,0.5)', 'rgba(255,226,130,0)'); c.fill(); } c.restore();
+    c.scale(u, u); enImage(c, 'rayons', 51, 51, 51, (b) => { b.globalCompositeOperation = 'lighter'; for (let k = 0; k < 10; k++) { b.rotate(0.6283); const L = k % 2 ? 40 : 50; b.beginPath(); b.moveTo(0, 0); b.lineTo(L, -3.4); b.lineTo(L, 3.4); b.closePath(); b.fillStyle = tkLin(b, 8, 0, L, 0, 'rgba(255,226,130,0.5)', 'rgba(255,226,130,0)'); b.fill(); } });
+    c.restore();
   }
   // ailes derrière la tour
   const flap = Math.sin(time * 3 + ph);
-  c.save(); c.translate(0, -8 * u); ascWing(c, u, -1, flap, col); ascWing(c, u, 1, flap, col); c.restore();
+  c.save(); c.translate(0, -8 * u); c.scale(u, u); const pas = Math.round(flap * 12);      // battement en 25 étapes, partagées entre les tours
+  enImage(c, 'ailes' + col + pas, 44, 44, 26, (b) => { ascWing(b, 1, -1, pas / 12, col); ascWing(b, 1, 1, pas / 12, col); }); c.restore();
   // objets qui tournent derrière
   const N = lite ? 3 : 5, orb = [];
   for (let i = 0; i < N; i++) { const a = time * 1.6 + i * (6.283 / N); orb.push({ a, i, z: Math.sin(a) }); }

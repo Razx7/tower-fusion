@@ -493,6 +493,9 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24g', date: '24 déc. 2026', tag: 'Performances', title: 'Combats plus fluides sur ordinateur',
+    items: ['Les grosses défenses demandent deux fois moins d\'ordres de dessin à chaque image, avec le même rendu.',
+      'Si l\'appareil peine, les modèles sont repeints un peu moins souvent pour garder des déplacements fluides.'] },
   { id: '2026-12-24f', date: '24 déc. 2026', tag: 'Performances', title: 'Jeu plus fluide et plus léger',
     items: ['Combats nettement plus fluides sur téléphone, avec le même rendu.',
       'Le jeu s\'ouvre plus vite.',

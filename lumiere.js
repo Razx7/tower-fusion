@@ -10,13 +10,14 @@
    d'abord (LUM.budget repeints par trame au plus) et en lot (lumFlush) : le coût reste borné.
    L'éclairage seul est coupé si effets réduits ou si l'appareil rame.
    ===================================================================== */
-const LUM = { a: null, ac: null, m: null, mc: null, w: 0, h: 0, ok: true, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
+const LUM = { a: null, ac: null, m: null, mc: null, w: 0, h: 0, ok: true, ema: 1 / 60, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
 
 function lumReset() { LUM.a = LUM.m = null; LUM.w = LUM.h = 0; LUM.glows = {}; LUM.tiles.clear(); LUM.free.length = LUM.queue.length = 0; }
 // Appelé à chaque trame : budget de repeints et recyclage des images inutilisées
 // (si l'appareil rame, watchPerf, dans ui.js, met LUM.ok à false : l'éclairage est coupé)
-function lumTick() {
-  LUM.now = performance.now() / 1000; LUM.budget = LUM.ok ? 10 : 7;
+function lumTick(dt) {
+  if (dt > 0 && dt < 0.1) LUM.ema += (dt - LUM.ema) * 0.05;      // durée moyenne d'une image : moins de repeints si l'appareil peine
+  LUM.now = performance.now() / 1000; LUM.budget = LUM.ema < 0.018 ? 10 : LUM.ema < 0.025 ? 7 : 5;
   if (LUM.tiles.size) for (const [k, t] of LUM.tiles) if (LUM.now - t.used > 1) { LUM.tiles.delete(k); if (LUM.free.length < 40) LUM.free.push(t); }
 }
 function lumOn() { return LUM.ok && !FX.reduced; }

@@ -147,8 +147,10 @@ function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id, key) {
 function drawStatus(c, e, r, time, frozen, slow, poi) {
   if (slow) {
     c.save(); c.translate(0, r * 0.82); c.scale(1, 0.38); c.rotate(time * 1.1);
-    c.strokeStyle = 'rgba(160,240,255,0.9)'; c.lineWidth = r * 0.09; c.setLineDash([r * 0.5, r * 0.22]); circle(c, 0, 0, r * 1.12); c.stroke(); c.setLineDash([]);
-    if (!bzLite()) for (let i = 0; i < 4; i++) { const a = i * 1.571; c.save(); c.translate(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); c.rotate(a); polygon(c, 0, 0, r * 0.2, 4, 0); inked(c, '#f0ffff', r * 0.05); c.restore(); }
+    enImage(c, 'lent' + r.toFixed(1) + bzLite(), r * 1.4, r * 1.4, r * 1.4, (c) => {
+      c.strokeStyle = 'rgba(160,240,255,0.9)'; c.lineWidth = r * 0.09; c.setLineDash([r * 0.5, r * 0.22]); circle(c, 0, 0, r * 1.12); c.stroke(); c.setLineDash([]);
+      if (!bzLite()) for (let i = 0; i < 4; i++) { const a = i * 1.571; c.save(); c.translate(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); c.rotate(a); polygon(c, 0, 0, r * 0.2, 4, 0); inked(c, '#f0ffff', r * 0.05); c.restore(); }
+    });
     c.restore();
   }
   if (e.rage && !bzLite()) for (let i = 0; i < 5; i++) tkFlamme(c, Math.sin(i * 2.3) * r * 0.95, r * (0.75 - (i % 3) * 0.25), r * (0.6 + (i % 2) * 0.25), time, i, '#ff3a1a', '#ff9a2a', '#fff0a0');
@@ -157,13 +159,16 @@ function drawStatus(c, e, r, time, frozen, slow, poi) {
     c.globalAlpha *= 1 - q; if (!bzLite()) glow(c, x, y, s * 2.6, '#8cff4a', 0.7); circle(c, x, y, s); c.fillStyle = 'rgba(180,255,110,0.75)'; c.fill(); c.lineWidth = Math.max(0.8, r * 0.04); c.strokeStyle = '#3f8a1f'; c.stroke(); c.globalAlpha /= Math.max(0.001, 1 - q);
   }
   if (frozen) {
-    const a = clamp((e.frozenUntil - S.time) / 0.4, 0.4, 1), P = [[-1.15, 0.98], [-1.32, -0.1], [-0.95, -0.95], [-0.2, -1.4], [0.7, -1.2], [1.28, -0.4], [1.18, 0.98]].map((q) => [q[0] * r, q[1] * r]);
-    const poly = (q) => { c.beginPath(); q.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](v[0], v[1])); c.closePath(); };
-    c.save(); c.globalAlpha *= a; poly(P); const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, 'rgba(235,252,255,0.72)'); g.addColorStop(0.4, 'rgba(150,225,255,0.34)'); g.addColorStop(1, 'rgba(70,150,235,0.6)'); c.fillStyle = g; c.fill();
-    c.fillStyle = 'rgba(255,255,255,0.4)'; poly([P[1], P[2], [-r * 0.45, -r * 0.5], [-r * 0.75, r * 0.2]]); c.fill(); poly([P[2], P[3], [-r * 0.1, -r * 0.85], [-r * 0.45, -r * 0.5]]); c.fill(); c.fillStyle = 'rgba(40,110,210,0.25)'; poly([P[4], P[5], P[6], [r * 0.7, r * 0.3], [r * 0.6, -r * 0.6]]); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(P[3][0], P[3][1]); c.lineTo(-r * 0.1, -r * 0.85); c.lineTo(r * 0.6, -r * 0.6); c.lineTo(P[4][0], P[4][1]); c.moveTo(r * 0.6, -r * 0.6); c.lineTo(r * 0.7, r * 0.3); c.lineTo(P[6][0], P[6][1]); c.moveTo(-r * 0.45, -r * 0.5); c.lineTo(-r * 0.75, r * 0.2); c.stroke();
-    poly(P); c.lineWidth = r * 0.09; c.strokeStyle = '#2a4a8a'; c.lineJoin = 'round'; c.stroke();
-    for (const [x, h] of [[-0.95, 0.35], [-0.5, 0.25], [0.1, 0.3], [0.7, 0.4]]) { poly([[(x - 0.14) * r, r * 0.92], [x * r, (0.92 - h) * r], [(x + 0.16) * r, r * 0.92]]); inked(c, '#eefcff', r * 0.06); }
+    c.save(); c.globalAlpha *= clamp((e.frozenUntil - S.time) / 0.4, 0.4, 1);
+    enImage(c, 'glace' + r.toFixed(1), r * 1.45, r * 1.5, r * 1.1, (c) => {      // bloc de glace
+      const P = [[-1.15, 0.98], [-1.32, -0.1], [-0.95, -0.95], [-0.2, -1.4], [0.7, -1.2], [1.28, -0.4], [1.18, 0.98]].map((q) => [q[0] * r, q[1] * r]);
+      const poly = (q) => { c.beginPath(); q.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](v[0], v[1])); c.closePath(); };
+      poly(P); const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, 'rgba(235,252,255,0.72)'); g.addColorStop(0.4, 'rgba(150,225,255,0.34)'); g.addColorStop(1, 'rgba(70,150,235,0.6)'); c.fillStyle = g; c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.4)'; poly([P[1], P[2], [-r * 0.45, -r * 0.5], [-r * 0.75, r * 0.2]]); c.fill(); poly([P[2], P[3], [-r * 0.1, -r * 0.85], [-r * 0.45, -r * 0.5]]); c.fill(); c.fillStyle = 'rgba(40,110,210,0.25)'; poly([P[4], P[5], P[6], [r * 0.7, r * 0.3], [r * 0.6, -r * 0.6]]); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(P[3][0], P[3][1]); c.lineTo(-r * 0.1, -r * 0.85); c.lineTo(r * 0.6, -r * 0.6); c.lineTo(P[4][0], P[4][1]); c.moveTo(r * 0.6, -r * 0.6); c.lineTo(r * 0.7, r * 0.3); c.lineTo(P[6][0], P[6][1]); c.moveTo(-r * 0.45, -r * 0.5); c.lineTo(-r * 0.75, r * 0.2); c.stroke();
+      poly(P); c.lineWidth = r * 0.09; c.strokeStyle = '#2a4a8a'; c.lineJoin = 'round'; c.stroke();
+      for (const [x, h] of [[-0.95, 0.35], [-0.5, 0.25], [0.1, 0.3], [0.7, 0.4]]) { poly([[(x - 0.14) * r, r * 0.92], [x * r, (0.92 - h) * r], [(x + 0.16) * r, r * 0.92]]); inked(c, '#eefcff', r * 0.06); }
+    });
     if (!bzLite()) flare(c, -r * 0.6, -r * 0.8, r * 0.4 * Math.abs(Math.sin(time * 3)), '#ffffff', 0.4, 4);
     c.restore();
   }

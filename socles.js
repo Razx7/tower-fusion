@@ -38,7 +38,23 @@ function socleStyle(type) {
 }
 
 const SOC_CACHE = new Map();
-function socReset() { SOC_CACHE.clear(); }
+function socReset() { SOC_CACHE.clear(); VIGN.clear(); }
+
+/* ---------- Vignettes : un petit décor vectoriel peint une fois, puis recopié ----------
+   enImage(c, clé, hw, up, dn, peindre) : « peindre(b) » dessine autour de (0, 0) dans la boîte ±hw, up au-dessus, dn au-dessous.
+   Même échelle et même clé = même image pour toutes les tours. Pour une animation, mettre l'étape dans la clé. */
+const VIGN = new Map();
+function enImage(c, cle, hw, up, dn, peindre) {
+  const t = c.getTransform(), k = Math.max(0.25, Math.ceil(Math.hypot(t.a, t.b) * 8) / 8), id = cle + '|' + k;
+  let cv = VIGN.get(id);
+  if (!cv) {
+    if (VIGN.size > 900) VIGN.clear();
+    cv = document.createElement('canvas'); cv.width = Math.ceil(hw * 2 * k); cv.height = Math.ceil((up + dn) * k);
+    const b = cv.getContext('2d'); b.scale(k, k); b.translate(hw, up); peindre(b); VIGN.set(id, cv);
+  }
+  c.drawImage(cv, -hw, -up, cv.width / k, cv.height / k);
+}
+const teinteArc = (time) => Math.floor(((time * 90 % 360) + 360) % 360 / 10);          // arc-en-ciel en 36 étapes (rainbow(étape / 9))
 const socRnd = (i) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 // Point de la paroi : a = angle (0 droite, π gauche, π/2 devant), v = hauteur (0 plateau, 1 pied)
 function socPt(a, v) { const R = SOC.R + v * 2.6; return [Math.cos(a) * R, v * SOC.H + Math.sin(a) * R * SOC.K]; }
@@ -148,16 +164,25 @@ function drawSocle(c, type, level, u, time, fk) {
     const b = cv.getContext('2d'); b.scale(px / 72, px / 72); b.translate(36, 20); socPaint(b, type, level); SOC_CACHE.set(key, cv);
   }
   c.drawImage(cv, -36 * u, -20 * u, 72 * u, 54 * u);
-  const s = socleStyle(type), hot = level >= 4 || s.hyb, trim = hot ? rainbow(time) : SOC_TRIM[level - 1];
-  c.save(); c.scale(u, u * SOC.K);
-  circle(c, 0, 0, 20.5); c.lineWidth = 4.6; c.strokeStyle = INK; c.stroke();
-  c.lineWidth = 2.8; c.strokeStyle = trim; c.stroke();
-  c.beginPath(); c.arc(0, 0, 20.5, 3.3, 4.6); c.lineWidth = 1.1; c.strokeStyle = 'rgba(255,255,255,0.8)'; c.stroke();
+  const s = socleStyle(type), hot = level >= 4 || s.hyb, et = hot ? teinteArc(time) : -level;
+  c.save(); c.scale(u, u);
+  enImage(c, 'anneau' + et, 25, 25 * SOC.K, 25 * SOC.K, (b) => {
+    b.scale(1, SOC.K);
+    circle(b, 0, 0, 20.5); b.lineWidth = 4.6; b.strokeStyle = INK; b.stroke();
+    b.lineWidth = 2.8; b.strokeStyle = hot ? rainbow(et / 9) : SOC_TRIM[level - 1]; b.stroke();
+    b.beginPath(); b.arc(0, 0, 20.5, 3.3, 4.6); b.lineWidth = 1.1; b.strokeStyle = 'rgba(255,255,255,0.8)'; b.stroke();
+  });
   c.restore();
   if (s.g && !FX.reduced) glow(c, 0, 4 * u, 27 * u, s.g, 0.13 + 0.05 * Math.sin(time * 2.4) + fk * 0.3);
 }
 // Étoiles de niveau sur un ruban sombre
 function drawStars(c, u, n, y, r, hot, time) {
+  const et = hot ? teinteArc(time) : -1, gap = r * 1.95;
+  c.save(); c.translate(0, y * u); c.scale(u, u);
+  enImage(c, 'etoiles' + n + ',' + r + ',' + et, gap * n / 2 + r + 1, r + 2, r + 2, (b) => peindreEtoiles(b, 1, n, 0, r, hot, et / 9));
+  c.restore();
+}
+function peindreEtoiles(c, u, n, y, r, hot, time) {
   const gap = r * 1.95, w = gap * n + r * 0.9;
   roundRect(c, -w / 2 * u, (y - r * 0.8) * u, w * u, r * 1.6 * u, r * 0.8 * u); c.fillStyle = 'rgba(32,20,58,0.72)'; c.fill();
   for (let i = 0; i < n; i++) {
