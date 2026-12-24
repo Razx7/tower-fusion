@@ -42,7 +42,7 @@ Ouvre `index.html` dans un navigateur récent. Rien à installer. Souris et tact
 - **Son** (tout est synthétisé en code Web Audio, aucun fichier audio) :
   - **Musique composée** : 1 thème par monde + menu (gamme, tempo et accords propres à chaque monde), une mélodie « Fusion » reconnaissable (phrases A/B, variantes d'octave), pad, basse, arpège, mélodie et batterie. 4 ambiances qui s'enchaînent sans coupure : *calme*, *préparation*, *combat*, *boss* (la batterie et l'intensité montent à chaque vague). Jingles de victoire et de défaite.
   - **31 bruitages** liés aux événements : clics, survol, ouverture/fermeture d'écran, erreurs, pose, fusion, hybride, montée de niveau du héros, tirs de chaque tour, dégâts, vague, boss, combo (beaucoup d'ennemis détruits d'un coup), succès, déblocages, coffre, victoire, défaite. Variations aléatoires de hauteur, polyphonie limitée, aucun son dans le menu animé.
-  - **Réglages audio** (menu *Audio* ou pause) : volume général, musique, effets, interrupteurs séparés ; sauvegardés (`SAVE.audio`). Le bouton ♪ du HUD coupe/rétablit tout.
+  - **Réglages audio** (menu *Audio* ou pause) : volume général, musique, effets, interrupteurs séparés ; sauvegardés (`SAVE.audio`). Le bouton haut-parleur du HUD coupe/rétablit tout.
   - `node tools/audio-test.js` rend chaque son et chaque musique hors ligne et vérifie crête, niveau, saturation et coupures.
 
 ## Succès (32, 975 gemmes en tout)
@@ -128,7 +128,8 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.
 - `audio.js` : sons et musique (Web Audio).
 - `errors.js` : affiche à l'écran les erreurs éventuelles (avec un bouton « Recharger ») au lieu de laisser le jeu figé.
-- `index.html`, `style.css` : la page et le style (interface cartoon : contours encre, boutons en relief, panneaux et cartes animés).
+- `index.html`, `style.css`, `refonte.css`, `royaume.css` : la page et le style (`royaume.css`, chargée en dernier, porte le thème).
+- `icones.js` : icônes SVG de l'interface, logo, coffre et matières (bois, parchemin, velours, cadre) peintes au démarrage.
 
 Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
 
@@ -149,8 +150,8 @@ Le dossier `.claude/` contient la configuration pour Claude Code : des « Skills
 2. Choisis **Deploy from a branch**, branche `main`, dossier `/ (root)`, puis **Save**.
 3. Après une minute, l'adresse du jeu s'affiche en haut de cette page.
 
-## Interface (refonte)
-`refonte.css` est chargée après `style.css` et redéfinit le look (HUD, dock, menu, panneaux). Pour revenir à l'ancien aspect, retirer la balise `<link>` de `refonte.css` dans `index.html`, ou restaurer le commit `370d819` (état d'avant la refonte).
+## Interface (thème « Royaume »)
+Trois feuilles, dans cet ordre : `style.css` (structure de chaque écran), `refonte.css` (main de cartes, Bazar, Grimoire, bandeau de vague), `royaume.css` (thème : boutons, cadres, rubans, HUD, menu, matières ; c'est elle qui a le dernier mot). Les textures ne sont pas des fichiers : `poserMatieres()` (`icones.js`) les peint en une dizaine de millisecondes et les donne au CSS (`--tx-bois`, `--tx-parchemin`, `--tx-velours`, `--tx-cadre`). Pour mettre une icône : `data-ico="nom"` dans `index.html`, `ico('nom')` ou `btnText(bouton, 'nom', texte)` en JavaScript.
 
 ## Ambiance des mondes
 `ambiance.js` enveloppe les scènes existantes (`SCENES`) : détails de sol (fond en cache), étalonnage des couleurs et animations de vie (papillons, aurores, lucioles, étoiles filantes…) propres à chaque monde. Les animations sont coupées avec « Effets réduits ». Pour ajuster un monde, modifier `AMBI_GROUND` / `AMBI_GRADE` / `AMBI_HIGH`.

@@ -5,32 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#120f26">
   <title>Tower Fusion</title>
-  <link rel="stylesheet" href="style.css?v=202612241547">
-  <link rel="stylesheet" href="refonte.css?v=202612241547">
+  <link rel="stylesheet" href="style.css?v=202612241602">
+  <link rel="stylesheet" href="refonte.css?v=202612241602">
+  <link rel="stylesheet" href="royaume.css?v=202612241602">
 </head>
 <body>
   <div id="app" class="in-menu">
     <header id="hud">
       <div class="stat" title="Or"><i class="coin"></i><span id="gold">0</span></div>
-      <div class="stat" title="Vies"><i class="heart">♥</i><span id="lives">0</span></div>
-      <div class="stat" title="Vague"><span class="lbl">Vague</span><span id="wave">0/10</span></div>
+      <div class="stat" title="Vies"><i class="heart"></i><span id="lives">0</span></div>
+      <div class="stat" title="Vague" data-ico="vague"><span id="wave">0/10</span></div>
       <div class="stat hud-gems" title="Gemmes"><i class="gem"></i><span id="gems">0</span></div>
-      <div class="stat hide-sm" title="Score"><span class="lbl">Score</span><span id="score">0</span></div>
+      <div class="stat hide-sm" title="Score" data-ico="score"><span id="score">0</span></div>
       <div class="hud-buttons">
-        <button id="btn-auto" class="small" type="button" aria-label="Vagues automatiques" aria-pressed="false">Auto</button>
+        <button id="btn-auto" class="small" type="button" aria-label="Vagues automatiques" aria-pressed="false" title="Vagues automatiques (A)" data-ico="auto"></button>
         <button id="btn-speed" class="small" type="button" aria-label="Changer la vitesse">×1</button>
-        <button id="btn-full" class="small hide-sm" type="button" aria-label="Plein écran">⛶</button>
-        <button id="btn-sound" class="small" type="button" aria-label="Son">♪</button>
-        <button id="btn-pause" class="small" type="button" aria-label="Pause">❚❚</button>
+        <button id="btn-full" class="small hide-sm" type="button" aria-label="Plein écran" title="Plein écran" data-ico="plein"></button>
+        <button id="btn-sound" class="small" type="button" aria-label="Son"></button>
+        <button id="btn-pause" class="small" type="button" aria-label="Pause"></button>
       </div>
     </header>
 
     <main id="stage">
       <canvas id="game" aria-label="Plateau de jeu"></canvas>
       <div id="toast" aria-live="polite"></div>
-      <button id="btn-dps" type="button" hidden aria-expanded="false" title="Dégâts par seconde de toute ta défense (tirs directs, estimation)">⚔ <b>0</b> /s</button>
+      <button id="btn-dps" type="button" hidden aria-expanded="false" title="Dégâts par seconde de toute ta défense (tirs directs, estimation)" data-ico="epees"><b>0</b> /s</button>
       <div id="dps-panel" hidden></div>
-      <button id="btn-skip" type="button" hidden>⏭ Passer la vague <kbd>K</kbd></button>
+      <button id="btn-skip" type="button" hidden data-ico="passer">Passer la vague <kbd>K</kbd></button>
       <div id="coach" hidden>
         <span id="coach-step"></span>
         <p id="coach-text"></p>
@@ -47,7 +48,7 @@
         <div class="info-buttons">
           <button id="btn-mode" class="ghost" type="button">Cible : première</button>
           <button id="btn-sell" type="button">Vendre</button>
-          <button id="btn-close-info" class="ghost" type="button" aria-label="Fermer">✕</button>
+          <button id="btn-close-info" class="ghost" type="button" aria-label="Fermer" data-ico="fermer"></button>
         </div>
       </div>
     </main>
@@ -66,34 +67,38 @@
     <!-- ============ Écrans plein écran ============ -->
     <section id="screen-menu" class="screen" hidden>
       <div class="menu-card">
-        <canvas id="menu-mascots" width="320" height="130" aria-hidden="true"></canvas>
-        <h1 class="logo"><span>Tower</span><span>Fusion</span></h1>
-        <p class="tag">Fusionne tes tours. Défends le royaume.</p>
-        <button id="btn-go" class="big play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Jouer</button>
-        <div class="menu-row">
-          <button id="btn-open-shop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3zM9 8V6.5a3 3 0 0 1 6 0V8" /></svg><span>Boutique</span> <b id="shop-badge" class="badge" hidden>!</b></button>
-          <button id="btn-open-recipes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7 4 9.5 4.3 12 6c2.5-1.7 5-2 8-.5v13c-3-1.5-5.5-1.2-8 .5-2.5-1.7-5-2-8-.5zM12 6v13"/></svg><span>Recettes</span></button>
-          <button id="btn-open-heroes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.500 7-6.500s7 2.500 7 6.500z"/></svg><span>Héros</span></button>
-          <button id="btn-open-ach" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><span>Succès</span></button>
-          <button id="btn-open-how" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 2M12 16.8v.2"/></svg><span>Aide</span></button>
+        <div class="menu-tete">
+          <canvas id="menu-mascots" width="460" height="150" aria-hidden="true"></canvas>
+          <h1 class="logo"></h1>
         </div>
-        <button id="btn-challenge" class="challenge" type="button"></button>
-        <button id="btn-news" class="newsbtn" type="button"><span class="ico">📰</span><b>Actualités</b><small>Mises à jour du jeu</small><span id="news-badge" class="badge" hidden>!</span></button>
-        <button id="btn-daily" class="daily" type="button" hidden>Cadeau du jour à récupérer !</button>
-        <div class="menu-foot"><span class="stat"><i class="gem"></i><b id="menu-gems">0</b></span><span class="foot-btns"><button id="btn-fx2" class="small" type="button">Effets : complets</button><button id="btn-shake2" class="small" type="button">Secousses : oui</button><button id="btn-sound2" class="small" type="button">Audio</button></span></div>
+        <div class="menu-board">
+          <p class="tag">Fusionne tes tours. Défends le royaume.</p>
+          <button id="btn-go" class="big play" type="button" data-ico="lecture">Jouer</button>
+          <div class="menu-row">
+            <button id="btn-open-shop" type="button" data-ico="sac"><span>Boutique</span><b id="shop-badge" class="badge" hidden>!</b></button>
+            <button id="btn-open-recipes" type="button" data-ico="livre"><span>Recettes</span></button>
+            <button id="btn-open-heroes" type="button" data-ico="casque"><span>Héros</span></button>
+            <button id="btn-open-ach" type="button" data-ico="coupe"><span>Succès</span></button>
+            <button id="btn-open-how" type="button" data-ico="aide"><span>Aide</span></button>
+          </div>
+          <button id="btn-challenge" class="cartouche challenge" type="button"></button>
+          <button id="btn-daily" class="cartouche daily" type="button" hidden data-ico="cadeau"><b>Cadeau du jour</b><small>À récupérer maintenant !</small></button>
+          <button id="btn-news" class="cartouche newsbtn" type="button" data-ico="parchemin"><b>Actualités</b><small>Mises à jour du jeu</small><span id="news-badge" class="badge" hidden>!</span></button>
+          <div class="menu-foot"><span class="stat"><i class="gem"></i><b id="menu-gems">0</b></span><span class="foot-btns"><button id="btn-fx2" class="small" type="button"></button><button id="btn-shake2" class="small" type="button"></button><button id="btn-sound2" class="small" type="button"></button></span></div>
+        </div>
       </div>
     </section>
 
     <section id="screen-news" class="screen" hidden>
       <div class="sheet">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Actualités</h2><span class="stat"></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Actualités</h2><span class="stat"></span></div>
         <div id="news-list"></div>
       </div>
     </section>
 
     <section id="screen-worlds" class="screen" hidden>
       <div class="sheet">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Choisis un monde</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Choisis un monde</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
         <div id="world-grid"></div>
       </div>
     </section>
@@ -101,12 +106,12 @@
     <section id="screen-shop" class="screen" hidden>
       <div class="sheet">
         <div class="bx-awning" aria-hidden="true"></div>
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Bazar royal<small>Tout s’achète en gemmes</small></h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Bazar royal<small>Tout s’achète en gemmes</small></h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
         <div class="tabs bx-tabs" role="tablist">
-          <button class="tab on" type="button" data-tab="up"><i>▲</i><span>Améliorations</span><em class="tab-n" hidden></em></button>
-          <button class="tab" type="button" data-tab="towers"><i>♜</i><span>Tours</span><em class="tab-n" hidden></em></button>
-          <button class="tab" type="button" data-tab="spells"><i>✦</i><span>Sorts</span><em class="tab-n" hidden></em></button>
-          <button class="tab" type="button" data-tab="chest"><i>◈</i><span>Coffre</span><em class="tab-n" hidden></em></button>
+          <button class="tab on" type="button" data-tab="up" data-ico="fleche"><span>Améliorations</span><em class="tab-n" hidden></em></button>
+          <button class="tab" type="button" data-tab="towers" data-ico="tour"><span>Tours</span><em class="tab-n" hidden></em></button>
+          <button class="tab" type="button" data-tab="spells" data-ico="baguette"><span>Sorts</span><em class="tab-n" hidden></em></button>
+          <button class="tab" type="button" data-tab="chest" data-ico="coffre"><span>Coffre</span><em class="tab-n" hidden></em></button>
         </div>
         <div id="shop-body"></div>
       </div>
@@ -114,14 +119,14 @@
 
     <section id="screen-ach" class="screen" hidden>
       <div class="sheet">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Salle des trophées</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Salle des trophées</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
         <div id="ach-list"></div>
       </div>
     </section>
 
     <section id="screen-recipes" class="screen" hidden>
       <div class="sheet">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Grimoire des fusions<small>Les secrets des hybrides</small></h2><span class="stat" id="recipe-count">0/4</span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Grimoire des fusions<small>Les secrets des hybrides</small></h2><span class="stat" id="recipe-count">0/4</span></div>
         <div id="recipe-list"></div>
       </div>
     </section>
@@ -137,17 +142,17 @@
 
     <section id="screen-tier" class="screen" hidden>
       <div class="sheet prep">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2 id="tier-title">Préparation</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2 id="tier-title">Préparation</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
         <div class="prep-sec" id="prep-tiers"><h3>Difficulté</h3><div id="tier-list"></div></div>
         <div class="prep-sec"><h3>Héros <span>1 au choix</span></h3><div id="prep-heroes"></div></div>
         <div class="prep-sec"><h3>Deck de tours <span id="deck-count">0 / 6</span></h3><div id="prep-deck"></div></div>
-        <button id="btn-prep-go" class="big play" type="button">Lancer la partie</button>
+        <button id="btn-prep-go" class="big play" type="button" data-ico="epees">Lancer la partie</button>
       </div>
     </section>
 
     <section id="screen-heroes" class="screen" hidden>
       <div class="sheet">
-        <div class="sheet-head"><button class="back" type="button" data-back>‹ Retour</button><h2>Galerie des héros</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
+        <div class="sheet-head"><button class="back" type="button" data-back aria-label="Retour" data-ico="retour"><span>Retour</span></button><h2>Galerie des héros</h2><span class="stat"><i class="gem"></i><b class="gem-count">0</b></span></div>
         <div id="hero-grid"></div>
       </div>
     </section>
@@ -157,8 +162,8 @@
         <h2>Quel chemin ?</h2>
         <p id="risk-info"></p>
         <div class="stack">
-          <button id="btn-risk-no" class="big" type="button">Vague normale</button>
-          <button id="btn-risk-yes" class="big danger" type="button">Vague risquée</button>
+          <button id="btn-risk-no" class="big" type="button" data-ico="vague">Vague normale</button>
+          <button id="btn-risk-yes" class="big danger" type="button" data-ico="crane">Vague risquée</button>
           <button id="btn-risk-cancel" class="ghost" type="button">Annuler</button>
         </div>
       </div>
@@ -168,13 +173,13 @@
       <div class="panel">
         <h2>Comment jouer</h2>
         <ul class="howto">
-          <li><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</li>
-          <li><b>Fusion :</b> glisse une tour sur une tour <b>identique</b> de même niveau. Elles deviennent une tour plus forte, jusqu'au <b>niveau 4</b>.</li>
-          <li><b>Touche</b> une tour pour changer sa cible ou la vendre.</li>
-          <li><b>Hybride :</b> deux tours différentes de niveau 3 peuvent donner une tour spéciale (voir <b>Recettes</b>).</li>
-          <li>Les <b>gemmes</b> tombent des ennemis et des boss. Dépense-les dans la <b>boutique</b> : améliorations permanentes, nouvelles tours, sorts.</li>
-          <li>Les <b>sorts</b> (Météore, Gel, Pluie d'or, Réparation) sont dans la barre du bas.</li>
-          <li>Fais-toi <b>3 étoiles</b> en perdant très peu de vies.</li>
+          <li data-ico="tour"><span><b>Glisse</b> une tour de la boutique sur l'herbe pour la construire.</span></li>
+          <li data-ico="etincelles"><span><b>Fusion :</b> glisse une tour sur une tour <b>identique</b> de même niveau. Elles deviennent une tour plus forte, jusqu'au <b>niveau 4</b>.</span></li>
+          <li data-ico="cible"><span><b>Touche</b> une tour pour changer sa cible ou la vendre.</span></li>
+          <li data-ico="livre"><span><b>Hybride :</b> deux tours différentes de niveau 3 peuvent donner une tour spéciale (voir <b>Recettes</b>).</span></li>
+          <li data-ico="gemme"><span>Les <b>gemmes</b> tombent des ennemis et des boss. Dépense-les dans la <b>boutique</b> : améliorations permanentes, nouvelles tours, sorts.</span></li>
+          <li data-ico="baguette"><span>Les <b>sorts</b> (Météore, Gel, Pluie d'or, Réparation) sont dans la barre du bas.</span></li>
+          <li data-ico="score"><span>Fais-toi <b>3 étoiles</b> en perdant très peu de vies.</span></li>
         </ul>
         <button id="btn-how-ok" class="big" type="button">Compris</button>
         <button id="btn-tuto" type="button">Refaire le tutoriel</button>
@@ -184,9 +189,9 @@
     <section id="screen-audio" class="screen" hidden>
       <div class="panel audio">
         <h2>Réglages audio</h2>
-        <div class="vol"><label for="vol-master">Volume général</label><input id="vol-master" type="range" min="0" max="100" step="1"><b>80 %</b></div>
-        <div class="vol"><label for="vol-music">Musique</label><input id="vol-music" type="range" min="0" max="100" step="1"><b>70 %</b></div>
-        <div class="vol"><label for="vol-sfx">Effets sonores</label><input id="vol-sfx" type="range" min="0" max="100" step="1"><b>90 %</b></div>
+        <div class="vol"><label for="vol-master" data-ico="son">Volume général</label><input id="vol-master" type="range" min="0" max="100" step="1"><b>80 %</b></div>
+        <div class="vol"><label for="vol-music" data-ico="couronne">Musique</label><input id="vol-music" type="range" min="0" max="100" step="1"><b>70 %</b></div>
+        <div class="vol"><label for="vol-sfx" data-ico="epees">Effets sonores</label><input id="vol-sfx" type="range" min="0" max="100" step="1"><b>90 %</b></div>
         <div class="stack">
           <button id="btn-music-on" type="button">Musique : activée</button>
           <button id="btn-sfx-on" type="button">Effets sonores : activés</button>
@@ -198,14 +203,14 @@
     <section id="screen-pause" class="screen" hidden>
       <div class="panel">
         <h2>Pause</h2>
-        <button id="btn-resume" class="big" type="button">Reprendre</button>
+        <button id="btn-resume" class="big" type="button" data-ico="lecture">Reprendre</button>
         <div class="stack">
-          <button id="btn-restart" type="button">Recommencer</button>
+          <button id="btn-restart" type="button" data-ico="rejouer">Recommencer</button>
           <button id="btn-sound3" type="button">Réglages audio</button>
-          <button id="btn-full3" type="button">Plein écran</button>
+          <button id="btn-full3" type="button" data-ico="plein">Plein écran</button>
           <button id="btn-fx3" type="button">Effets : complets</button>
           <button id="btn-shake3" type="button">Secousses : oui</button>
-          <button id="btn-quit" class="danger" type="button">Quitter la partie</button>
+          <button id="btn-quit" class="danger" type="button" data-ico="quitter">Quitter la partie</button>
         </div>
       </div>
     </section>
@@ -216,55 +221,56 @@
         <div id="end-stars" class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
         <p id="end-text"></p>
         <ul class="end-stats">
-          <li>Score <b id="end-score">0</b></li>
-          <li>Gemmes trouvées <b id="end-gems">0</b></li>
-          <li id="end-bonus-li">Bonus d'étoiles <b id="end-bonus">0</b></li>
+          <li data-ico="score"><span>Score</span> <b id="end-score">0</b></li>
+          <li data-ico="gemme"><span>Gemmes trouvées</span> <b id="end-gems">0</b></li>
+          <li id="end-bonus-li" data-ico="cadeau"><span>Bonus d'étoiles</span> <b id="end-bonus">0</b></li>
         </ul>
         <p class="best">Meilleur : <b id="best-end">0</b> <span id="new-record" hidden>Nouveau record !</span></p>
         <div class="stack">
-          <button id="btn-next" class="big" type="button" hidden>Monde suivant</button>
-          <button id="btn-replay" type="button">Rejouer</button>
-          <button id="btn-end-shop" type="button">Boutique</button>
-          <button id="btn-end-menu" type="button">Menu</button>
+          <button id="btn-next" class="big" type="button" hidden data-ico="carte">Monde suivant</button>
+          <button id="btn-replay" type="button" data-ico="rejouer">Rejouer</button>
+          <button id="btn-end-shop" type="button" data-ico="sac">Boutique</button>
+          <button id="btn-end-menu" type="button" data-ico="maison">Menu</button>
         </div>
       </div>
     </section>
   </div>
 
-  <script src="errors.js?v=202612241547"></script>
-  <script src="data.js?v=202612241547"></script>
-  <script src="save.js?v=202612241547"></script>
-  <script src="audio.js?v=202612241547"></script>
-  <script src="gfx.js?v=202612241547"></script>
-  <script src="lumiere.js?v=202612241547"></script>
-  <script src="game.js?v=202612241547"></script>
-  <script src="models.js?v=202612241547"></script>
-  <script src="socles.js?v=202612241547"></script>
-  <script src="ascension.js?v=202612241547"></script>
-  <script src="bestiary.js?v=202612241547"></script>
-  <script src="bestiary2.js?v=202612241547"></script>
-  <script src="bestiary3.js?v=202612241547"></script>
-  <script src="bestiary4.js?v=202612241547"></script>
-  <script src="bestiary5.js?v=202612241547"></script>
-  <script src="bestiary6.js?v=202612241547"></script>
-  <script src="bestiary7.js?v=202612241547"></script>
-  <script src="bestiary8.js?v=202612241547"></script>
-  <script src="bosses3.js?v=202612241547"></script>
-  <script src="mondes.js?v=202612241547"></script>
-  <script src="ambiance.js?v=202612241547"></script>
-  <script src="obstacles.js?v=202612241547"></script>
-  <script src="decors.js?v=202612241547"></script>
-  <script src="chateaux.js?v=202612241547"></script>
-  <script src="towers2.js?v=202612241547"></script>
-  <script src="hybrids2.js?v=202612241547"></script>
-  <script src="towers3.js?v=202612241547"></script>
-  <script src="hybrids4.js?v=202612241547"></script>
-  <script src="tetes.js?v=202612241547"></script>
-  <script src="tetes2.js?v=202612241547"></script>
-  <script src="effets.js?v=202612241547"></script>
-  <script src="heroes.js?v=202612241547"></script>
-  <script src="heroart.js?v=202612241547"></script>
-  <script src="render.js?v=202612241547"></script>
-  <script src="ui.js?v=202612241547"></script>
+  <script src="errors.js?v=202612241602"></script>
+  <script src="data.js?v=202612241602"></script>
+  <script src="save.js?v=202612241602"></script>
+  <script src="audio.js?v=202612241602"></script>
+  <script src="gfx.js?v=202612241602"></script>
+  <script src="lumiere.js?v=202612241602"></script>
+  <script src="game.js?v=202612241602"></script>
+  <script src="models.js?v=202612241602"></script>
+  <script src="socles.js?v=202612241602"></script>
+  <script src="ascension.js?v=202612241602"></script>
+  <script src="bestiary.js?v=202612241602"></script>
+  <script src="bestiary2.js?v=202612241602"></script>
+  <script src="bestiary3.js?v=202612241602"></script>
+  <script src="bestiary4.js?v=202612241602"></script>
+  <script src="bestiary5.js?v=202612241602"></script>
+  <script src="bestiary6.js?v=202612241602"></script>
+  <script src="bestiary7.js?v=202612241602"></script>
+  <script src="bestiary8.js?v=202612241602"></script>
+  <script src="bosses3.js?v=202612241602"></script>
+  <script src="mondes.js?v=202612241602"></script>
+  <script src="ambiance.js?v=202612241602"></script>
+  <script src="obstacles.js?v=202612241602"></script>
+  <script src="decors.js?v=202612241602"></script>
+  <script src="chateaux.js?v=202612241602"></script>
+  <script src="towers2.js?v=202612241602"></script>
+  <script src="hybrids2.js?v=202612241602"></script>
+  <script src="towers3.js?v=202612241602"></script>
+  <script src="hybrids4.js?v=202612241602"></script>
+  <script src="tetes.js?v=202612241602"></script>
+  <script src="tetes2.js?v=202612241602"></script>
+  <script src="effets.js?v=202612241602"></script>
+  <script src="heroes.js?v=202612241602"></script>
+  <script src="heroart.js?v=202612241602"></script>
+  <script src="render.js?v=202612241602"></script>
+  <script src="icones.js?v=202612241602"></script>
+  <script src="ui.js?v=202612241602"></script>
 </body>
 </html>

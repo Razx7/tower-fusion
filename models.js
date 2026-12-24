@@ -144,16 +144,15 @@ function drawSlimeDeath(c, g) {
 }
 
 /* ---------- Mascottes du menu : la tour et la gelée se font face ---------- */
-function drawMenuMascots(cv, time) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = 320, h = 130;
+function drawMenuMascots(cv, time) {   // la garnison devant le logo : Gatling, héros choisi, Gelée qui encaisse
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = 460, h = 150;
   if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
   const cyc = time % 1.6, fl = cyc < 0.1 ? 0.1 - cyc : 0;
-  drawModelTower(c, 'rapide', 3, 78, 62, 100, -0.12, time, fl, false, 0, 3);
+  drawModelTower(c, 'rapide', 4, 66, 84, 104, -0.12, time, fl, false, 0, 4);
   const hit = cyc > 0.1 && cyc < 0.2 ? 1 - (cyc - 0.1) / 0.1 : 0;
-  c.save(); c.translate(236, 70);
+  c.save(); c.translate(396, 104 - Math.abs(Math.sin(time * 3.2)) * 7);
   drawSlime(c, { r: 30, time, color: enemyColor('normal'), dist: time * 0.55, wobble: 1, dx: -1, dy: 0, hit, frozen: false });
   c.restore();
-  if (fl > 0) { c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.lineCap = 'round'; const x = 130 + (0.1 - fl) * 900; c.beginPath(); c.moveTo(x, 62); c.lineTo(x + 18, 62); c.stroke(); }
 }

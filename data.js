@@ -384,9 +384,9 @@ const CONFIG = {
     epique:  { name: 'Épique',  weight: 10, color: '#d68cff', max: 1 },
   },
   tags: {
-    arme:   { name: 'Arsenal',  glyph: '⚔' }, vue:    { name: 'Longue vue', glyph: '◎' }, or:     { name: 'Fortune', glyph: '$' },
-    feu:    { name: 'Brasier',  glyph: '✹' }, froid:  { name: 'Hiver',     glyph: '❄' }, poison: { name: 'Fléau',   glyph: '☠' },
-    foudre: { name: 'Orage',    glyph: 'ϟ' }, heros:  { name: 'Légende',   glyph: '♛' }, soin:   { name: 'Refuge',  glyph: '♥' },
+    arme:   { name: 'Arsenal',  ico: 'epees' }, vue:    { name: 'Longue vue', ico: 'longuevue' }, or:     { name: 'Fortune', ico: 'or' },
+    feu:    { name: 'Brasier',  ico: 'flamme' }, froid:  { name: 'Hiver',     ico: 'flocon' }, poison: { name: 'Fléau',   ico: 'crane' },
+    foudre: { name: 'Orage',    ico: 'eclair' }, heros:  { name: 'Légende',   ico: 'couronne' }, soin:   { name: 'Refuge',  ico: 'coeur' },
   },
   cards: [
     { id: 'aff',   rarity: 'commune', tag: 'arme',   name: 'Affûtage',          desc: '+8 % de dégâts',                         mods: { dmg: 0.08 } },
@@ -493,6 +493,14 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24d', date: '24 déc. 2026', tag: 'Interface', title: 'Toute l\'interface et les menus refaits',
+    items: ['Nouveau logo et menu d\'accueil : une enseigne de bois suspendue, avec le défi, le cadeau du jour et les actualités.',
+      'Cadres de bois sculpté à coins dorés, rubans de titre, tentures et parchemins sur tous les écrans.',
+      'Plus de 40 icônes dessinées remplacent les symboles et les emojis.',
+      'Le Grimoire est un vrai livre ouvert, le Bazar a son comptoir et un coffre qui s\'ouvre, les trophées sont des médailles.',
+      'En jeu : barres en bois, compteurs en laiton, fiche de tour plus lisible. Sur téléphone, le bouton « Passer la vague » ne cache plus la fiche.',
+      'Le titre et le bouton Retour restent visibles quand on fait défiler une page.',
+      'Corrigé : le choix « vague risquée » annonçait trop peu d\'ennemis.'] },
   { id: '2026-12-24c', date: '24 déc. 2026', tag: 'Graphismes', title: 'Les 13 mondes et leurs châteaux redessinés',
     items: ['Sols refaits : herbe dense, dunes, glace, basalte et rivières de lave, mer de nuages, nébuleuse… et des centaines de petits détails.',
       'Chemins en vraie matière : terre battue, pavés, dalles moussues, ponton à cordes, tapis étoilé bordé d\'ampoules, marbre et or, pierres à runes.',
@@ -764,6 +772,6 @@ function genWave(wd, n) {
 }
 
 // Résumé lisible d'une vague : « 8 Gelée · 4 Éclaireur »
-function waveSummary(wd, n) {
-  return genWave(wd, n).map((g) => g.count + ' ' + CONFIG.enemies[g.type].name).join(' · ');
+function waveSummary(wd, n, mul = 1) {   // mul : multiplicateur de nombre de la difficulté (les boss n'en dépendent pas)
+  return genWave(wd, n).map((g) => (CONFIG.enemies[g.type].boss ? g.count : Math.ceil(g.count * mul)) + ' ' + CONFIG.enemies[g.type].name).join(' · ');
 }

@@ -81,6 +81,8 @@ function tickWaveBar() {   // effectifs restants (par type et global), mis à jo
 // Texte du bouton de vague + texte fantôme (le plus long) : la taille du bouton ne change jamais
 const fmtNum = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' M' : n >= 1e4 ? Math.round(n / 1000) + ' k' : n >= 1000 ? (n / 1000).toFixed(1) + ' k' : String(Math.round(n));
 function setWaveBtn(t) { $('btn-wave').innerHTML = '<span>' + t + '</span><span class="ghost" aria-hidden="true">Lancer la vague 99 · risque ?</span>'; }
+// Icône d'un bouton du HUD : remplacée seulement quand elle change (updateHud passe souvent)
+function hudIco(id, nom) { const b = $(id); if (b.dataset.icone !== nom) { b.dataset.icone = nom; b.innerHTML = ico(nom); } }
 function updateHud() {
   if (!S) return;
   $('gold').textContent = S.gold;
@@ -112,10 +114,10 @@ function updateHud() {
   } else $('dps-panel').hidden = true;
   $('btn-skip').hidden = !(S.mode === 'build' && !S.demo && canSkipWave());   // proposé seulement si la vague est gagnée d'avance
   $('btn-speed').textContent = '×' + S.speed;
-  $('btn-pause').textContent = S.paused ? '▶' : '❚❚';
+  hudIco('btn-pause', S.paused ? 'lecture' : 'pause');
   $('btn-pause').setAttribute('aria-label', S.paused ? 'Reprendre' : 'Pause');
   $('btn-auto').setAttribute('aria-pressed', S.auto ? 'true' : 'false');
-  $('btn-sound').textContent = audioOn() ? '♪' : '∅';
+  hudIco('btn-sound', audioOn() ? 'son' : 'muet');
   $('btn-sound').setAttribute('aria-label', audioOn() ? 'Son : activé' : 'Son : coupé');
 }
 
@@ -345,7 +347,7 @@ function showInfo(t) {
   else if (t.level >= 3) hint += ' Ou sur une autre tour de même niveau pour tenter une fusion hybride (voir Recettes).';
   $('info-hint').textContent = hint;
   $('btn-sell').innerHTML = 'Vendre <i class="coin"></i>+' + sellValue(t);
-  $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
+  btnText($('btn-mode'), 'cible', 'Cible : ' + MODE_LABEL[t.mode]);
   $('tower-info').hidden = false;
 }
 function hideInfo() {
@@ -451,7 +453,7 @@ function requestWave() {
   const n = S.wave + 1;
   if (!riskAvailable(n)) { startWave(); return; }
   const r = CONFIG.risk, rg = r.gold + r.goldPerWave * n;
-  $('risk-info').innerHTML = '<b>Normale</b> : ' + waveSummary(WORLD, n) + '.<br><b>Risquée</b> : +' + Math.round((r.count - 1) * 100) + ' % d\'ennemis, +' + Math.round((r.hp - 1) * 100) + ' % de vie. Récompense : <b>+' + rg + ' or, +' + r.gems + ' gemmes</b> et score ×' + r.score + '.';
+  $('risk-info').innerHTML = '<b>Normale</b> : ' + waveSummary(WORLD, n, S.T ? S.T.count : 1) + '.<br><b>Risquée</b> : +' + Math.round((r.count - 1) * 100) + ' % d\'ennemis, +' + Math.round((r.hp - 1) * 100) + ' % de vie. Récompense : <b>+' + rg + ' or, +' + r.gems + ' gemmes</b> et score ×' + r.score + '.';
   S.paused = true; drag = null; updateHud(); show('risk');
 }
 function chooseWave(risky) { S.paused = false; hideScreens(); startWave(risky); }
@@ -479,7 +481,7 @@ function renderCards() {
     b.type = 'button'; b.className = 'bcard ' + c.rarity;
     b.style.setProperty('--rc', r.color);
     const own = cardCount(id);
-    b.innerHTML = '<span class="rar">' + r.name + '</span><span class="glyph">' + tg.glyph + '</span><strong>' + c.name + '</strong><span class="fam">' + tg.name + '</span><span class="desc">' + c.desc + '</span>' + (own ? '<span class="own">Déjà ×' + own + '</span>' : '');
+    b.innerHTML = '<span class="rar">' + r.name + '</span><span class="glyph">' + ico(tg.ico) + '</span><strong>' + c.name + '</strong><span class="fam">' + tg.name + '</span><span class="desc">' + c.desc + '</span>' + (own ? '<span class="own">Déjà ×' + own + '</span>' : '');
     b.addEventListener('click', () => {
       S.cardOffer = null; hideScreens(); S.paused = false;
       pickCard(id); updateHud();
@@ -490,7 +492,7 @@ function renderCards() {
   rr.textContent = S.rerolled ? 'Déjà relancé' : 'Relancer (' + CONFIG.rerollCost + ' gemmes)';
   rr.disabled = S.rerolled || SAVE.gems < CONFIG.rerollCost;
   const owned = $('card-owned');
-  const syn = activeSynergies(S.cards).map((s) => '<li><b>' + CONFIG.tags[s.tag].glyph + ' ' + CONFIG.tags[s.tag].name + '</b> : ' + s.tier.desc + '</li>').join('');
+  const syn = activeSynergies(S.cards).map((s) => '<li><b>' + ico(CONFIG.tags[s.tag].ico) + ' ' + CONFIG.tags[s.tag].name + '</b> : ' + s.tier.desc + '</li>').join('');
   const hints = Object.keys(CONFIG.synergies).filter((t) => tagCount(t) > 0).map((t) => {
     const nxt = CONFIG.synergies[t].find((x) => tagCount(t) < x.n);
     return nxt ? '<li class="soft">' + CONFIG.tags[t].name + ' ' + tagCount(t) + '/' + nxt.n + ' → ' + nxt.desc + '</li>' : '';
@@ -509,9 +511,9 @@ function refreshMenu() {
   $('menu-gems').textContent = SAVE.gems;
   $('btn-daily').hidden = !dailyAvailable();
   const ch = dailyChallenge(todayKey()), cs = dailyState();
-  $('btn-challenge').innerHTML = '<b>Défi du jour · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '</b><small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
+  $('btn-challenge').innerHTML = ico('epees') + '<b>Défi du jour · ' + CONFIG.worlds[ch.world].name + ' · ' + ch.rule.name + '</b><small>' + ch.rule.desc + (cs.won ? ' — réussi ✓' : ' — +' + DAILY_REWARD.base + ' gemmes et plus') + (cs.best ? ' · meilleur ' + cs.best : '') + '</small>';
   $('shop-badge').hidden = SAVE.gems < 8;
-  $('btn-sound2').textContent = 'Audio';
+  btnText($('btn-sound2'), 'son', 'Audio');
   $('news-badge').hidden = !newsUnread();
   $('news-badge').textContent = newsUnread();
 }
@@ -528,7 +530,7 @@ function renderNews() {
     + '<h3>' + esc(n.title) + '</h3><ul>' + n.items.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></article>').join('');
   SAVE.newsSeen = NEWS[0].id; saveSoon();   // tout est lu à l'ouverture (les « NOUVEAU » restent affichés cette fois)
 }
-function refreshSoundLabels() { $('btn-sound3').textContent = 'Réglages audio'; refreshMenu(); }
+function refreshSoundLabels() { btnText($('btn-sound3'), 'son', 'Réglages audio'); refreshMenu(); }
 
 /* ---------- Choix du monde ---------- */
 const THUMBS = [];
@@ -577,7 +579,7 @@ function renderWorlds() {
   CONFIG.worlds.forEach((w, i) => {
     const rec = worldRec(w.id), locked = !worldUnlocked(i);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'world' + (locked ? ' locked' : '') + (rec.stars >= 3 ? ' perfect' : '');
+    b.type = 'button'; b.dataset.n = i + 1; b.className = 'world' + (locked ? ' locked' : '') + (rec.stars >= 3 ? ' perfect' : '');
     const cv = document.createElement('canvas'); cv.width = 360; cv.height = 288;
     queueThumb(cv, i);
     b.appendChild(cv);
@@ -609,7 +611,7 @@ function renderHeroes() {
     b.style.setProperty('--hc', d.color); b.style.setProperty('--n', n);
     b.innerHTML = '<span class="h-rib"></span><div class="h-stage"><canvas width="264" height="264" style="width:132px;height:132px"></canvas></div><b class="h-name"></b><small class="bl"></small>'
       + '<div class="h-skill"><i class="key">H</i><span><u class="abn"></u><em class="abd"></em></span></div>'
-      + '<div class="h-skill pas"><i class="key">✦</i><span><u>Passif</u><em class="pad"></em></span></div><span class="h-cta"></span>';
+      + '<div class="h-skill pas"><i class="key">' + ico('score') + '</i><span><u>Passif</u><em class="pad"></em></span></div><span class="h-cta"></span>';
     b.querySelector('.h-rib').textContent = sel ? 'Équipé' : ok ? 'Libre' : 'Verrou';
     b.querySelector('.h-name').textContent = d.name;
     b.querySelector('.bl').textContent = d.blurb;
@@ -659,8 +661,8 @@ function renderPrep() {
     b.style.setProperty('--tc', T.color);
     const rel = (k) => String(Math.round(T[k] / CONFIG.tiers[0][k] * 100) / 100).replace('.', ','), N = CONFIG.tiers[0];
     const bonus = t ? 'par rapport au Normal : PV ×' + rel('hp') + ' · nombre ×' + rel('count') + ' · vitesse ×' + rel('speed') + ' · vies ' + Math.round(T.lives * 100) + ' % · gemmes ×' + T.gems : 'Difficulté de base : PV ×' + String(CONFIG.difficulty.hp).replace('.', ',') + ', ennemis ×' + String(CONFIG.difficulty.count).replace('.', ',') + ', boss ×' + String(CONFIG.difficulty.bossHp).replace('.', ',');
-    b.innerHTML = '<b></b><small></small>';
-    b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + (ok ? '' : ' 🔒');
+    b.innerHTML = '<span class="t-ico">' + (ok ? ico('crane').repeat(t + 1) : ico('cadenas')) + '</span><b></b><small></small>';
+    b.querySelector('b').textContent = T.name + (done ? ' ✓' : '') + '';
     b.querySelector('small').textContent = ok ? bonus : 'Termine ' + CONFIG.tiers[t - 1].name;
     b.addEventListener('click', () => { SFX.play('click'); if (!ok) { toast('Termine d\'abord ' + CONFIG.tiers[t - 1].name, 'warn'); return; } prepTier = t; renderPrep(); });
     list.appendChild(b);
@@ -702,7 +704,7 @@ function renderPrep() {
 /* ---------- Bazar royal (boutique permanente) ---------- */
 let shopTab = 'up', shopFilter = 'all', shopFlash = null;
 const chestLog = [];                       // derniers tirages du coffre (cette session)
-const UP_ICON = { gold: '<i class="coin"></i>', lives: '<i class="heart">♥</i>', gems: GEM, power: '⚔', vision: '◎', loot: '$', sell: '⚖' };
+const UP_ICON = { gold: '<i class="coin"></i>', lives: '<i class="heart"></i>', gems: GEM, power: ico('epees'), vision: ico('longuevue'), loot: ico('bourse'), sell: ico('balance') };
 const UP_COL = { gold: '#ffcb3d', lives: '#ff5a6a', gems: '#5ee7ff', power: '#ff8a3d', vision: '#8f9bff', loot: '#5fe0a0', sell: '#c79bff' };
 const bxEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PACK_MUL = 2.6;                      // un pack de 3 sorts coûte 2,6 × le prix à l'unité (−13 %)
@@ -752,10 +754,10 @@ function shopStats() {
 }
 function shopTip(body, goal) {
   const tip = document.createElement('div'); tip.className = 'bx-tip';
-  if (!goal) { tip.innerHTML = '<i>★</i><p><b>Le marchand est impressionné.</b> Tu as tout acheté : il ne reste que les sorts et le coffre.</p>'; body.appendChild(tip); return; }
+  if (!goal) { tip.innerHTML = '<i>' + ico('couronne') + '</i><p><b>Le marchand est impressionné.</b> Tu as tout acheté : il ne reste que les sorts et le coffre.</p>'; body.appendChild(tip); return; }
   const miss = goal.cost - SAVE.gems, ok = miss <= 0;
   tip.classList.toggle('ok', ok);
-  tip.innerHTML = '<i>' + (ok ? '✔' : '☞') + '</i><p></p>';
+  tip.innerHTML = '<i>' + ico(ok ? 'valide' : 'cible') + '</i><p></p>';
   tip.querySelector('p').innerHTML = ok ? 'Bon plan : tu peux t’offrir <b>' + bxEsc(goal.name) + '</b> pour ' + goal.cost + ' ' + GEM + '.' : 'Prochain achat : <b>' + bxEsc(goal.name) + '</b> — encore <b>' + miss + '</b> ' + GEM + ' à gagner.';
   if (goal.tab !== shopTab) {
     const go = document.createElement('button'); go.type = 'button'; go.className = 'small'; go.textContent = 'Voir';
@@ -777,7 +779,7 @@ function renderShopUp(body) {
   const list = document.createElement('div'); list.className = 'bx-list'; body.appendChild(list);
   for (const id of ids) {
     const u = CONFIG.upgrades[id], lv = upLevel(id), max = lv >= u.max, cost = u.costs[lv];
-    const row = bxCard('bx-up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : '')), UP_COL[id] || '#8f9bff', UP_ICON[id] || '★', 'up' + id);
+    const row = bxCard('bx-up' + (max ? ' done' : (SAVE.gems >= cost ? ' can' : '')), UP_COL[id] || '#8f9bff', UP_ICON[id] || ico('score'), 'up' + id);
     row.querySelector('h4').innerHTML = bxEsc(u.name) + ' <em>niv. ' + lv + ' / ' + u.max + '</em>';
     row.querySelector('p').textContent = u.desc;
     row.querySelector('.bx-body').insertAdjacentHTML('beforeend', bxTrack(lv, u.max) +
@@ -833,7 +835,7 @@ function renderShopTowers(body) {
     t.innerHTML = '<canvas></canvas><b></b><span></span>';
     drawIcon(t.querySelector('canvas'), type, 56);
     t.querySelector('b').textContent = def.name;
-    t.querySelector('span').innerHTML = have ? '✓' : (SAVE.gems >= def.unlock ? '' : '🔒 ') + def.unlock + ' ' + GEM;
+    t.querySelector('span').innerHTML = have ? ico('valide') : (SAVE.gems >= def.unlock ? '' : ico('cadenas')) + def.unlock + ' ' + GEM;
     t.addEventListener('click', () => { shopSel = type; shopLv = 0; SFX.play('click'); renderShop(); });
     tiles.appendChild(t);
   }
@@ -894,7 +896,7 @@ function chestLogHtml() {
 function renderShopChest(body) {
   shopHead(body, 'Coffre mystère', 'un tirage au sort : gemmes, jackpot ou sorts');
   const box = document.createElement('div'); box.className = 'bx-chest';
-  box.innerHTML = '<div class="bx-stage"><div class="rays"></div><div class="chest-box" role="button" tabindex="0" aria-label="Coffre mystère">🎁</div><div class="chest-res" id="chest-res">Tente ta chance !</div></div>' +
+  box.innerHTML = '<div class="bx-stage"><div class="rays"></div><div class="chest-box" role="button" tabindex="0" aria-label="Coffre mystère">' + coffreSvg() + '</div><div class="chest-res" id="chest-res">Tente ta chance !</div></div>' +
     '<div class="bx-side"><h4>Butin possible</h4><ul class="bx-odds">' + chestOdds().map(([k, n, d, p]) => '<li class="o-' + k + '"><b>' + n + '</b><span>' + d + '</span><em>' + p + '</em></li>').join('') + '</ul>' +
     '<h4>Derniers tirages</h4><ul class="bx-log" id="chest-log">' + chestLogHtml() + '</ul></div>';
   const go = buyButton(CONFIG.chest.cost, SAVE.gems < CONFIG.chest.cost, () => openChestUi(box), 'Ouvrir ·'); go.classList.add('big');
@@ -962,7 +964,7 @@ function renderAch() {
     const m = document.createElement('div'); m.className = 'medal' + (done ? ' done' : '');
     m.style.setProperty('--p', pc);
     m.innerHTML = '<div class="m-ring"><div class="m-core"></div></div><h4></h4><p></p><span class="m-rw"></span>';
-    m.querySelector('.m-core').textContent = done ? '★' : pc + '%';
+    m.querySelector('.m-core').innerHTML = done ? ico('coupe') : pc + '%';
     m.querySelector('h4').textContent = a.name;
     m.querySelector('p').textContent = a.desc + (done ? '' : ' (' + cur + '/' + a.goal + ')');
     m.querySelector('.m-rw').innerHTML = '+' + a.gems + ' ' + GEM;
@@ -1047,7 +1049,7 @@ function renderRecipePage(id) {
   for (const [t, d] of [[h.a, A], [h.b, B]]) {
     const own = towerUnlocked(t), c = document.createElement('div'); c.className = 'gr-ingr' + (own ? ' own' : '');
     c.appendChild(recOrb(t, 56, 3)); c.insertAdjacentHTML('beforeend', '<b></b><small></small>');
-    c.querySelector('b').textContent = d.name; c.querySelector('small').textContent = own ? 'Possédée ✓' : '🔒 Bazar · ' + d.unlock + ' gemmes';
+    c.querySelector('b').textContent = d.name; c.querySelector('small').textContent = own ? 'Possédée ✓' : 'Bazar · ' + d.unlock + ' gemmes';
     eq.appendChild(c); if (t === h.a) eq.insertAdjacentHTML('beforeend', '<i>+</i>');
   }
   eq.insertAdjacentHTML('beforeend', '<i>⇒</i>');
@@ -1067,7 +1069,7 @@ function renderRecipePage(id) {
     bars.innerHTML = rows.map(([n, v, pct, txt], i) => '<div class="bx-bar"><span>' + n + '</span><div class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(pct * 100))) + '%"></i></div><b>' + txt + (prow[i] && v > prow[i] ? '<i class="up">▲</i>' : '') + '</b></div>').join('');
     for (const k of Object.keys(HTRAITS)) if (s[k]) { const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = HTRAITS[k][0] + ' <b></b>'; c.querySelector('b').textContent = HTRAITS[k][1](s[k]); tr.appendChild(c); }
     if (!tr.children.length) tr.hidden = true;
-  } else { stars.hidden = true; bars.innerHTML = '<p class="gr-lock">🔒 Caractéristiques et niveaux révélés à la première fusion.</p>'; tr.hidden = true; }
+  } else { stars.hidden = true; bars.innerHTML = '<p class="gr-lock">' + ico('cadenas') + ' Caractéristiques et niveaux révélés à la première fusion.</p>'; tr.hidden = true; }
   pg.querySelector('.gr-tip').innerHTML = 'Comment faire : <b>glisse</b> une tour de niveau 3, 4 ou 5 sur une autre, de même niveau et de type différent. Le niveau de l’hybride (★1 à ★3) suit celui des ingrédients.';
   return pg;
 }
@@ -1076,7 +1078,7 @@ function renderRecipePage(id) {
 function showEnd(r) {
   const title = $('end-title');
   title.textContent = r.daily && r.win ? 'Défi réussi !' : r.win ? 'Victoire !' : r.endless ? 'Fin de la partie' : 'Défaite…';
-  title.className = r.win ? 'win' : 'lose';
+  title.className = r.win ? 'win' : 'lose'; $('screen-end').classList.toggle('gagne', !!r.win);
   document.querySelectorAll('#end-stars i').forEach((el, i) => { el.className = r.win && i < r.stars ? 'on' : ''; });
   $('end-stars').hidden = r.endless;
   $('end-text').textContent = r.win
@@ -1108,8 +1110,8 @@ function applyMusic() {
 }
 function refreshFxLabels() {
   const rd = FX.reduced, sh = !(SAVE.fx.shake === false);
-  for (const id of ['btn-fx2', 'btn-fx3']) $(id).textContent = 'Effets : ' + (rd ? 'réduits' : 'complets');
-  for (const id of ['btn-shake2', 'btn-shake3']) { $(id).textContent = 'Secousses : ' + (sh && !rd ? 'oui' : 'non'); $(id).disabled = rd; }
+  for (const id of ['btn-fx2', 'btn-fx3']) { btnText($(id), 'etincelles', 'Effets : ' + (rd ? 'réduits' : 'complets')); $(id).classList.toggle('off', rd); }
+  for (const id of ['btn-shake2', 'btn-shake3']) { btnText($(id), 'secousse', 'Secousses : ' + (sh && !rd ? 'oui' : 'non')); $(id).disabled = rd; $(id).classList.toggle('off', !(sh && !rd)); }
 }
 function toggleFx() { SAVE.fx.reduced = !SAVE.fx.reduced; saveSoon(); SFX.play('click'); if (typeof buildBackground === 'function') buildBackground(); refreshFxLabels(); }
 function toggleShake() { SAVE.fx.shake = SAVE.fx.shake === false; saveSoon(); SFX.play('click'); refreshFxLabels(); }
@@ -1124,9 +1126,9 @@ function cycleSound() {
 let audioFrom = 'menu';
 const VOL_KEYS = ['master', 'music', 'sfx'];
 function renderAudio() {
-  for (const k of VOL_KEYS) { const r = $('vol-' + k); r.value = Math.round(SAVE.audio[k] * 100); r.nextElementSibling.textContent = r.value + ' %'; }
-  $('btn-music-on').textContent = 'Musique : ' + (SAVE.audio.musicOn ? 'activée' : 'coupée');
-  $('btn-sfx-on').textContent = 'Effets sonores : ' + (SAVE.audio.sfxOn ? 'activés' : 'coupés');
+  for (const k of VOL_KEYS) { const r = $('vol-' + k); r.value = Math.round(SAVE.audio[k] * 100); r.nextElementSibling.textContent = r.value + ' %'; r.style.setProperty('--v', r.value + '%'); }
+  btnText($('btn-music-on'), SAVE.audio.musicOn ? 'son' : 'muet', 'Musique : ' + (SAVE.audio.musicOn ? 'activée' : 'coupée'));
+  btnText($('btn-sfx-on'), SAVE.audio.sfxOn ? 'son' : 'muet', 'Effets sonores : ' + (SAVE.audio.sfxOn ? 'activés' : 'coupés'));
   $('btn-music-on').classList.toggle('off', !SAVE.audio.musicOn); $('btn-sfx-on').classList.toggle('off', !SAVE.audio.sfxOn);
 }
 function openAudio() { audioFrom = currentScreen === 'pause' ? 'pause' : 'menu'; show('audio'); }
@@ -1358,6 +1360,7 @@ function recoverCanvases() {
 }
 
 function init() {
+  poserMatieres();
   { const tb = document.createElement('div'); tb.id = 'tier-badge'; tb.hidden = true; document.body.appendChild(tb); }
   if (TEST_MODE) { const b = document.createElement('div'); b.textContent = 'MODE TEST : tous les mondes débloqués'; b.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:9999;padding:3px 12px;border-radius:12px;background:#ffcb3d;color:#4a2600;font:900 .72rem sans-serif;border:2px solid #2a1d3f;pointer-events:none'; document.body.appendChild(b); }
   buildShop();
@@ -1441,7 +1444,7 @@ function init() {
   $('btn-mode').addEventListener('click', () => {
     const t = S && S.selected; if (!t) return;
     t.mode = t.mode === 'first' ? 'strong' : t.mode === 'strong' ? 'close' : 'first';
-    SFX.play('click'); $('btn-mode').textContent = 'Cible : ' + MODE_LABEL[t.mode];
+    SFX.play('click'); btnText($('btn-mode'), 'cible', 'Cible : ' + MODE_LABEL[t.mode]);
   });
   $('btn-close-info').addEventListener('click', hideInfo);
 
