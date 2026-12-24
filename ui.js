@@ -176,7 +176,7 @@ function buildShop() {
     card.title = def.name + ' — ' + def.description + (l1.damage ? ' (dégâts ' + l1.damage + ', portée ' + l1.range + ')' : '');
     card.style.setProperty('--tc', def.color);
     const cv = document.createElement('canvas');
-    drawIcon(cv, type, 56);
+    setTimeout(drawIcon, 60 + i * 15, cv, type, 56);      // une par une après l'ouverture : la barre est cachée au menu
     card.appendChild(cv);
     const txt = document.createElement('div');
     txt.className = 'card-text';
@@ -1297,13 +1297,19 @@ const STEP = 1 / 60;
 let acc = 0;
 // Téléphone un peu lent : propose automatiquement les effets réduits (une seule fois)
 let slowMs = 0, slowN = 0;
+// Mesure la fluidité en partie. Sous ~33 images/s, on allège par paliers de 2,5 s, du moins au plus visible :
+// finesse du dessin, puis éclairage des modèles, puis « effets réduits » (proposé une seule fois).
 function watchPerf(dt) {
-  if (SAVE.fx.autoAsked || SAVE.fx.reduced || document.hidden || !S || S.paused || dt <= 0) return;
+  if (SAVE.fx.reduced || document.hidden || !S || S.demo || S.paused || dt <= 0) return;
   slowMs += dt; slowN++;
-  if (slowN < 180) return;
+  if (slowMs < 2.5) return;
   const avg = slowMs / slowN;
   slowMs = 0; slowN = 0;
-  if (avg > 0.034) {
+  if (avg < 0.03) return;
+  if (RES_MAX > 1.5 && window.devicePixelRatio > 1.5) { RES_MAX = 1.5; resize(); }
+  else if (LUM.ok) LUM.ok = false;
+  else if (RES_MAX > 1.2 && window.devicePixelRatio > 1.2) { RES_MAX = 1.2; resize(); }
+  else if (!SAVE.fx.autoAsked) {
     SAVE.fx.autoAsked = true; SAVE.fx.reduced = true; saveSoon(); buildBackground(); refreshFxLabels();
     toast('Effets réduits activés pour fluidifier le jeu (modifiable dans Pause)', 'warn');
   }
@@ -1319,16 +1325,22 @@ function frame(now) {
     try { canvas.width = canvas.width; resize(); } catch (e2) { /* rien */ }
   }
 }
+// Temps minimal entre deux images dessinées : pleine vitesse en partie, 30 images/s au menu,
+// presque rien quand un écran couvre la carte (le téléphone chauffe moins)
+function pauseDessin() { return !currentScreen ? 0 : currentScreen === 'menu' || currentScreen === 'end' ? 30 : 500; }
+let dessinA = 0;
 function step(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   last = now;
-  if (S && !S.paused && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
+  const couvert = pauseDessin();
+  if (S && !S.paused && couvert < 500 && (S.mode === 'menu' || S.mode === 'build' || S.mode === 'wave' || S.mode === 'victory' || S.mode === 'defeat')) {
     acc += dt * S.speed;
     let n = 0;
     while (acc >= STEP && n++ < 16) { update(STEP); acc -= STEP; }
     if (n >= 16) acc = 0;
   }
-  render();
+  if (now - dessinA >= couvert) { dessinA = now; render(); }
+  else return;
   if (currentScreen === 'menu') drawMenuMascots($('menu-mascots'), now / 1000);
   if (S && !S.demo) { tickSpells(); tickTuto(); tickCardOffer(); }
   tickWaveBar();
@@ -1477,7 +1489,7 @@ function init() {
     if (!document.hidden) recoverCanvases();     // au retour sur l'onglet, le navigateur a pu effacer les canvas
   });
   canvas.addEventListener('contextrestored', recoverCanvases);
-  window.addEventListener('pageshow', recoverCanvases);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) recoverCanvases(); });   // page ressortie du cache, pas au premier chargement
   window.addEventListener('pointerdown', function once() { applyMusic(); window.removeEventListener('pointerdown', once); });
 
   updateHud(); refreshShop(); refreshSpells();

@@ -110,6 +110,7 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 - Bouton **Auto** : enchaîne les vagues tout seul.
 - Le plateau s'adapte à l'écran (cases d'herbe en plus sur les écrans larges) ; bouton **⛶** pour le plein écran.
 - **Effets réduits** et **Secousses** (menu / pause) pour les téléphones lents.
+- **Fluidité automatique** : si le jeu passe sous ~33 images par seconde, il allège par paliers (finesse du dessin, éclairage, puis effets réduits).
 
 ## Modifier le jeu
 

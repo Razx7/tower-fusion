@@ -27,6 +27,6 @@ Les fichiers de dessin sont gros (voir `tools/index.sh` pour les tailles ; besti
 ## Pièges connus
 - Couleurs en hex à 6 chiffres : `drawRange` leur ajoute un suffixe d'opacité.
 - Scope global partagé : deux fonctions de même nom = la dernière gagne (ex. ancien doublon `crown`). Vérifier avec `tools/map.sh -g NOM` avant d'en créer une.
-- Performance : beaucoup d'ennemis coûtent cher ; `FX.reduced` est la soupape.
+- Performance : le poste le plus cher est `relief()` (lumiere.js) : toujours donner une `key` à un modèle dessiné en jeu, sinon il est rééclairé à chaque image. Canvas limité à `RES_MAX` = 2 pixels par pixel CSS. `watchPerf` (ui.js) allège par paliers : `RES_MAX` 1,5 → `LUM.ok` → 1,2 → `FX.reduced`. `pauseDessin()` : 30 images/s au menu, 2 par seconde derrière un écran. Pas d'animation CSS d'ombre (`box-shadow`) en boucle.
 
 Vérifier : `node tools/sheet.js ennemis|boss|tours|TYPE,TYPE [--etats] [--zoom N] -o SCRATCH/x.png` (une planche légère ; `--etats` = touché, gelé, ralenti, poison, rage, bouclier). Écran réel : `node tools/check.js --shots DOSSIER`.

@@ -493,6 +493,11 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24f', date: '24 déc. 2026', tag: 'Performances', title: 'Jeu plus fluide et plus léger',
+    items: ['Combats nettement plus fluides sur téléphone, avec le même rendu.',
+      'Le jeu s\'ouvre plus vite.',
+      'Moins de batterie : la carte n\'est presque plus redessinée derrière la boutique, la pause ou les autres écrans.',
+      'Si l\'appareil peine, la finesse du dessin baisse d\'abord ; les effets réduits ne viennent qu\'en dernier recours.'] },
   { id: '2026-12-24e', date: '24 déc. 2026', tag: 'Audio', title: 'Musique et bruitages entièrement refaits',
     items: ['15 nouveaux morceaux : chaque monde a sa composition et son orchestre (gigue à la Prairie, oud et duduk au Désert, valse au Glacier, steel-drum à la Plage, orgue au Cimetière…).',
       'De vrais timbres d\'instruments à la place des sons électroniques.',

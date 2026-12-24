@@ -31,7 +31,7 @@ function drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, me
   const head = TOWER_HEADS[type];
   if (head) relief(c, 46 * u, 62 * u, 30 * u, (k) => head(k, { u, level, angle, time, fk, ph, col, trim }), {
     d: 1.9 * u, tint: '#ff7a2a', tintA: stunned ? 0.3 : 0,
-    key: seed === undefined ? undefined : 't' + seed, t: rest, sig: type + level + (stunned ? 's' : '') + (fk > 0 ? Math.ceil(fk * 4) : 0) + '|' + Math.round(angle * 14), age: 0.05,
+    key: seed === undefined ? undefined : 't' + seed, t: rest, sig: type + level + (stunned ? 's' : '') + (fk > 0 ? Math.ceil(fk * 4) : 0) + '|' + Math.round(angle * 14), age: 0.06,
   });
   // Étoiles : tours de base 1 à 5 (dorées puis arc-en-ciel) ; hybrides 1 à 3 (niveau 3/4/5), toujours arc-en-ciel
   drawStars(c, u, level + EXTRA_STARS - (hyb ? 2 : 0), 27, hyb ? 4.8 : 4.1, hyb || level >= 4, time);

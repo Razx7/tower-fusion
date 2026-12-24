@@ -6,22 +6,18 @@
    de lumière (haut gauche), une ombre propre (bas droite) et un dégradé global :
    tout le bestiaire et toutes les tours partagent ainsi la même lumière.
    Avec o.key (tour ou ennemi en jeu), l'image obtenue est gardée et recopiée à
-   chaque trame ; elle n'est repeinte que ~20 à 30 fois par seconde, par roulement
-   (LUM.budget repeints par trame au plus) et en lot (lumFlush) : le coût reste borné.
+   chaque trame ; elle n'est repeinte que ~15 à 30 fois par seconde, les plus en retard
+   d'abord (LUM.budget repeints par trame au plus) et en lot (lumFlush) : le coût reste borné.
    L'éclairage seul est coupé si effets réduits ou si l'appareil rame.
    ===================================================================== */
-const LUM = { a: null, ac: null, m: null, mc: null, w: 0, h: 0, ok: true, ema: 1 / 60, slow: 0, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
+const LUM = { a: null, ac: null, m: null, mc: null, w: 0, h: 0, ok: true, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
 
 function lumReset() { LUM.a = LUM.m = null; LUM.w = LUM.h = 0; LUM.glows = {}; LUM.tiles.clear(); LUM.free.length = LUM.queue.length = 0; }
-// Appelé à chaque trame : budget de repeints, recyclage des images inutilisées, mesure de la fluidité
-// (après ~2 s sous 34 images/s, l'éclairage est coupé ; il ne revient pas : pas de clignotement)
-function lumTick(dt) {
-  LUM.now = performance.now() / 1000; LUM.budget = LUM.ok ? 16 : 9;
+// Appelé à chaque trame : budget de repeints et recyclage des images inutilisées
+// (si l'appareil rame, watchPerf, dans ui.js, met LUM.ok à false : l'éclairage est coupé)
+function lumTick() {
+  LUM.now = performance.now() / 1000; LUM.budget = LUM.ok ? 10 : 7;
   if (LUM.tiles.size) for (const [k, t] of LUM.tiles) if (LUM.now - t.used > 1) { LUM.tiles.delete(k); if (LUM.free.length < 40) LUM.free.push(t); }
-  if (dt <= 0 || dt >= 0.1) return;               // onglet masqué, chargement
-  LUM.ema += (dt - LUM.ema) * 0.05;
-  LUM.slow = LUM.ema > 1 / 34 ? LUM.slow + dt : 0;
-  if (LUM.slow > 2) LUM.ok = false;
 }
 function lumOn() { return LUM.ok && !FX.reduced; }
 
@@ -35,16 +31,17 @@ function lumSize(w, h) {
     LUM.a.width = LUM.m.width = LUM.w; LUM.a.height = LUM.m.height = LUM.h;
   }
 }
-// Croissant de lumière ou d'ombre : silhouette moins elle-même décalée de (dx, dy)
-function lumCrescent(w, h, dx, dy, color, mode, alpha) {
-  const { a, ac, m, mc } = LUM;
+// Croissant de lumière ou d'ombre : silhouette moins elle-même décalée de (dx, dy).
+// Le masque est calculé à l'échelle k (moitié sur les écrans fins) : 4 fois moins de pixels, différence invisible
+function lumCrescent(W, H, dx, dy, color, mode, alpha, k) {
+  const { a, ac, m, mc } = LUM, w = W * k, h = H * k; dx *= k; dy *= k;
   mc.save(); mc.beginPath(); mc.rect(0, 0, w, h); mc.clip();            // sans découpe, ces modes balaient tout le canvas
-  mc.globalCompositeOperation = 'copy'; mc.drawImage(a, 0, 0, w, h, 0, 0, w, h);
-  mc.globalCompositeOperation = 'destination-out'; mc.drawImage(a, 0, 0, w, h, dx, dy, w, h);
+  mc.globalCompositeOperation = 'copy'; mc.drawImage(a, 0, 0, W, H, 0, 0, w, h);
+  mc.globalCompositeOperation = 'destination-out'; mc.drawImage(a, 0, 0, W, H, dx, dy, w, h);
   mc.globalCompositeOperation = 'destination-in'; mc.drawImage(m, 0, 0, w, h, 0, 0, w, h); mc.drawImage(m, 0, 0, w, h, 0, 0, w, h);   // écarte les halos translucides
   mc.globalCompositeOperation = 'source-in'; mc.fillStyle = color; mc.fillRect(0, 0, w, h);
   mc.restore();
-  ac.globalCompositeOperation = mode; ac.globalAlpha = alpha; ac.drawImage(m, 0, 0, w, h, 0, 0, w, h); ac.globalAlpha = 1;
+  ac.globalCompositeOperation = mode; ac.globalAlpha = alpha; ac.drawImage(m, 0, 0, w, h, 0, 0, W, H); ac.globalAlpha = 1;
 }
 // Boîte en pixels d'écran, relative à l'origine du modèle
 function lumBox(t, hw, up, dn) {
@@ -58,7 +55,7 @@ function lumBox(t, hw, up, dn) {
 function lumPaint(list) {
   let x = 0, y = 0, row = 0, W = 0; const max = list.length > 1 ? 1400 : 1e9;
   for (const j of list) { if (x + j.w > max) { x = 0; y += row; row = 0; } j.x = x; j.y = y; x += j.w; row = Math.max(row, j.h); W = Math.max(W, x); }
-  const H = y + row; lumSize(W, H);
+  W = (W + 1) & ~1; const H = (y + row + 1) & ~1; lumSize(W, H);
   const ac = LUM.ac, lit = lumOn();
   ac.setTransform(1, 0, 0, 1, 0, 0); ac.globalCompositeOperation = 'source-over'; ac.globalAlpha = 1; ac.clearRect(0, 0, W + 1, H + 1);
   let d = 1e9;
@@ -67,8 +64,9 @@ function lumPaint(list) {
     ac.save(); ac.beginPath(); ac.rect(j.x, j.y, j.w, j.h); ac.clip(); ac.setTransform(t.a, t.b, t.c, t.d, j.x - j.ox, j.y - j.oy); j.paint(ac); ac.restore();
   }
   if (lit) {
-    lumCrescent(W, H, -d, -d * 1.2, '#2a1060', 'multiply', 0.38);     // ombre propre
-    lumCrescent(W, H, d * 0.9, d, '#fff6dc', 'overlay', 0.72);          // liseré de lumière
+    const k = d >= 2.2 ? 0.5 : 1;
+    lumCrescent(W, H, -d, -d * 1.2, '#2a1060', 'multiply', 0.38, k);     // ombre propre
+    lumCrescent(W, H, d * 0.9, d, '#fff6dc', 'overlay', 0.72, k);          // liseré de lumière
   }
   ac.globalCompositeOperation = 'source-atop';
   for (const j of list) {
@@ -95,7 +93,9 @@ function lumStore(j) {
 // Repeint en une fois tous les modèles demandés pendant la trame (visibles à la trame suivante)
 function lumFlush() {
   if (!LUM.queue.length) return;
-  const list = LUM.queue; LUM.queue = [];
+  let list = LUM.queue; LUM.queue = [];
+  if (list.length > LUM.budget) list = list.sort((a, b) => b.retard - a.retard).slice(0, LUM.budget);      // les plus en retard d'abord : personne n'est oublié
+  for (const j of list) Object.assign(j, lumBox(j.t, j.hw, j.up, j.dn));
   lumPaint(list); for (const j of list) lumStore(j);
 }
 // Peint « paint(c) » avec l'éclairage commun. Boîte locale : ±hw en largeur, up au-dessus, dn au-dessous.
@@ -110,7 +110,8 @@ function relief(c, hw, up, dn, paint, o) {
   const now = c.getTransform(), t = o.t || now;
   let q = keep ? LUM.tiles.get(o.key) : null;
   if (q) {
-    if (!o.fige && LUM.budget > 0 && (q.sig !== o.sig || LUM.now - q.at > (o.age || 0.04))) { LUM.budget--; LUM.queue.push(Object.assign(lumBox(t, hw, up, dn), { t, paint, o })); }
+    const retard = (LUM.now - q.at) / (o.age || 0.04) + (q.sig !== o.sig ? 1 : 0);
+    if (!o.fige && retard > 1) LUM.queue.push({ hw, up, dn, t, paint, o, retard });
     q.used = LUM.now; lumBlit(c, q, now); return;
   }
   const j = Object.assign(lumBox(t, hw, up, dn), { t, paint, o });

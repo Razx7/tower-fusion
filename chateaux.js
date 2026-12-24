@@ -153,6 +153,6 @@ function drawCastle(c, time) {
   c.translate(0, 24); c.scale(0.86, 0.86);
   if (hitK > 0) { c.translate(Math.sin(time * 70) * 3 * hitK, 0); c.scale(1 + 0.05 * hitK, 1 - 0.07 * hitK); }
   c.translate(0, -24);
-  relief(c, 66, 114, 48, (k) => { CASTLE_ART[id](k, t, hitK); castleDamage(k, ratio, t); }, { d: 2.2, key: 'chateau', sig: id + Math.ceil(ratio * 3), age: FX.reduced ? 5 : 0.06, hit: hitK * 0.5 });
+  relief(c, 66, 114, 48, (k) => { CASTLE_ART[id](k, t, hitK); castleDamage(k, ratio, t); }, { d: 2.2, key: 'chateau', sig: id + Math.ceil(ratio * 3), age: FX.reduced ? 5 : 0.08, hit: hitK * 0.5 });
   c.restore();
 }

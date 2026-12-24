@@ -6,7 +6,8 @@
    ===================================================================== */
 const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });      // le fond couvre tout : le navigateur n'a pas à mélanger le canvas avec la page
+let RES_MAX = 2;                                           // pixels par pixel CSS au plus (baissé par watchPerf si l'appareil rame)
 
 let ROT = false;
 let VW = W, VH = H;
@@ -131,9 +132,11 @@ function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx
 /* =====================================================================
    HÉROS : le gardien (dessiné debout, centré en x, y ; s = taille d'une case)
    ===================================================================== */
-function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) {
+function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id, key) {
   c.save(); c.translate(x, y);
-  relief(c, s * 1.15, s * 1.1, s * 0.75, (k) => drawHeroFigure(k, 0, 0, s, level, angle, time, flash, lvFx, id), { d: s * 0.028 });
+  relief(c, s * 1.15, s * 1.1, s * 0.75, (k) => drawHeroFigure(k, 0, 0, s, level, angle, time, flash, lvFx, id), {
+    d: s * 0.028, key, sig: key && (S.heroId + level + (flash > 0 ? 'f' : '') + '|' + Math.round(angle * 10)), age: 0.033,      // en jeu : image gardée, comme les tours
+  });
   c.restore();
 }
 
@@ -197,7 +200,7 @@ function drawEnemy(c, e, time, dying) {
         u: r / 20, lw: Math.max(1.5, r * 0.09), k: (cl) => (hit > 0 ? shade(cl, 0.3 * hit) : cl),
       });
     }
-  }, { d: Math.max(1.1, r * 0.13), hit, tint, tintA, key: e.lumKey || e, t: rest, fige: !!dying, sig: (hit > 0.3 ? 1 : 0) + (frozen ? 2 : 0) + (poi ? 4 : 0) + (slow ? 8 : 0) + (e.face > 0 ? 16 : 0), age: bzBusy ? 0.05 : 0.03 });
+  }, { d: Math.max(1.1, r * 0.13), hit, tint, tintA, key: e.lumKey || e, t: rest, fige: !!dying, sig: (hit > 0.3 ? 1 : 0) + (frozen ? 2 : 0) + (poi ? 4 : 0) + (slow ? 8 : 0) + (e.face > 0 ? 16 : 0), age: bzBusy ? 0.06 : 0.035 });
   drawStatus(c, e, r, time, frozen, slow, poi);
   c.restore();
   // Barre de vie
@@ -282,7 +285,7 @@ function render() {
     const h = S.hero, moving = drag && drag.moved && drag.kind === 'hero';
     ctx.globalAlpha = moving ? 0.35 : 1;
     upright(ctx, (h.x + 0.5) * TILE, (h.y + 0.5) * TILE);
-    drawHero(ctx, 0, 0, TILE, h.level, localAngle(h.angle), time, h.flash, h.lvFx);
+    drawHero(ctx, 0, 0, TILE, h.level, localAngle(h.angle), time, h.flash, h.lvFx, undefined, 'heros');
     ctx.restore();
     ctx.globalAlpha = 1;
     // barre d'expérience
@@ -466,7 +469,7 @@ function resize() {
   const fx = sw / VW, fy = sh / VH;
   const uni = Math.min(fx, fy), sx = Math.max(fx, fy) / uni <= 1.1 ? fx : uni, sy = Math.max(fx, fy) / uni <= 1.1 ? fy : uni;
   const cssW = Math.floor(VW * sx), cssH = Math.floor(VH * sy);
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, RES_MAX);
   canvas.style.width = cssW + 'px';
   canvas.style.height = cssH + 'px';
   canvas.width = Math.round(cssW * dpr);

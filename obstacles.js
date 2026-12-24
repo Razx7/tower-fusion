@@ -110,7 +110,7 @@ function hrFissure(c, P) { for (const [w, k] of [[4.4, '#ff4a1a'], [2.4, '#ff9a2
 function drawObstacles(c, time) {
   SCENE.props.forEach((p, i) => {
     upright(c, p.x * TILE, p.y * TILE); const v = FX.reduced ? 0 : Math.sin(time * 1.3 + p.ph), t = FX.reduced ? p.ph : time;
-    relief(c, 46, 68, 34, (k) => { k.scale(p.sz, p.sz); OBSTACLE[p.kind](k, p, t, v); }, { d: 1.9, key: 'ob' + i, sig: WORLD.id + p.kind + p.x + ',' + p.y, age: FX.reduced ? 5 : 0.07 });
+    relief(c, 46, 68, 34, (k) => { k.scale(p.sz, p.sz); OBSTACLE[p.kind](k, p, t, v); }, { d: 1.9, key: 'ob' + i, sig: WORLD.id + p.kind + p.x + ',' + p.y, age: FX.reduced ? 5 : 0.09 });
     c.restore();
   });
 }
