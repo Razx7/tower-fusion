@@ -43,4 +43,8 @@ function volume(c, x, y, r, col, hi, lo) {
   g.addColorStop(0, shade(col, hi === undefined ? 0.55 : hi)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, lo === undefined ? -0.28 : lo));
   return g;
 }
-function rainbow(time, off) { return 'hsl(' + ((time * 90 + (off || 0)) % 360) + ',95%,66%)'; }
+// Couleur arc-en-ciel animée, en hex pour pouvoir passer dans shade()
+function rainbow(time, off) {
+  const h = (((time * 90 + (off || 0)) % 360) + 360) % 360 / 30, f = (n) => { const k = (n + h) % 12; return Math.round(255 * (0.66 - 0.323 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return '#' + ((1 << 24) | (f(0) << 16) | (f(8) << 8) | f(4)).toString(16).slice(1);
+}

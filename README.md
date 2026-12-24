@@ -113,16 +113,17 @@ Chaque succès débloqué rapporte des gemmes, à dépenser dans la boutique.
 
 - `data.js` : tours, ennemis, mondes (chemin, obstacles, vagues), sorts, améliorations, succès, et la formule qui génère les vagues.
 - `game.js` : logique (vagues, tirs, boss, fusion, sorts, fin de partie).
-- `hybrids4.js` : 5 hybrides de plus ; `towers3.js` : 4 tours de plus + couche d’âme commune ; `towers2.js` : les 11 tours supplémentaires (données, tirs, zones, dessin) ; `hybrids2.js` : les 15 nouvelles hybrides et les niveaux 3 des hybrides.
+- `hybrids4.js` : 5 hybrides de plus ; `towers3.js` : 4 tours de plus (données, tirs) ; `towers2.js` : les 11 tours supplémentaires (données, tirs, zones) ; `hybrids2.js` : les 15 nouvelles hybrides et les niveaux 3 des hybrides.
 - `heroes.js` : les 14 héros (données, effets, dessin générique) ; `heroart.js` : dessins détaillés des 14 héros.
 - `render.js` : dessin de la partie sur un `<canvas>` (carte, effets, projectiles, héros).
-- `gfx.js`, `models.js`, `bestiary.js` : style cartoon, modèles des tours (de base et hybrides) et des ennemis et boss.
-- `ascension.js` : design du niveau 5 (Ascension) des tours de base : runes, ailes, couronne et cortège propre à chaque tour.
+- `gfx.js` : outils du style cartoon ; `lumiere.js` : éclairage commun et images en cache ; `socles.js` : le bâtiment de chaque tour ; `tetes.js` / `tetes2.js` : les personnages des 21 tours de base et des 24 hybrides ; `models.js` : assemblage d'une tour, Gelée, mascottes ; `effets.js` : projectiles, explosions, éclairs, zones, particules.
+- `bestiary.js` à `bestiary8.js`, `bosses3.js` : ennemis et boss.
+- `ascension.js` : design du niveau 5 (Ascension) : runes, ailes, halo rayonnant et cortège propre à chaque tour.
 - **Contrôle des ennemis** (`CONFIG.control`) : un gel/étourdissement ne se prolonge pas pendant qu'il dure et l'ennemi y résiste ensuite `freezeCd` (3 s) ; le ralentissement est plafonné à `slowCap` (65 %, avant résistance). Les boss restent à 40 % de durée de gel.
 - **Équilibrage** : `CONFIG.tune` (×dégâts/poison par tour et par niveau, issu d'un banc d'essai dps/coût visant ~0,3 / 0,4 / 0,55 / 0,9 / 2,0 dps par pièce d'or aux niveaux 1 à 5 ; hybrides ~0,5 / 0,85 / 2,0 aux niveaux 3 à 5), `CONFIG.heroTune` (×dégâts et capacité par gardien) et `CONFIG.hybridBoost` (+15 % hybrides), tous dans `data.js`. Les tours de soutien (Totem, Mine d'or, Prime, Commandant) ne sont pas réglées sur le dps.
 - **Actualités** : bouton « Actualités » du menu (pastille rouge avec le nombre d'entrées non lues). Les mises à jour sont des entrées de `NEWS` en tête de `data.js` (id, date, tag, titre, liste) ; il suffit d'en ajouter une pour l'annoncer. La dernière entrée lue est mémorisée dans la sauvegarde (`newsSeen`).
 - **Faune par monde** (chaque monde a ses créatures dédiées, plus quelques ennemis communs) : Prairie = Lapin enragé, Sanglier fonceur, Abeille guerrière · Désert = Scorpion, Cactus, Momie · Glacier = Pingouin, Loup des neiges, Bonhomme de neige · Volcan = Salamandre, Diablotin, Golem de magma · Jungle = Singe, Serpent, Perroquet · Plage = Mouette, Crabe, Tortue · Cirque = Clown, Jongleur, Ballon fou · Marécage = Rainette, Crapaud, Feu follet · Savane = Hyène, Rhinocéros, Vautour · Le Vide = Golem de cristal, Spectre, Œil du Vide. Réglage : `roster` de chaque monde dans `data.js`.
-- `scenery.js`, `worlds.js`, `mondes2.js` : décors animés des mondes (`mondes3.js` : ciel, cimetière, cristal) ; `chateaux.js` : un château dessiné par monde ; `bestiary2.js` : créatures des 5 nouveaux mondes ; `hybrids3.js` : une tête dessinée sur mesure pour 15 hybrides (halo, étincelles, animation commune) ; `bestiary3.js` : 20 créatures dessinées en style « vinyle » (contour teinté, cel-shading, reflet laqué), 2 à 3 par monde.
+- `scenery.js`, `worlds.js`, `mondes2.js` : décors animés des mondes (`mondes3.js` : ciel, cimetière, cristal) ; `chateaux.js` : un château dessiné par monde ; `bestiary2.js` : créatures des 5 nouveaux mondes ; `bestiary3.js` : créatures dessinées en style « vinyle » (contour teinté, cel-shading, reflet laqué), 2 à 3 par monde.
 - `ui.js` : interface, écrans, saisie souris et tactile.
 - `save.js` : sauvegarde (`localStorage`), succès, cadeau quotidien, coffre.
 - `audio.js` : sons et musique (Web Audio).

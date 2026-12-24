@@ -493,6 +493,13 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-24a', date: '24 déc. 2026', tag: 'Graphismes', title: 'Tout le jeu redessiné : tours, ennemis, boss et effets',
+    items: ['Tours : chacune a son propre bâtiment (brique, glace, basalte, rondins, marbre…) et une nouvelle machine-personnage qui gagne des pièces à chaque niveau. Les 45 tours et hybrides sont redessinés.',
+      'Ascension (niveau 5) : grandes ailes de lumière, halo rayonnant et cercle de runes.',
+      'Ennemis : 8 boss et 28 créatures refaits (dragon, hydre, kraken, yéti, lion, gorille…), et une nouvelle lumière pour tous.',
+      'Effets : vraies explosions avec flammes, fumée et débris, éclairs ramifiés, rayons, projectiles, météore, lave, goudron, ronces, bloc de glace, traces au sol et morts plus spectaculaires.',
+      'Barres de vie plus lisibles, avec la trace des dégâts récents.',
+      'Sur un appareil lent, la nouvelle lumière se coupe toute seule ; « Effets réduits » reste disponible dans le menu.'] },
   { id: '2026-12-11a', date: '11 déc. 2026', tag: 'Équilibrage', title: 'Hybrides niveau max : −25 % de dégâts',
     items: ['Les hybrides au niveau maximum (★★★) infligent 25 % de dégâts en moins (coups, poison et zones) pour garder une vraie difficulté en fin de partie.'] },
   { id: '2026-12-10a', date: '10 déc. 2026', tag: 'Correctif', title: 'Mine d\'or : plus de plantage',

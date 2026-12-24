@@ -127,18 +127,46 @@ function buildBackground() {
 // Toutes les tours (de base et hybrides) sont des modèles cartoon (models.js).
 function drawTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx, seed) {
   if (level >= 5) return drawAscended(c, type, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
-  if (type === 'rapide') return drawGatling(c, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
   return drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, mergeFx || 0, seed);
 }
 
 /* =====================================================================
    HÉROS : le gardien (dessiné debout, centré en x, y ; s = taille d'une case)
    ===================================================================== */
-function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) { drawHeroFigure(c, x, y, s, level, angle, time, flash, lvFx, id); }
+function drawHero(c, x, y, s, level, angle, time, flash, lvFx, id) {
+  c.save(); c.translate(x, y);
+  relief(c, s * 0.95, s * 1.05, s * 0.75, (k) => drawHeroFigure(k, 0, 0, s, level, angle, time, flash, lvFx, id), { d: s * 0.028 });
+  c.restore();
+}
 
 /* =====================================================================
    ENNEMIS
    ===================================================================== */
+// Effets d'état : givre et anneau de lenteur, bloc de glace, vapeurs de poison, flammes de rage
+function drawStatus(c, e, r, time, frozen, slow, poi) {
+  if (slow) {
+    c.save(); c.translate(0, r * 0.82); c.scale(1, 0.38); c.rotate(time * 1.1);
+    c.strokeStyle = 'rgba(160,240,255,0.9)'; c.lineWidth = r * 0.09; c.setLineDash([r * 0.5, r * 0.22]); circle(c, 0, 0, r * 1.12); c.stroke(); c.setLineDash([]);
+    if (!bzLite()) for (let i = 0; i < 4; i++) { const a = i * 1.571; c.save(); c.translate(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12); c.rotate(a); polygon(c, 0, 0, r * 0.2, 4, 0); inked(c, '#f0ffff', r * 0.05); c.restore(); }
+    c.restore();
+  }
+  if (e.rage && !bzLite()) for (let i = 0; i < 5; i++) tkFlamme(c, Math.sin(i * 2.3) * r * 0.95, r * (0.75 - (i % 3) * 0.25), r * (0.6 + (i % 2) * 0.25), time, i, '#ff3a1a', '#ff9a2a', '#fff0a0');
+  if (poi && !FX.reduced) for (let i = 0; i < 4; i++) {
+    const q = (time * 0.9 + i * 0.25 + e.wobble) % 1, x = Math.sin(i * 2.6 + time) * r * 0.7, y = -r * (0.4 + q * 1.1), s = r * (0.08 + q * 0.12);
+    c.globalAlpha *= 1 - q; if (!bzLite()) glow(c, x, y, s * 2.6, '#8cff4a', 0.7); circle(c, x, y, s); c.fillStyle = 'rgba(180,255,110,0.75)'; c.fill(); c.lineWidth = Math.max(0.8, r * 0.04); c.strokeStyle = '#3f8a1f'; c.stroke(); c.globalAlpha /= Math.max(0.001, 1 - q);
+  }
+  if (frozen) {
+    const a = clamp((e.frozenUntil - S.time) / 0.4, 0.4, 1), P = [[-1.15, 0.98], [-1.32, -0.1], [-0.95, -0.95], [-0.2, -1.4], [0.7, -1.2], [1.28, -0.4], [1.18, 0.98]].map((q) => [q[0] * r, q[1] * r]);
+    const poly = (q) => { c.beginPath(); q.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](v[0], v[1])); c.closePath(); };
+    c.save(); c.globalAlpha *= a; poly(P); const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, 'rgba(235,252,255,0.72)'); g.addColorStop(0.4, 'rgba(150,225,255,0.34)'); g.addColorStop(1, 'rgba(70,150,235,0.6)'); c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.4)'; poly([P[1], P[2], [-r * 0.45, -r * 0.5], [-r * 0.75, r * 0.2]]); c.fill(); poly([P[2], P[3], [-r * 0.1, -r * 0.85], [-r * 0.45, -r * 0.5]]); c.fill(); c.fillStyle = 'rgba(40,110,210,0.25)'; poly([P[4], P[5], P[6], [r * 0.7, r * 0.3], [r * 0.6, -r * 0.6]]); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = r * 0.05; c.beginPath(); c.moveTo(P[3][0], P[3][1]); c.lineTo(-r * 0.1, -r * 0.85); c.lineTo(r * 0.6, -r * 0.6); c.lineTo(P[4][0], P[4][1]); c.moveTo(r * 0.6, -r * 0.6); c.lineTo(r * 0.7, r * 0.3); c.lineTo(P[6][0], P[6][1]); c.moveTo(-r * 0.45, -r * 0.5); c.lineTo(-r * 0.75, r * 0.2); c.stroke();
+    poly(P); c.lineWidth = r * 0.09; c.strokeStyle = '#2a4a8a'; c.lineJoin = 'round'; c.stroke();
+    for (const [x, h] of [[-0.95, 0.35], [-0.5, 0.25], [0.1, 0.3], [0.7, 0.4]]) { poly([[(x - 0.14) * r, r * 0.92], [x * r, (0.92 - h) * r], [(x + 0.16) * r, r * 0.92]]); inked(c, '#eefcff', r * 0.06); }
+    if (!bzLite()) flare(c, -r * 0.6, -r * 0.8, r * 0.4 * Math.abs(Math.sin(time * 3)), '#ffffff', 0.4, 4);
+    c.restore();
+  }
+}
 function drawEnemy(c, e, time, dying) {
   bzBusy = S.enemies.length > 30;
   const r = e.def.radius * TILE;
@@ -146,46 +174,36 @@ function drawEnemy(c, e, time, dying) {
   const [dx, dy] = toLocalDir(e.dx, e.dy), ang = Math.atan2(dy, dx);
   if (Math.abs(dx) > 0.3) e.face = dx > 0 ? 1 : -1;            // garde le dernier sens gauche/droite
   const lift = e.flying ? TILE * 0.38 : 0;
-  const hit = clamp(e.hitFlash / 0.08, 0, 1), frozen = e.frozenUntil > S.time;
+  // Éclair de coup : bref, puis au repos un instant, sinon un ennemi sous tir continu resterait tout blanc
+  if (e.hitFlash > 0 && !dying && !(S.time - e.flashAt < 0.26)) e.flashAt = S.time;
+  const hit = dying ? 0.6 : e.hitFlash > 0 || S.time - e.flashAt < 0.08 ? clamp(1 - (S.time - e.flashAt) / 0.08, 0, 1) : 0, frozen = e.frozenUntil > S.time;
   upright(c, e.x * TILE, e.y * TILE);
   const t = e.type;
   if (t !== 'normal') softShadow(c, 0, r * 0.85, r * (e.flying ? 0.75 : 1.05), r * 0.36, e.flying ? 0.2 : 0.32);
   c.save();
   c.translate(0, -lift);
+  const rest = c.getTransform();
   // apparition (rebond) et mort (gonfle puis s'évanouit en tournant)
   const age = S.time - (e.born || 0);
   if (!dying && age < 0.4 && e.born !== undefined) { const q = age / 0.4, b = 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2); c.globalAlpha = Math.min(1, q * 2.5); c.translate(0, r * 0.5 * (1 - q)); c.scale(Math.max(0.05, b), Math.max(0.05, b)); }
   if (dying) { const k = dying; c.globalAlpha = 1 - k * k; const sc = k < 0.25 ? 1 + k * 1.2 : Math.max(0.05, 1.3 - (k - 0.25) * 1.7); c.rotate(k * (e.id % 2 ? 0.9 : -0.9)); c.translate(0, -r * 0.7 * k); c.scale(sc, sc); }
   if (hit > 0 && t !== 'normal') c.scale(1 + 0.12 * hit, 1 - 0.12 * hit);   // petit écrasement quand il est touché
-  if (t === 'normal') {
-    drawSlime(c, { r, time, color: col, dist: e.dist, wobble: e.wobble, dx, dy, hit, frozen });
-  } else if (ENEMY_ART[t]) {
-    ENEMY_ART[t](c, {
-      r, time, ph: e.wobble, dx, dy, ang, f: e.face || 1, walk: e.dist, hit, frozen, col, e,
-      u: r / 20, lw: Math.max(1.5, r * 0.09), k: (cl) => (hit > 0 ? shade(cl, 0.55 * hit) : cl),
-    });
-  }
-  // Effets de statut
-  if (e.slowUntil > S.time && !frozen) {
-    c.strokeStyle = 'rgba(160,245,240,0.9)'; c.lineWidth = 2; c.setLineDash([4, 3]);
-    c.beginPath(); c.ellipse(0, r * 0.75, r * 1.1, r * 0.4, 0, 0, 6.283); c.stroke(); c.setLineDash([]);
-    if (!FX.reduced) for (let i = 0; i < 2; i++) { const a = time * 2 + i * 3.14 + e.wobble; c.fillStyle = '#e8fffd'; polygon(c, Math.cos(a) * r * 1.05, r * 0.75 + Math.sin(a) * r * 0.38, r * 0.12, 4, a); c.fill(); }
-  }
-  if (frozen) {
-    const a = clamp((e.frozenUntil - S.time) / 0.5, 0.5, 1);
-    c.save(); c.globalAlpha = a;
-    c.beginPath(); c.moveTo(-r * 1.1, r * 0.95); c.lineTo(-r * 1.2, -r * 0.6); c.lineTo(-r * 0.5, -r * 1.25); c.lineTo(r * 0.6, -r * 1.2); c.lineTo(r * 1.2, -r * 0.5); c.lineTo(r * 1.1, r * 0.95); c.closePath();
-    c.fillStyle = 'rgba(170,235,255,0.5)'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(-r * 0.8, -r * 0.8); c.lineTo(-r * 0.3, -r * 0.2); c.moveTo(r * 0.5, -r * 0.9); c.lineTo(r * 0.8, -r * 0.4); c.stroke();
-    c.restore();
-  }
-  if (e.poisonUntil > S.time && !FX.reduced) {
-    for (let i = 0; i < 3; i++) { const ph = (time * 1.2 + i * 0.33 + e.wobble) % 1; c.fillStyle = 'rgba(140,235,90,' + (0.9 - ph * 0.9) + ')'; circle(c, (i - 1) * r * 0.5, -r * (0.6 + ph * 0.8), r * (0.09 + ph * 0.06)); c.fill(); }
-  }
+  // teinte d'état : gelé, empoisonné, enragé, ralenti (posée sur le modèle par la passe de lumière)
+  const poi = e.poisonUntil > S.time, slow = e.slowUntil > S.time && !frozen;
+  const [tint, tintA] = frozen ? ['#6fd0ff', 0.45] : e.rage ? ['#ff3a1a', 0.2 + 0.1 * Math.sin(time * 9)] : poi ? ['#7dff3a', 0.13 + 0.05 * Math.sin(time * 5)] : slow ? ['#8ae8ff', 0.2] : ['#ffffff', 0];
+  relief(c, r * (t === 'ver' || t === 'prisme' ? 5 : 3), r * 3, r * 2.3, (k) => {
+    if (t === 'normal') drawSlime(k, { r, time, color: col, dist: e.dist, wobble: e.wobble, dx, dy, hit, frozen });
+    else if (ENEMY_ART[t]) {
+      ENEMY_ART[t](k, {
+        r, time, ph: e.wobble, dx, dy, ang, f: e.face || 1, walk: e.dist, hit, frozen, col, e,
+        u: r / 20, lw: Math.max(1.5, r * 0.09), k: (cl) => (hit > 0 ? shade(cl, 0.3 * hit) : cl),
+      });
+    }
+  }, { d: Math.max(1.1, r * 0.13), hit, tint, tintA, key: e.lumKey || e, t: rest, fige: !!dying, sig: (hit > 0.3 ? 1 : 0) + (frozen ? 2 : 0) + (poi ? 4 : 0) + (slow ? 8 : 0) + (e.face > 0 ? 16 : 0), age: bzBusy ? 0.05 : 0.03 });
+  drawStatus(c, e, r, time, frozen, slow, poi);
   c.restore();
   // Barre de vie
-  if (!dying && (e.hp < e.maxHp || e.shield > 0)) drawHpBar(c, e, r, -r - (e.def.boss ? 26 : 16) - lift);
+  if (!dying && (e.hp < e.maxHp || e.shield > 0)) drawHpBar(c, e, r, (e.def.boss ? -r * 1.95 - 8 : -r * 1.4 - 11) - lift);
   c.restore();
 }
 
@@ -204,7 +222,7 @@ function drawRange(cx, cy, range, color) {
 let lastRender = performance.now() / 1000;
 function render() {
   const time = performance.now() / 1000;
-  const rdt = Math.min(0.1, time - lastRender); lastRender = time;
+  const rdt = Math.min(0.1, time - lastRender); lastRender = time; lumTick(rdt);
   ctx.save();
   if (S && S.shake > 0 && FX.shake) { const m = S.shake * 5; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
   ctx.drawImage(bgCanvas, -8, -8, W + 16, H + 16);
@@ -242,21 +260,20 @@ function render() {
   }
   if (S.selected) drawRange(S.selected.x + 0.5, S.selected.y + 0.5, S.selected.st.range, '#ffffff');
 
+  drawDecals(ctx);
+  drawZones(ctx, time);
+
   // Tours
   for (const t of S.towers) {
     ctx.globalAlpha = drag && drag.moved && drag.tower === t ? 0.35 : 1;
-    if (t.mergeFx > 0) {
-      ctx.fillStyle = 'rgba(255,226,122,' + (t.mergeFx / 0.7) * 0.6 + ')';
-      circle(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE, TILE * (0.9 - t.mergeFx * 0.4)); ctx.fill();
-    }
+    if (t.mergeFx > 0) glow(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE, TILE * (1.5 - t.mergeFx * 0.5), '#ffe27a', t.mergeFx);
     upright(ctx, (t.x + 0.5) * TILE, (t.y + 0.5) * TILE);
-    {   // animation : respiration, recul au tir, rebond à la pose/fusion, tremblement si étourdie
+    {   // animation : recul au tir, rebond à la pose/fusion, tremblement si étourdie
       const la = localAngle(t.angle), rk = clamp(t.flash / 0.1, 0, 1);
       const pop = t.mergeFx > 0 ? 1 + 0.16 * Math.min(1, t.mergeFx) * Math.sin(t.mergeFx * 16) : 1;
-      const br = 1 + Math.sin(time * 2 + t.id) * 0.012;
       ctx.translate(-Math.cos(la) * TILE * 0.05 * rk, -Math.sin(la) * TILE * 0.05 * rk + TILE * 0.2);
       if (t.stun > S.time) ctx.rotate(Math.sin(time * 40) * 0.05);
-      ctx.scale(pop * br * (1 + 0.05 * rk), pop * (2 - br) * (1 - 0.05 * rk));
+      ctx.scale(pop * (1 + 0.05 * rk), pop * (1 - 0.05 * rk));
       ctx.translate(0, -TILE * 0.2);
     }
     drawTower(ctx, t.type, t.level, 0, 0, TILE, localAngle(t.angle), time, t.flash, t.stun > S.time, t.mergeFx, t.id);
@@ -280,7 +297,6 @@ function render() {
     ctx.restore();
   }
 
-  drawZones(ctx, time);
   // Morts en cours (gelées qui éclatent)
   for (const g of S.ghosts) {
     if (g.e) { drawEnemy(ctx, g.e, time, 1 - g.life / g.max); continue; }
@@ -291,69 +307,15 @@ function render() {
   // Ennemis (du haut vers le bas de l'écran)
   const sorted = S.enemies.slice().sort((a, b) => (ROT ? a.x - b.x : a.y - b.y));
   for (const e of sorted) drawEnemy(ctx, e, time);
+  lumFlush();
 
-  // Éclairs et rayons
-  for (const b of S.bolts) {
-    const a = clamp(b.life / b.max, 0, 1);
-    ctx.globalAlpha = a; ctx.strokeStyle = b.color; ctx.lineWidth = b.w; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.shadowColor = b.color; ctx.shadowBlur = 12;
-    ctx.beginPath();
-    for (let i = 0; i < b.pts.length - 2; i += 2) {
-      const x1 = b.pts[i] * TILE, y1 = b.pts[i + 1] * TILE, x2 = b.pts[i + 2] * TILE, y2 = b.pts[i + 3] * TILE;
-      ctx.moveTo(x1, y1);
-      if (b.smooth) ctx.lineTo(x2, y2);
-      else {
-        const n = 5, jx = (y2 - y1) / Math.hypot(x2 - x1, y2 - y1) || 0, jy = -(x2 - x1) / Math.hypot(x2 - x1, y2 - y1) || 0;
-        for (let k = 1; k < n; k++) { const f = k / n, j = (Math.random() - 0.5) * 16; ctx.lineTo(x1 + (x2 - x1) * f + jx * j, y1 + (y2 - y1) * f + jy * j); }
-        ctx.lineTo(x2, y2);
-      }
-    }
-    ctx.stroke();
-    ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, b.w * 0.35); ctx.stroke();
-    ctx.shadowBlur = 0;
-  }
-  ctx.globalAlpha = 1;
-  for (const b of S.beams) {
-    const a = clamp(b.life / b.max, 0, 1);
-    ctx.globalAlpha = a; ctx.strokeStyle = b.color; ctx.lineWidth = 3 + a * 3; ctx.lineCap = 'round';
-    ctx.shadowColor = b.color; ctx.shadowBlur = 10;
-    ctx.beginPath(); ctx.moveTo(b.x1 * TILE, b.y1 * TILE); ctx.lineTo(b.x2 * TILE, b.y2 * TILE); ctx.stroke();
-    ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-  }
-  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
-
-  // Projectiles
+  // Effets (effets.js)
+  drawBolts(ctx);
+  drawBeams(ctx, time);
   for (const p of S.projectiles) drawProjectile(p, time);
-
-  // Météores
-  for (const m of S.meteors) {
-    const f = clamp(m.t / m.dur, 0, 1);
-    if (!m.hit) {
-      ctx.strokeStyle = 'rgba(255,90,40,' + (0.4 + 0.4 * Math.sin(time * 20)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-      circle(ctx, m.x * TILE, m.y * TILE, m.r * TILE * (1.1 - f * 0.1)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(255,90,40,' + f * 0.2 + ')'; ctx.fill();
-      upright(ctx, m.x * TILE, m.y * TILE);
-      const u = (1 - f), px = -u * TILE * 2.5, py = -u * TILE * 6;
-      for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(255,' + (140 + i * 18) + ',40,' + (0.5 - i * 0.07) + ')'; circle(ctx, px + i * 6 * u, py - i * 14 * u, 16 - i * 2); ctx.fill(); }
-      ctx.fillStyle = radial(ctx, px, py, 20, '#fff4c0', '#ff4a1a'); circle(ctx, px, py, 20); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // Anneaux
-  for (const q of S.rings) {
-    const a = clamp(q.life / q.max, 0, 1);
-    ctx.strokeStyle = q.color; ctx.globalAlpha = a; ctx.lineWidth = 3 + a * 2;
-    circle(ctx, q.x * TILE, q.y * TILE, q.r * TILE * (1.15 - a * 0.55)); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-
-  // Particules
-  for (const q of S.particles) {
-    const a = clamp(q.life / q.max, 0, 1);
-    ctx.fillStyle = q.color; ctx.globalAlpha = a;
-    circle(ctx, q.x * TILE, q.y * TILE, q.size * TILE * (0.5 + a * 0.5)); ctx.fill();
-  }
+  drawMeteors(ctx, time);
+  drawRings(ctx);
+  drawParticles(ctx, time);
   ctx.globalAlpha = 1;
 
   if (SCENES[WORLD.theme].ambient) drawAmbient(time, rdt);
@@ -429,43 +391,6 @@ function render() {
 
   if (S.paused && (S.mode === 'build' || S.mode === 'wave')) { ctx.fillStyle = 'rgba(10,14,22,0.5)'; ctx.fillRect(-10, -10, W + 20, H + 20); }
   ctx.restore();
-}
-
-function drawProjectile(p, time) {
-  const x = p.x * TILE, y = p.y * TILE;
-  // traînée
-  if (p.trail.length > 2 && p.kind !== 'explosive' && p.kind !== 'plague') {
-    const col = p.kind === 'rapide' ? '255,255,255' : p.kind === 'poison' ? '140,240,100' : '160,250,240';
-    ctx.lineCap = 'round';
-    for (let i = 2; i < p.trail.length; i += 2) {
-      ctx.strokeStyle = 'rgba(' + col + ',' + (i / p.trail.length) * 0.6 + ')'; ctx.lineWidth = 1 + (i / p.trail.length) * 3;
-      ctx.beginPath(); ctx.moveTo(p.trail[i - 2] * TILE, p.trail[i - 1] * TILE); ctx.lineTo(p.trail[i] * TILE, p.trail[i + 1] * TILE); ctx.stroke();
-    }
-  }
-  if (p.kind === 'rapide') {
-    ctx.fillStyle = '#fffbe0'; circle(ctx, x, y, 3 + p.level * 0.6); ctx.fill();
-    ctx.fillStyle = 'rgba(120,200,255,0.5)'; circle(ctx, x, y, 5 + p.level); ctx.fill();
-  } else if (p.kind === 'explosive') {
-    const lift = Math.sin(Math.min(1, p.age * 2) * Math.PI) * 12;
-    upright(ctx, x, y);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 4, 5, 2.5, 0, 0, 6.283); ctx.fill();
-    ctx.fillStyle = radial(ctx, 0, -lift, 8, '#777', '#1d1d1d', -2, -2); circle(ctx, 0, -lift, 5 + p.level); ctx.fill();
-    ctx.fillStyle = '#ffb347'; circle(ctx, 2, -lift - 4, 2); ctx.fill();
-    ctx.restore();
-  } else if (p.kind === 'ralentissante') {
-    ctx.fillStyle = 'rgba(160,250,240,0.35)'; circle(ctx, x, y, 9 + p.level); ctx.fill();
-    ctx.fillStyle = '#e8fffd'; polygon(ctx, x, y, 5 + p.level, 4, p.age * 10); ctx.fill();
-  } else if (p.kind === 'plague') {
-    const lift = Math.sin(Math.min(1, p.age * 2) * Math.PI) * 12;
-    upright(ctx, x, y);
-    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 4, 6, 3, 0, 0, 6.283); ctx.fill();
-    ctx.fillStyle = 'rgba(150,255,90,0.35)'; circle(ctx, 0, -lift, 12); ctx.fill();
-    ctx.fillStyle = radial(ctx, 0, -lift, 8, '#e0ffb0', '#3f8a1f', -2, -2); circle(ctx, 0, -lift, 7); ctx.fill();
-    ctx.restore();
-  } else if (p.kind === 'poison') {
-    ctx.fillStyle = 'rgba(120,230,80,0.35)'; circle(ctx, x, y, 8 + p.level); ctx.fill();
-    ctx.fillStyle = '#b6ff8a'; circle(ctx, x, y, 4 + p.level * 0.5); ctx.fill();
-  }
 }
 
 // Ambiance : feuilles, sable, neige, braises, étincelles

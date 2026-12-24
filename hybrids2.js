@@ -138,7 +138,7 @@ const FIRE2H = {
   cataclysm(t, target, st) {
     FIRE2.seisme(t, target, st);
     const list = inRange(t, st);
-    S.delayed.push({ t: 0.4, fn: () => { for (const e of list) if (!e.dead) { hurt(e, st.damage * st.quake); burst(e.x, e.y, '#ff9a3a', 8, 2.4, 0.4); S.rings.push({ x: e.x, y: e.y, r: 0.6, life: 0.3, max: 0.3, color: '#ffb36a' }); } SFX.play('boom'); } });
+    S.delayed.push({ t: 0.4, fn: () => { for (const e of list) if (!e.dead) { hurt(e, st.damage * st.quake); fxExplosion(e.x, e.y, 0.5, '#ff7a1a'); S.rings.push({ x: e.x, y: e.y, r: 0.6, life: 0.3, max: 0.3, color: '#ffb36a' }); } SFX.play('boom'); } });
   },
   singularity(t, target, st) {
     FIRE2.gravite(t, target, st);
@@ -156,13 +156,13 @@ const FIRE2H = {
     hurt(target, st.damage * (1 + st.ramp * t.lzN), { pierce: true });
     slowEnemy(target, Math.min(0.92, st.slow * (0.5 + t.lzN / st.rampMax)), st.slowTime);
     if (st.freezeMax && t.lzN >= st.rampMax && t.lzN % 10 === 0) freezeEnemy(target, st.freezeMax);
-    S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.1, max: 0.1, color: '#aef4ff' });
+    S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.1, max: 0.1, color: '#aef4ff', k: 'laser' });
     if (t.lzN % 6 === 1) { burst(target.x, target.y, '#bff7ff', 3, 1.4, 0.25); SFX.play('ice'); }
   },
   serpent(t, target, st, cx, cy) {
     for (const e of inRange(t, st).sort((a, b) => b.prog - a.prog).slice(0, st.hits)) {
       hurt(e, st.damage); poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread;
-      S.beams.push({ x1: cx, y1: cy, x2: e.x, y2: e.y, life: 0.14, max: 0.14, color: '#a8f06a' }); burst(e.x, e.y, '#8be85e', 4, 1.6, 0.3);
+      S.beams.push({ x1: cx, y1: cy, x2: e.x, y2: e.y, life: 0.2, max: 0.2, color: '#a8f06a', k: 'croc' }); burst(e.x, e.y, '#8be85e', 4, 1.6, 0.3);
     }
     SFX.play('poison');
   },
@@ -172,7 +172,7 @@ const FIRE2H = {
   },
   veuve(t, target, st, cx, cy) {
     for (const e of nearTarget(target.x, target.y, st.netR)) { hurt(e, st.damage); freezeEnemy(e, st.freeze); poison(e, st.dps, st.dotTime); if (st.spread) e.spread = st.spread; burst(e.x, e.y, '#c8a0ff', 4, 1.4, 0.3); }
-    S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.18, max: 0.18, color: '#d8c0ff' });
+    S.beams.push({ x1: cx, y1: cy, x2: target.x, y2: target.y, life: 0.26, max: 0.26, color: '#d8c0ff', k: 'filet' });
     S.rings.push({ x: target.x, y: target.y, r: st.netR, life: 0.4, max: 0.4, color: '#b890f0' });
     SFX.play('ice');
   },
@@ -194,7 +194,7 @@ const FIRE2H = {
       const e = pool[Math.floor(Math.random() * pool.length)];
       hurt(e, st.damage); slowEnemy(e, st.slow, st.slowTime);
       if (Math.random() < st.freezeChance) freezeEnemy(e, 1);
-      S.beams.push({ x1: e.x - 0.2, y1: e.y - 1.5, x2: e.x, y2: e.y, life: 0.22, max: 0.22, color: '#f0fbff' }); burst(e.x, e.y, '#d8f4ff', 3, 1.4, 0.25);
+      S.beams.push({ x1: e.x - 0.2, y1: e.y - 1.5, x2: e.x, y2: e.y, life: 0.22, max: 0.22, color: '#f0fbff', k: 'grele' }); burst(e.x, e.y, '#d8f4ff', 3, 1.4, 0.25);
     }
     SFX.play('ice');
   },
@@ -202,8 +202,8 @@ const FIRE2H = {
     zoneShot(t, target, st, cx, cy, 'lava');
     const px = target.x, py = target.y;
     hurtAll(nearTarget(px, py, st.splash), st.damage);
-    S.rings.push({ x: px, y: py, r: st.splash, life: 0.4, max: 0.4, color: '#ffb36a' }); S.shake = Math.max(S.shake, 0.12);
-    if (st.aftershock) S.delayed.push({ t: 0.6, fn: () => { hurtAll(nearTarget(px, py, st.splash), st.damage * st.aftershock); burst(px, py, '#ff8a2a', 12, 3, 0.5); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom'); } });
+    fxExplosion(px, py, st.splash, '#ff5a1a'); S.rings.push({ x: px, y: py, r: st.splash, life: 0.4, max: 0.4, color: '#ffb36a' }); S.shake = Math.max(S.shake, 0.12);
+    if (st.aftershock) S.delayed.push({ t: 0.6, fn: () => { hurtAll(nearTarget(px, py, st.splash), st.damage * st.aftershock); fxExplosion(px, py, st.splash, '#ff8a2a'); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom'); } });
   },
   shortcircuit(t, target, st, cx, cy) {
     zoneShot(t, target, st, cx, cy, 'tar');
@@ -211,38 +211,4 @@ const FIRE2H = {
   },
 };
 
-/* ---------- Dessin : une hybride fusionne les têtes de ses deux tours ---------- */
-function gunHead(c, p) {   // petit canon rotatif (Gatling) pour les composites
-  const { u, angle, time, fk } = p;
-  c.save(); c.translate(0, -10 * u); c.rotate(angle);
-  for (let i = -1; i <= 1; i++) { roundRect(c, 4 * u, (i * 3.4 - 1.4) * u, 15 * u, 2.8 * u, 1.2 * u); inked(c, i ? '#8a98b4' : '#aab8d4', 1.1 * u); }
-  circle(c, 0, 0, 7 * u); inked(c, volume(c, 0, 0, 7 * u, '#4a8fe0'), 1.8 * u);
-  if (fk > 0) { c.fillStyle = '#fff2a0'; circle(c, 21 * u, 0, 3.2 * u); c.fill(); }
-  c.restore();
-}
-function hybridHead(a, b) {
-  return (c, p) => {
-    const ca = towerDef(a).color, cb = towerDef(b).color, headA = TOWER_HEADS[a] || gunHead, headB = TOWER_HEADS[b] || gunHead;
-    const pulse = 0.5 + Math.sin(p.time * 3 + p.ph) * 0.2;
-    if (!FX.reduced) { const g = c.createRadialGradient(0, -12 * p.u, 2 * p.u, 0, -12 * p.u, 30 * p.u); g.addColorStop(0, 'rgba(255,255,255,' + pulse * 0.5 + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; circle(c, 0, -12 * p.u, 30 * p.u); c.fill(); }
-    c.save(); c.translate(10 * p.u, -4 * p.u); headB(c, Object.assign({}, p, { u: p.u * 0.62, level: Math.min(p.level, 3), col: cb, ph: p.ph + 1 })); c.restore();
-    c.save(); c.translate(-6 * p.u, 2 * p.u); headA(c, Object.assign({}, p, { u: p.u * 0.8, level: Math.min(p.level, 3), col: ca })); c.restore();
-    for (let i = 0; i < 3; i++) { const q = (p.time * 0.7 + i / 3 + p.ph) % 1; c.fillStyle = i % 2 ? ca : cb; c.globalAlpha = 1 - q; star(c, Math.sin(i * 2.4 + p.ph) * 14 * p.u, -26 * p.u - q * 14 * p.u, 2.6 * p.u); c.fill(); c.globalAlpha = 1; }
-    if (p.level >= 4) crown(c, p.u, -40 * p.u, 6 * p.u);
-  };
-}
-for (const id of NEW_HYBRIDS) TOWER_HEADS[id] = hybridHead(CONFIG.hybrids[id].a, CONFIG.hybrids[id].b);
-
-// Animation commune : respiration, flottement, écrasement à chaque tir (nouvelles tours et nouvelles hybrides)
-for (const id of ['flamme', 'totem', 'seisme', 'laser', 'eventail', 'gravite', 'mine', 'filet', 'grele', 'geyser', 'goudron'].concat(NEW_HYBRIDS)) {
-  const head = TOWER_HEADS[id];
-  const floaty = ['laser', 'eventail', 'gravite', 'grele'].includes(id) || NEW_HYBRIDS.includes(id);
-  TOWER_HEADS[id] = (c, p) => {
-    const k = p.fk, br = Math.sin(p.time * 2.2 + p.ph);
-    c.save();
-    c.translate(0, (floaty ? Math.sin(p.time * 2.6 + p.ph) * 1.4 * p.u : 0) - k * 1.5 * p.u);
-    c.scale(1 + br * 0.012 + 0.07 * k, 1 - br * 0.012 - 0.09 * k);
-    head(c, p);
-    c.restore();
-  };
-}
+// Les têtes de ces hybrides sont dans tetes2.js.

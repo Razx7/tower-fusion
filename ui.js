@@ -1331,7 +1331,7 @@ setInterval(() => {
 // On recalcule la mise à l'échelle et on redessine le fond et les icônes de la boutique.
 function recoverCanvases() {
   if (!S) return;
-  SHADOW_SPRITE = null;            // petite image d'ombre : à refaire elle aussi
+  SHADOW_SPRITE = null; lumReset(); socReset();   // petites images en cache (ombre, lueurs, socles) : à refaire elles aussi
   canvas.width = canvas.width;     // remet le contexte à zéro avant de réappliquer l'échelle
   resize(); buildBackground();
   const ctx2 = canvas.getContext('2d'); ctx2.globalAlpha = 1; ctx2.globalCompositeOperation = 'source-over';

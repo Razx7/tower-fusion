@@ -566,7 +566,7 @@ function update(dt) {
     if (!m.hit && m.t >= m.dur) {
       m.hit = true;
       for (const e of S.enemies) if (!e.dead && dist2(m.x, m.y, e.x, e.y) <= m.r * m.r) hurt(e, 450, { pierce: true });
-      burst(m.x, m.y, '#ffb347', 30, 4.5, 0.7); burst(m.x, m.y, '#ff4a1a', 20, 3, 0.6); burst(m.x, m.y, '#3a2a22', 12, 2, 0.9);
+      burst(m.x, m.y, '#ffb347', 30, 5, 0.7); fxExplosion(m.x, m.y, m.r, '#ff5a1a'); fxExplosion(m.x, m.y, m.r * 0.6, '#ffb03a'); fxMarque(m.x, m.y, m.r, 'fissure', 6);
       S.rings.push({ x: m.x, y: m.y, r: m.r, life: 0.5, max: 0.5, color: '#ffcf7a' });
       S.shake = Math.max(S.shake, 0.6); SFX.play('boom');
     }
@@ -776,16 +776,14 @@ function hit(p) {
   } else if (p.kind === 'explosive') {
     const r2 = st.splash * st.splash;
     for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) hurt(e, st.damage);
-    burst(p.x, p.y, '#ffb347', 14, 3.5, 0.45);
-    burst(p.x, p.y, '#ff5a2a', 8, 2.2, 0.35);
-    burst(p.x, p.y, '#444', 5, 1.2, 0.8);
+    burst(p.x, p.y, '#ffb347', 8, 3.5, 0.45); fxExplosion(p.x, p.y, st.splash);
     S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.3, max: 0.3, color: '#ffcf7a' });
     S.shake = Math.max(S.shake, 0.05 + p.level * 0.03);
     if (st.aftershock) {                        // niveau 5 : seconde déflagration au même endroit
       const px = p.x, py = p.y;
       S.delayed.push({ t: 0.6, fn: () => {
         for (const e of S.enemies) if (!e.dead && dist2(px, py, e.x, e.y) <= r2) hurt(e, st.damage * st.aftershock);
-        burst(px, py, '#ffb347', 12, 3, 0.4); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom');
+        fxExplosion(px, py, st.splash); S.rings.push({ x: px, y: py, r: st.splash, life: 0.35, max: 0.35, color: '#ff9a3a' }); SFX.play('boom');
       } });
     }
   } else if (p.kind === 'ralentissante') {
@@ -801,7 +799,7 @@ function hit(p) {
       if (e.slowUntil <= S.time || st.slow >= e.slowAmt) { e.slowAmt = st.slow; e.slowUntil = S.time + st.slowTime; }
       if (st.freezeChance && Math.random() < st.freezeChance) freezeEnemy(e, 1);
     }
-    burst(p.x, p.y, '#aef7f0', 6, 2, 0.3);
+    burst(p.x, p.y, '#aef7f0', 5, 2, 0.3); fxGivre(p.x, p.y, st.slowSplash || 0.4);
   } else if (p.kind === 'plague') {
     const r2 = st.splash * st.splash;
     for (const e of S.enemies) if (!e.dead && dist2(p.x, p.y, e.x, e.y) <= r2) { hurt(e, st.damage); poison(e, st.dps, st.dotTime); }
@@ -809,10 +807,10 @@ function hit(p) {
       const px = p.x, py = p.y;
       S.delayed.push({ t: 0.9, fn: () => {
         for (const e of S.enemies) if (!e.dead && dist2(px, py, e.x, e.y) <= r2) { hurt(e, st.damage * st.cloud); poison(e, st.dps, st.dotTime); }
-        burst(px, py, '#9be05a', 16, 2.2, 0.6); S.rings.push({ x: px, y: py, r: st.splash, life: 0.5, max: 0.5, color: '#b6ff7a' });
+        fxToxique(px, py, st.splash); S.rings.push({ x: px, y: py, r: st.splash, life: 0.5, max: 0.5, color: '#b6ff7a' });
       } });
     }
-    burst(p.x, p.y, '#9be05a', 22, 2.6, 0.7); burst(p.x, p.y, '#d6ff9a', 10, 1.6, 0.9);
+    burst(p.x, p.y, '#9be05a', 10, 2.6, 0.6); fxToxique(p.x, p.y, st.splash);
     S.rings.push({ x: p.x, y: p.y, r: st.splash, life: 0.5, max: 0.5, color: '#9be05a' });
     S.shake = Math.max(S.shake, 0.12);
   } else if (p.kind === 'poison') {
@@ -826,7 +824,7 @@ function hit(p) {
       hurt(e, st.damage);
       if (!e.dead) { e.poisonDps = Math.max(e.poisonUntil > S.time ? e.poisonDps : 0, st.dps); e.poisonUntil = S.time + st.dotTime; if (st.spread) e.spread = st.spread; }
     }
-    burst(p.x, p.y, '#8be85e', 8, 1.8, 0.4);
+    burst(p.x, p.y, '#8be85e', 5, 1.8, 0.4); fxToxique(p.x, p.y, st.splash || 0.35);
   }
 }
 
@@ -849,8 +847,8 @@ function kill(e) {
   e.dead = true;
   const boss = !!e.def.boss;
   if (e.type === 'normal') S.ghosts.push({ x: e.x, y: e.y, r: e.def.radius * TILE, color: enemyColor(e.type), life: 0.5, max: 0.5 });
-  else { const ge = Object.assign({}, e, { hitFlash: 0.08 }); const L = boss ? 0.8 : 0.4; S.ghosts.push({ x: e.x, y: e.y, e: ge, life: L, max: L }); }
-  burst(e.x, e.y, enemyColor(e.type), boss ? 50 : e.type === 'normal' ? 4 : 10, boss ? 5 : 2.5, boss ? 0.9 : 0.5);
+  else { const ge = Object.assign({}, e, { hitFlash: 0.08, lumKey: e }); const L = boss ? 0.8 : 0.4; S.ghosts.push({ x: e.x, y: e.y, e: ge, life: L, max: L }); }
+  burst(e.x, e.y, enemyColor(e.type), boss ? 40 : 4, boss ? 5 : 2.5, boss ? 0.9 : 0.5); fxMort(e, enemyColor(e.type), boss);
   if (boss) { S.shake = 1; S.flash = 0.6; S.flashColor = '#fff'; S.rings.push({ x: e.x, y: e.y, r: 2.5, life: 0.8, max: 0.8, color: '#ffe27a' }); }
   SFX.play('pop');
   if (e.spread && e.poisonUntil > S.time) {       // niveau 5 : le poison se propage à la mort
@@ -951,7 +949,7 @@ function applyDrop(src, x, y) {
       const t = { id: S.nextId++, type: src.type, level: 1, x, y, cd: 0, angle: -Math.PI / 2, spent: def.cost, flash: 0, mergeFx: 0.35, stun: 0, mode: 'first' };
       refreshTowerStats(t);
       S.towers.push(t); S.grid[y][x] = t;
-      burst(x + 0.5, y + 0.5, '#d9e3f5', 8, 1.6, 0.35);
+      fxGerbe(x + 0.5, y + 0.6, 9, 'fume', ['#e8dcc4', '#d0bf9e'], { v: 1.8, life: 0.55, size: 0.2, d: 0.25 }); burst(x + 0.5, y + 0.5, '#d9e3f5', 6, 1.6, 0.35);
       S.rings.push({ x: x + 0.5, y: y + 0.5, r: 0.7, life: 0.3, max: 0.3, color: '#ffffff' });
       SFX.play('place');
     } else mergeInto(r.target, def.cost);
@@ -981,7 +979,8 @@ function mergeInto(target, addedValue) {
   target.cd = Math.min(target.cd, 0.2);
   refreshTowerStats(target);
   const cx = target.x + 0.5, cy = target.y + 0.5, lv = target.level;
-  burst(cx, cy, '#ffe27a', 16 + lv * 6, 3 + lv * 0.4, 0.7);
+  fxFusion(cx, cy, towerDef(target.type).color, lv);
+  burst(cx, cy, '#ffe27a', 10 + lv * 4, 3 + lv * 0.4, 0.7);
   burst(cx, cy, towerDef(target.type).color, 12 + lv * 3, 2.4, 0.6);
   S.rings.push({ x: cx, y: cy, r: 1.1 + lv * 0.15, life: 0.55, max: 0.55, color: '#ffe27a' });
   if (lv >= 4) {
@@ -1016,7 +1015,7 @@ function hybridMerge(target, src, id) {
   target.spent += src.spent; target.mergeFx = 1; target.cd = 0.2; target.mode = 'first';
   refreshTowerStats(target);
   const cx = target.x + 0.5, cy = target.y + 0.5;
-  burst(cx, cy, '#ffffff', 30, 4, 0.8); burst(cx, cy, def.color, 30, 3, 0.9);
+  fxFusion(cx, cy, def.color, 5); burst(cx, cy, '#ffffff', 24, 4, 0.8); burst(cx, cy, def.color, 24, 3, 0.9);
   S.rings.push({ x: cx, y: cy, r: 1.4, life: 0.6, max: 0.6, color: def.color });
   S.rings.push({ x: cx, y: cy, r: 2.4, life: 1.0, max: 1.0, color: '#ff9bf5' });
   S.shake = Math.max(S.shake, 0.5); S.flash = 0.4; S.flashColor = def.color;
@@ -1244,7 +1243,7 @@ function castSpell(id, x, y) {
   } else if (id === 'freeze') {
     for (const e of S.enemies) e.frozenUntil = S.time + 4;
     S.flash = 0.5; S.flashColor = '#a8f3ff';
-    for (const e of S.enemies) burst(e.x, e.y, '#bff7ff', 6, 1.5, 0.5);
+    for (const e of S.enemies) fxGivre(e.x, e.y, 0.6);
   } else if (id === 'goldrain') {
     S.goldRainUntil = S.time + 12;
     for (let i = 0; i < 40; i++) S.particles.push({ x: rand(0, COLS), y: rand(-1, 0), vx: 0, vy: rand(2, 4), life: 1.6, max: 1.6, color: '#ffcb3d', size: 0.07 });
