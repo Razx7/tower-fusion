@@ -140,6 +140,7 @@ function buildHeroCard(wrap) {
   card.title = 'Un héros déplaçable qui gagne des niveaux. Gratuit, un seul par partie.';
   const cv = document.createElement('canvas');
   const paintHero = () => {
+    if (!S || S.demo) return;                       // carte cachée au menu
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = 56 * dpr; cv.height = 56 * dpr;
     const c = cv.getContext('2d'); c.scale(dpr, dpr);
@@ -176,7 +177,6 @@ function buildShop() {
     card.title = def.name + ' — ' + def.description + (l1.damage ? ' (dégâts ' + l1.damage + ', portée ' + l1.range + ')' : '');
     card.style.setProperty('--tc', def.color);
     const cv = document.createElement('canvas');
-    setTimeout(drawIcon, 60 + i * 15, cv, type, 56);      // une par une après l'ouverture : la barre est cachée au menu
     card.appendChild(cv);
     const txt = document.createElement('div');
     txt.className = 'card-text';
@@ -202,6 +202,7 @@ function refreshShop() {
     card.dataset.lack = lack > 0 ? '−' + lack : '';
     card.querySelector('.card-cost span').textContent = CONFIG.towers[type].cost;
     card.classList.toggle('armed', S.armed === type);
+    if (!card.hidden && !S.demo && !card.dataset.peint) { card.dataset.peint = 1; drawIcon(card.querySelector('canvas'), type, 56); }      // icône dessinée à sa première apparition
   }
 }
 
@@ -1506,6 +1507,11 @@ function init() {
   $('app').classList.add('in-menu');
   show('menu');
   requestAnimationFrame(frame);
+  // Première image prête : l'écran d'ouverture s'efface, puis le jeu se range en mémoire pour les visites suivantes (sw.js)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const d = $('demarrage'); if (d) { d.classList.add('fini'); setTimeout(() => d.remove(), 350); }
+    if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') setTimeout(() => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}), 1500);
+  }));
 }
 
 // Accès pour le débogage dans la console

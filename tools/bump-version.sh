@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# Met le même numéro ?v=AAAAMMJJhhmm sur toutes les balises <script>/<link> d'index.html.
+# Met à jour ?v= dans index.html : l'empreinte du contenu de chaque fichier.
+# Seuls les fichiers modifiés changent de numéro : les joueurs ne retéléchargent qu'eux.
 cd "$(dirname "$0")/.." || exit 1
-v=$(date +%Y%m%d%H%M)
-sed -i -E "s/\?v=[0-9A-Za-z._-]+/?v=$v/g" index.html
-echo "?v=$v ($(grep -c "?v=$v" index.html) balises)"
+n=0
+for f in *.js *.css; do
+  grep -q "\"$f?v=" index.html || continue
+  v=$(git hash-object "$f" | cut -c1-8)
+  grep -q "\"$f?v=$v\"" index.html || { sed -i -E "s/\"$f\?v=[0-9A-Za-z._-]+\"/\"$f?v=$v\"/" index.html; n=$((n + 1)); }
+done
+echo "$n fichier(s) mis à jour sur $(grep -c '?v=' index.html)"

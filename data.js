@@ -493,6 +493,10 @@ const heroCount = (s) => CONFIG.heroes.filter((d) => !d.cost || (s.heroes && s.h
    id unique ; tag : 'Nouveau' | 'Équilibrage' | 'Interface' | 'Audio'
    ===================================================================== */
 const NEWS = [
+  { id: '2026-12-25b', date: '25 déc. 2026', tag: 'Performances', title: 'Le jeu s\'ouvre bien plus vite',
+    items: ['Un écran d\'ouverture s\'affiche tout de suite, au lieu d\'une page vide.',
+      'Dès la deuxième visite, le jeu est gardé dans le navigateur : il s\'ouvre presque sans attendre, et même sans connexion.',
+      'Après une mise à jour, seuls les fichiers modifiés sont téléchargés.'] },
   { id: '2026-12-25a', date: '25 déc. 2026', tag: 'Performances', title: 'Combats encore plus fluides sur téléphone',
     items: ['L\'éclairage des tours et des ennemis demande beaucoup moins de calcul, avec le même rendu.',
       'Si le téléphone peine, le jeu s\'adapte plus vite et retient le bon réglage pour la partie suivante.',

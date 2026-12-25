@@ -6,6 +6,15 @@ const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const i = process.argv.indexOf('--shots');
 const SHOTS = i > 0 ? process.argv[i + 1] : null;
+// Empreintes ?v= : elles doivent correspondre au contenu (sw.js garde les fichiers par empreinte)
+{
+  const fs = require('fs'), cr = require('crypto'), R = require('path').join(__dirname, '..');
+  const vieux = [...fs.readFileSync(R + '/index.html', 'utf8').matchAll(/"([\w.-]+)\?v=(\w+)"/g)].filter(([, f, v]) => {
+    const d = fs.readFileSync(R + '/' + f); return cr.createHash('sha1').update('blob ' + d.length + '\0').update(d).digest('hex').slice(0, 8) !== v;
+  }).map((m) => m[1]);
+  if (vieux.length) { console.log('ÉCHEC : empreinte à mettre à jour (tools/bump-version.sh) pour ' + vieux.join(', ')); process.exit(1); }
+}
+
 (async () => {
   const b = await chromium.launch();
   let errs = 0;

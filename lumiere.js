@@ -10,7 +10,7 @@
    d'abord (LUM.budget repeints par trame au plus) et en lot (lumFlush) : le coût reste borné.
    L'éclairage seul est coupé si effets réduits ou si l'appareil rame.
    ===================================================================== */
-const LUM = { a: null, w: 0, h: 0, ok: true, ema: 1 / 60, charge: 0, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
+const LUM = { a: null, w: 0, h: 0, ok: true, ema: 1 / 60, charge: 0, neufs: 0, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
 
 function lumReset() { LUM.a = LUM.b = LUM.s = LUM.m = null; LUM.w = LUM.h = 0; LUM.glows = {}; LUM.tiles.clear(); LUM.free.length = LUM.queue.length = 0; }
 // Appelé à chaque trame : budget de repeints et recyclage des images inutilisées
@@ -18,7 +18,7 @@ function lumReset() { LUM.a = LUM.b = LUM.s = LUM.m = null; LUM.w = LUM.h = 0; L
 function lumTick(dt) {
   if (dt > 0 && dt < 0.1) LUM.ema += (dt - LUM.ema) * 0.05;      // durée moyenne d'une image : moins de repeints si l'appareil peine
   LUM.charge = Math.max(0, Math.min(1, LUM.charge + (LUM.ema > 0.021 ? 0.02 : LUM.ema < 0.018 ? -0.01 : 0)));      // 0 = à l'aise, 1 = à la peine (en fondu)
-  LUM.now = performance.now() / 1000; LUM.budget = LUM.ema < 0.018 ? 10 : LUM.ema < 0.025 ? 7 : 5;
+  LUM.neufs = 0; LUM.now = performance.now() / 1000; LUM.budget = LUM.ema < 0.018 ? 10 : LUM.ema < 0.025 ? 7 : 5;
   if (LUM.tiles.size) for (const [k, t] of LUM.tiles) if (LUM.now - t.used > 1) { LUM.tiles.delete(k); if (LUM.free.length < 40) LUM.free.push(t); }
 }
 function lumOn() { return LUM.ok && !FX.reduced; }
@@ -128,6 +128,8 @@ function relief(c, hw, up, dn, paint, o) {
   }
   const j = Object.assign(lumBox(t, hw, up, dn), { t, paint, o });
   if (j.w < 6 || j.h < 6 || j.w > 1400 || j.h > 1400) { paint(c); return; }
+  // Beaucoup de nouveaux modèles d'un coup (ouverture, début de partie) : dessinés sans éclairage cette fois, éclairés en lot juste après
+  if (keep && !o.fige && ++LUM.neufs > 2) { LUM.queue.push({ hw, up, dn, t, paint, o, retard: 9 }); paint(c); return; }
   lumPaint([j]);
   lumBlit(c, keep ? lumStore(j) : { cv: LUM.a, ox: j.ox, oy: j.oy, w: j.w, h: j.h, t }, now);
 }

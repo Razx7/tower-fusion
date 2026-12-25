@@ -14,7 +14,7 @@ Pas de tests automatisés ni de npm : Chromium et Playwright sont préinstallés
 5. Pour un test sur mesure, `window.TowerFusion` expose `state`, `update(dt)`, `startWave()`, `applyDrop()`, `startRun(i)`, `castSpell()`, `SAVE()` ; `update(1/60)` en boucle fait avancer le jeu. Fermer les écrans : `document.querySelectorAll('.screen').forEach(s => s.hidden = true)`.
 
 ## Livrer
-- Après toute modification de `.js` ou `.css` : `tools/bump-version.sh` (même `?v=AAAAMMJJhhmm` sur toutes les balises d'index.html, sinon le navigateur garde l'ancienne version).
+- Après toute modification de `.js` ou `.css` : `tools/bump-version.sh` (empreinte du contenu, fichier par fichier ; **indispensable** : `sw.js` garde `nom?v=empreinte` pour toujours, un oubli laisserait l'ancien fichier aux joueurs ; `check.js` le vérifie).
 - Mettre `README.md` à jour si le contenu ou les commandes changent.
 - Committer sur la branche de travail ; **pas de pull request sans demande explicite**.
 - Sorties terminal courtes : `git status --short`, `git diff --stat`, `| tail -n 20`.

@@ -143,7 +143,8 @@ Le jeu n'utilise ni clé, ni mot de passe, ni service en ligne.
 - `node tools/bot.js` : un bot joue chaque monde pour juger la difficulté.
 - `node tools/sheet.js ennemis|boss|tours|TYPE,TYPE [--etats] [--zoom N] [-o fichier.png]` : planche des modèles pour vérifier un dessin (sans `-o`, image dans le dossier temporaire du système ; type inconnu = erreur).
 - `tools/map.sh [fichier.js]` : liste les fonctions et objets avec leur numéro de ligne ; `tools/map.sh -g MOT [fichier.js]` : où un symbole est défini puis utilisé (30 lignes max).
-- `tools/bump-version.sh` : met à jour le numéro `?v=` des fichiers dans `index.html` (à faire après chaque modification de `.js`/`.css`).
+- `tools/bump-version.sh` : met à jour l'empreinte `?v=` des fichiers modifiés dans `index.html` (à faire après chaque modification de `.js`/`.css`, sinon les joueurs gardent l'ancien fichier).
+- `sw.js` : garde le jeu dans le navigateur (site publié seulement, rien en `file://`) : visites suivantes rapides, jeu hors ligne.
 
 Le dossier `.claude/` contient la configuration pour Claude Code : des « Skills » par domaine (gameplay, graphismes, interface, vérification) chargées seulement quand elles servent, un garde-fou qui empêche de charger un gros fichier en entier ou une recherche trop longue, et des réglages qui masquent pour ce projet les Skills, plugins et connecteurs sans rapport avec le jeu.
 
