@@ -197,7 +197,8 @@ function drawEnemy(c, e, time, dying) {
   // teinte d'état : gelé, empoisonné, enragé, ralenti (posée sur le modèle par la passe de lumière)
   const poi = e.poisonUntil > S.time, slow = e.slowUntil > S.time && !frozen;
   const [tint, tintA] = frozen ? ['#6fd0ff', 0.45] : e.rage ? ['#ff3a1a', 0.2 + 0.1 * Math.sin(time * 9)] : poi ? ['#7dff3a', 0.13 + 0.05 * Math.sin(time * 5)] : slow ? ['#8ae8ff', 0.2] : ['#ffffff', 0];
-  relief(c, r * (t === 'ver' || t === 'prisme' ? 5 : 3), r * 3, r * 2.3, (k) => {
+  const bo = BOITE_ENNEMI[t] || [t === 'ver' || t === 'prisme' ? 5 : 3, 3, 2.3];
+  relief(c, r * bo[0], r * bo[1], r * bo[2], (k) => {
     if (t === 'normal') drawSlime(k, { r, time, color: col, dist: e.dist, wobble: e.wobble, dx, dy, hit, frozen });
     else if (ENEMY_ART[t]) {
       ENEMY_ART[t](k, {

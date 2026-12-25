@@ -46,7 +46,7 @@ function drawPrairieHigh(time, dt) {
   if (!PRAIRIE || FX.reduced) return;
   for (const cl of PRAIRIE.clouds) {                            // ombres de nuages
     cl.x += cl.sp * dt; if (cl.x - cl.rx > COLS) cl.x = -cl.rx * 1.5;
-    softShadow(ctx, cl.x * TILE, cl.y * TILE, cl.rx * TILE, cl.rx * TILE * 0.5, 0.2);
+    if (LUM.charge < 1) softShadow(ctx, cl.x * TILE, cl.y * TILE, cl.rx * TILE, cl.rx * TILE * 0.5, 0.2 * (1 - LUM.charge));      // s'effacent si l'appareil peine
   }
   const pulse = 0.7 + Math.sin(time * 0.6) * 0.3;                // rayons de soleil
   for (let i = 0; i < 3; i++) {

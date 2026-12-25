@@ -880,8 +880,8 @@ function kill(e) {
 }
 
 function burst(x, y, color, n, spd, life) {
-  if (S.particles.length > (FX.reduced ? 220 : 600)) return;
-  if (FX.reduced) n = Math.ceil(n / 2);
+  if (S.particles.length > (FX.reduced ? 220 : 600 - 460 * LUM.charge)) return;      // LUM.charge : 0 à l'aise, 1 si l'appareil peine
+  n = Math.ceil(n * (FX.reduced ? 0.5 : 1 - 0.5 * LUM.charge));
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, v = spd * (0.4 + Math.random() * 0.6);
     S.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: life * (0.6 + Math.random() * 0.4), max: life, color, size: 0.035 + Math.random() * 0.05 });

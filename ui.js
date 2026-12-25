@@ -1296,19 +1296,27 @@ let last = performance.now();
 const STEP = 1 / 60;
 let acc = 0;
 // Téléphone un peu lent : propose automatiquement les effets réduits (une seule fois)
-let slowMs = 0, slowN = 0;
-// Mesure la fluidité en partie. Sous ~33 images/s, on allège par paliers de 2,5 s, du moins au plus visible :
-// finesse du dessin, puis éclairage des modèles, puis « effets réduits » (proposé une seule fois).
+let slowMs = 0, slowN = 0, slowL = 0;
+// Mesure la fluidité en partie. Sous ~33 images/s pendant 1,5 s, on allège d'un palier, du moins au plus visible :
+// 1 = dessin moins fin, 2 = sans éclairage des modèles, 3 = dessin encore moins fin, puis « effets réduits » (une seule fois).
+// Le palier est retenu 3 jours (SAVE.fx.palier) : la partie suivante démarre déjà fluide, puis l'appareil a une nouvelle chance.
+const PALIERS_MS = 3 * 864e5;
+function appliquerPalier() {
+  const p = SAVE.fx.palier, dpr = window.devicePixelRatio || 1;
+  RES_MAX = p >= 3 ? 1.2 : p >= 1 ? 1.5 : 2; LUM.ok = p < 2;
+  if (dpr > 1.2) resize();
+}
 function watchPerf(dt) {
   if (SAVE.fx.reduced || document.hidden || !S || S.demo || S.paused || dt <= 0) return;
-  slowMs += dt; slowN++;
-  if (slowMs < 2.5) return;
-  const avg = slowMs / slowN;
-  slowMs = 0; slowN = 0;
-  if (avg < 0.03) return;
-  if (RES_MAX > 1.5 && window.devicePixelRatio > 1.5) { RES_MAX = 1.5; resize(); }
-  else if (LUM.ok) LUM.ok = false;
-  else if (RES_MAX > 1.2 && window.devicePixelRatio > 1.2) { RES_MAX = 1.2; resize(); }
+  slowMs += dt; slowN++; if (dt > 0.03) slowL++;
+  if (slowMs < 1.5) return;
+  const lent = slowL / slowN > 0.6, dpr = window.devicePixelRatio || 1;      // la majorité des images : un à-coup isolé ne compte pas
+  slowMs = 0; slowN = slowL = 0;
+  if (!lent) return;
+  let p = SAVE.fx.palier + 1;
+  if (p === 1 && dpr <= 1.5) p = 2;
+  if (p === 3 && dpr <= 1.2) p = 4;
+  if (p <= 3) { SAVE.fx.palier = p; SAVE.fx.palierA = Date.now(); saveSoon(); appliquerPalier(); }
   else if (!SAVE.fx.autoAsked) {
     SAVE.fx.autoAsked = true; SAVE.fx.reduced = true; saveSoon(); buildBackground(); refreshFxLabels();
     toast('Effets réduits activés pour fluidifier le jeu (modifiable dans Pause)', 'warn');
@@ -1378,6 +1386,8 @@ function init() {
   buildShop();
   buildSpells();
   newGame(0, true);
+  if (Date.now() - SAVE.fx.palierA > PALIERS_MS) SAVE.fx.palier = 0;
+  if (SAVE.fx.palier) appliquerPalier();
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));

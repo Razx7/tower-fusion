@@ -12,12 +12,12 @@
    ===================================================================== */
 const HEX6 = /^#[0-9a-f]{6}$/i;
 const hex6 = (c) => (HEX6.test(c) ? c : /^#[0-9a-f]{3}$/i.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#ffffff');
-const fxMax = () => (FX.reduced ? 220 : 700);
+const fxMax = () => (FX.reduced ? 220 : 700 - 500 * LUM.charge);
 
 function fxPart(o) { if (S.particles.length < fxMax()) S.particles.push(Object.assign({ vx: 0, vy: 0, life: 0.5, max: 0.5, color: '#ffffff', size: 0.06 }, o, { max: o.max || o.life || 0.5 })); }
 // n particules de nature k qui partent en rond ; o : vitesse, durée, taille, gravité, dispersion
 function fxGerbe(x, y, n, k, color, o) {
-  if (FX.reduced) n = Math.ceil(n / 3);
+  n = Math.ceil(n * (FX.reduced ? 0.34 : 1 - 0.5 * LUM.charge));
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283, v = o.v * (0.35 + Math.random() * 0.65), life = o.life * (0.6 + Math.random() * 0.4), d = (o.d || 0) * Math.random();
     fxPart({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * v, vy: Math.sin(a) * v + (o.up || 0), life, color: Array.isArray(color) ? color[i % color.length] : color, size: o.size * (0.6 + Math.random() * 0.7), grav: o.grav || 0, k, rot: Math.random() * 6.283 });
@@ -230,6 +230,7 @@ function drawParticles(c, time) {
     if (!FX_MAT[q.k]) continue;
     const a = clamp(q.life / q.max, 0, 1), x = q.x * TILE, y = q.y * TILE, s = q.size * TILE;
     // flashs et flammes en mélange normal : lisibles aussi sur les cartes claires (nuages, neige)
+    if ((q.k === 'lueur' && a < 0.24) || (q.k === 'fume' && a < 0.05)) continue;      // presque transparent
     if (q.k === 'lueur') { const r = s * (0.55 + 0.45 * (1 - a * a)); c.globalAlpha = a * a * 0.8; c.drawImage(glowSprite(hex6(q.color)), x - r, y - r, r * 2, r * 2); }
     else if (q.k === 'feu') { const r = s * (0.75 + a * 1.0), k = hex6(q.color); c.globalAlpha = Math.min(1, a * 1.6); c.drawImage(glowSprite(k), x - r, y - r, r * 2, r * 2); c.globalAlpha = a * a * 0.7; c.drawImage(glowSprite('#ffe27a'), x - r * 0.5, y - r * 0.5, r, r); }
     else if (q.k === 'fume') { const r = s * (1 + (1 - a) * 1.6), k = hex6(q.color); c.globalAlpha = Math.min(1, a * 1.6) * 0.85; c.drawImage(glowSprite(shade(k, -0.12)), x - r, y - r, r * 2, r * 2); c.globalAlpha *= 0.6; c.drawImage(glowSprite(shade(k, 0.4)), x - r * 0.85, y - r * 0.9, r * 1.2, r * 1.2); }

@@ -10,38 +10,47 @@
    d'abord (LUM.budget repeints par trame au plus) et en lot (lumFlush) : le coût reste borné.
    L'éclairage seul est coupé si effets réduits ou si l'appareil rame.
    ===================================================================== */
-const LUM = { a: null, ac: null, m: null, mc: null, w: 0, h: 0, ok: true, ema: 1 / 60, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
+const LUM = { a: null, w: 0, h: 0, ok: true, ema: 1 / 60, charge: 0, glows: {}, tiles: new Map(), free: [], queue: [], budget: 0, now: 0 };
 
-function lumReset() { LUM.a = LUM.m = null; LUM.w = LUM.h = 0; LUM.glows = {}; LUM.tiles.clear(); LUM.free.length = LUM.queue.length = 0; }
+function lumReset() { LUM.a = LUM.b = LUM.s = LUM.m = null; LUM.w = LUM.h = 0; LUM.glows = {}; LUM.tiles.clear(); LUM.free.length = LUM.queue.length = 0; }
 // Appelé à chaque trame : budget de repeints et recyclage des images inutilisées
 // (si l'appareil rame, watchPerf, dans ui.js, met LUM.ok à false : l'éclairage est coupé)
 function lumTick(dt) {
   if (dt > 0 && dt < 0.1) LUM.ema += (dt - LUM.ema) * 0.05;      // durée moyenne d'une image : moins de repeints si l'appareil peine
+  LUM.charge = Math.max(0, Math.min(1, LUM.charge + (LUM.ema > 0.021 ? 0.02 : LUM.ema < 0.018 ? -0.01 : 0)));      // 0 = à l'aise, 1 = à la peine (en fondu)
   LUM.now = performance.now() / 1000; LUM.budget = LUM.ema < 0.018 ? 10 : LUM.ema < 0.025 ? 7 : 5;
   if (LUM.tiles.size) for (const [k, t] of LUM.tiles) if (LUM.now - t.used > 1) { LUM.tiles.delete(k); if (LUM.free.length < 40) LUM.free.push(t); }
 }
 function lumOn() { return LUM.ok && !FX.reduced; }
 
+// a : image de travail ; b : sa copie réduite ; s : silhouette franche (réduite) ; m : croissant (réduit)
 function lumSize(w, h) {
   if (!LUM.a) {
-    LUM.a = document.createElement('canvas'); LUM.m = document.createElement('canvas');
-    LUM.ac = LUM.a.getContext('2d'); LUM.mc = LUM.m.getContext('2d'); LUM.w = LUM.h = 0;
+    for (const n of ['a', 'b', 's', 'm']) { LUM[n] = document.createElement('canvas'); LUM[n + 'c'] = LUM[n].getContext('2d'); }
+    LUM.w = LUM.h = 0;
   }
   if (w > LUM.w || h > LUM.h) {
     LUM.w = Math.max(LUM.w, Math.ceil(w / 64) * 64); LUM.h = Math.max(LUM.h, Math.ceil(h / 64) * 64);
-    LUM.a.width = LUM.m.width = LUM.w; LUM.a.height = LUM.m.height = LUM.h;
+    for (const n of ['a', 'b', 's', 'm']) { LUM[n].width = LUM.w; LUM[n].height = LUM.h; }
   }
 }
-// Croissant de lumière ou d'ombre : silhouette moins elle-même décalée de (dx, dy).
-// Le masque est calculé à l'échelle k (moitié sur les écrans fins) : 4 fois moins de pixels, différence invisible
+// Copie de src dans dst selon un mode, limitée à la zone utile (sans découpe, ces modes balaient tout le canvas)
+function lumOp(c, mode, src, sw, sh, dx, dy, w, h) {
+  c.save(); c.beginPath(); c.rect(0, 0, w, h); c.clip(); c.globalCompositeOperation = mode; c.drawImage(src, 0, 0, sw, sh, dx, dy, w, h); c.restore();
+}
+// Prépare une fois ce que les deux croissants partagent, à l'échelle k (moitié sur les écrans fins : différence invisible)
+function lumMasque(W, H, k) {
+  const w = W * k, h = H * k;
+  lumOp(LUM.bc, 'copy', LUM.a, W, H, 0, 0, w, h);
+  lumOp(LUM.sc, 'copy', LUM.b, w, h, 0, 0, w, h);
+  lumOp(LUM.sc, 'destination-in', LUM.b, w, h, 0, 0, w, h); lumOp(LUM.sc, 'destination-in', LUM.b, w, h, 0, 0, w, h);      // écarte les halos translucides
+}
+// Croissant de lumière ou d'ombre : silhouette moins elle-même décalée de (dx, dy)
 function lumCrescent(W, H, dx, dy, color, mode, alpha, k) {
-  const { a, ac, m, mc } = LUM, w = W * k, h = H * k; dx *= k; dy *= k;
-  mc.save(); mc.beginPath(); mc.rect(0, 0, w, h); mc.clip();            // sans découpe, ces modes balaient tout le canvas
-  mc.globalCompositeOperation = 'copy'; mc.drawImage(a, 0, 0, W, H, 0, 0, w, h);
-  mc.globalCompositeOperation = 'destination-out'; mc.drawImage(a, 0, 0, W, H, dx, dy, w, h);
-  mc.globalCompositeOperation = 'destination-in'; mc.drawImage(m, 0, 0, w, h, 0, 0, w, h); mc.drawImage(m, 0, 0, w, h, 0, 0, w, h);   // écarte les halos translucides
-  mc.globalCompositeOperation = 'source-in'; mc.fillStyle = color; mc.fillRect(0, 0, w, h);
-  mc.restore();
+  const { ac, m, mc } = LUM, w = W * k, h = H * k;
+  lumOp(mc, 'copy', LUM.s, w, h, 0, 0, w, h);
+  lumOp(mc, 'destination-out', LUM.b, w, h, dx * k, dy * k, w, h);
+  mc.globalCompositeOperation = 'source-atop'; mc.fillStyle = color; mc.fillRect(0, 0, w, h);
   ac.globalCompositeOperation = mode; ac.globalAlpha = alpha; ac.drawImage(m, 0, 0, w, h, 0, 0, W, H); ac.globalAlpha = 1;
 }
 // Boîte en pixels d'écran, relative à l'origine du modèle
@@ -54,7 +63,8 @@ function lumBox(t, hw, up, dn) {
 // Peint une liste de modèles dans l'image de travail (rangés côte à côte), puis les éclaire tous d'un coup :
 // les copies entre canvas, coûteuses, sont les mêmes pour un modèle ou pour quinze
 function lumPaint(list) {
-  let x = 0, y = 0, row = 0, W = 0; const max = list.length > 1 ? 1400 : 1e9;
+  let x = 0, y = 0, row = 0, W = 0; const max = list.length > 1 ? 1000 : 1e9;
+  if (list.length > 2) list.sort((p, q) => q.h - p.h);              // rangées de même hauteur : moins de vide à éclairer
   for (const j of list) { if (x + j.w > max) { x = 0; y += row; row = 0; } j.x = x; j.y = y; x += j.w; row = Math.max(row, j.h); W = Math.max(W, x); }
   W = (W + 1) & ~1; const H = (y + row + 1) & ~1; lumSize(W, H);
   const ac = LUM.ac, lit = lumOn();
@@ -66,6 +76,7 @@ function lumPaint(list) {
   }
   if (lit) {
     const k = d >= 2.2 ? 0.5 : 1;
+    lumMasque(W, H, k);
     lumCrescent(W, H, -d, -d * 1.2, '#2a1060', 'multiply', 0.38, k);     // ombre propre
     lumCrescent(W, H, d * 0.9, d, '#fff6dc', 'overlay', 0.72, k);          // liseré de lumière
   }
@@ -132,6 +143,33 @@ function lumBlit(c, q, t) {
   c.restore();
 }
 
+/* ---------- Boîtes ajustées : [demi-largeur, dessus, dessous] ----------
+   Place réellement occupée par chaque modèle, mesurée sur toutes ses poses (marge comprise). Éclairer et recopier du vide
+   coûte cher sur téléphone. Un modèle absent (nouveau, boss) garde la grande boîte par défaut ; à compléter après un nouveau dessin. */
+const BOITE_ENNEMI = {      // en rayons de l'ennemi
+  normal: [1.7, 1.6, 1.5], rapide: [3.0, 2.1, 1.4], resistant: [1.7, 1.3, 1.2], volant: [2.5, 1.8, 1.1], regen: [1.7, 1.5, 1.2], bouclier: [1.9, 2.0, 1.8],
+  diviseur: [1.4, 1.6, 0.9], essaim: [1.8, 1.8, 0.9], lapin: [1.5, 2.3, 1.1], abeille: [1.8, 2.1, 1.7], scorpion: [1.9, 2.1, 1.2], momie: [1.6, 1.7, 1.3],
+  loup: [2.6, 1.7, 1.2], bonhomme: [1.8, 1.8, 1.8], salamandre: [3.0, 1.8, 1.8], magmoid: [1.8, 2.1, 1.8], spectre: [2.1, 2.3, 2.3], serpent: [2.3, 0.9, 1.2],
+  tortue: [1.8, 1.5, 1.3], ballon: [1.8, 1.8, 1.9], feufollet: [2.9, 2.4, 2.3], vautour: [2.0, 1.5, 1.4], sanglier: [2.4, 1.2, 1.2], cactus: [1.8, 1.8, 1.8],
+  pingouin: [1.9, 1.9, 1.2], diablotin: [1.8, 2.1, 1.8], cristal: [1.7, 1.8, 1.7], orbe: [2.1, 2.2, 2.2], guerisseur: [1.8, 2.7, 1.8], capitaine: [2.2, 2.3, 1.8],
+  furie: [1.8, 2.2, 1.8], mastodonte: [2.1, 1.8, 1.8], farfadet: [2.0, 2.7, 1.8], mage: [1.8, 2.7, 1.8], chouette: [1.9, 1.8, 1.8], champignon: [1.8, 2.7, 1.8],
+  ninja: [2.4, 1.8, 1.8], automate: [1.8, 2.3, 1.8], dragonnet: [1.9, 2.1, 1.8], gelee: [1.8, 1.8, 1.8], harpie: [1.9, 1.8, 1.2], nuage: [1.9, 2.0, 2.0],
+  gargouille: [1.8, 1.8, 1.8], sylphe: [2.0, 1.8, 1.8], squelette: [1.8, 1.8, 1.3], zombie: [1.6, 1.7, 1.2], vampire: [1.8, 1.8, 1.8], citrouille: [1.8, 2.3, 1.8],
+  mineur: [1.9, 1.8, 1.8], ver: [3.5, 1.8, 1.8], prisme: [2.4, 1.9, 1.8], araignee: [2.0, 1.4, 1.2], singe: [2.0, 1.8, 1.3], perroquet: [1.8, 1.4, 1.4],
+  crabe: [1.9, 1.8, 1.2], mouette: [2.0, 2.0, 1.0], clown: [1.6, 2.2, 1.2], jongleur: [1.3, 2.5, 1.2], grenouille: [1.8, 1.6, 1.2], crapaud: [1.5, 1.5, 1.2],
+  hyene: [1.9, 1.6, 1.2],
+};
+const BOITE_TOUR = {        // en unités de tour (tête seule)
+  rapide: [46, 62, 30], ralentissante: [36, 52, 19], sniper: [46, 62, 30], flamme: [46, 62, 30], seisme: [46, 56, 20], eventail: [45, 49, 19],
+  mine: [40, 55, 19], grele: [38, 56, 19], goudron: [34, 48, 19], carillon: [37, 55, 19], chasseur: [46, 50, 30], peste: [46, 57, 30],
+  tesla: [46, 62, 22], poix: [46, 62, 30], prime: [46, 60, 30], singularite: [46, 62, 30], cryolaser: [46, 62, 30], zero: [46, 62, 30],
+  cumulo: [46, 62, 30], volcan: [46, 62, 30], symphonie: [38, 48, 19], aurore: [46, 58, 30], mancenillier: [46, 62, 27], explosive: [46, 62, 30],
+  foudre: [45, 62, 19], poison: [39, 53, 24], totem: [35, 62, 19], laser: [34, 48, 19], gravite: [46, 62, 30], filet: [46, 49, 30],
+  geyser: [46, 62, 19], arcenciel: [46, 60, 30], ronces: [39, 48, 19], tempete: [46, 62, 29], rail: [46, 62, 30], napalm: [46, 59, 30],
+  commandant: [45, 59, 30], cataclysme: [46, 61, 30], arcplasma: [46, 62, 30], serpent: [46, 62, 19], veuve: [37, 49, 19], blizzard: [46, 62, 23],
+  courtcircuit: [42, 62, 19], rodeur: [44, 52, 30], tocsin: [46, 55, 30],
+};
+
 /* ---------- Lueurs : un halo par couleur, dessiné une fois puis recopié ---------- */
 function glowSprite(color) {
   let s = LUM.glows[color];
@@ -146,7 +184,7 @@ function glowSprite(color) {
 }
 // Halo additif de rayon r (couleur hex à 6 chiffres)
 function glow(c, x, y, r, color, a) {
-  if (r <= 0 || a <= 0) return;
+  if (r <= 0 || a * c.globalAlpha < 0.025) return;            // invisible : rien à peindre
   const ga = c.globalAlpha, op = c.globalCompositeOperation;
   c.globalAlpha = ga * Math.min(1, a); c.globalCompositeOperation = 'lighter';
   c.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);

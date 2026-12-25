@@ -24,7 +24,7 @@ function defaultSave() {
     daily: { last: '', streak: 0, ch: null },   // ch : défi du jour { key, best, won }
     sound: 2,          // ancien réglage (2 = tout, 1 = bruitages, 0 = muet), gardé pour migrer les anciennes sauvegardes
     audio: { master: 0.8, music: 0.7, sfx: 0.9, musicOn: true, sfxOn: true },   // réglages audio
-    fx: { reduced: false, shake: true, autoAsked: false },   // effets visuels
+    fx: { reduced: false, shake: true, autoAsked: false, palier: 0, palierA: 0 },   // effets visuels
     seenHow: false,
     tuto: false,       // tutoriel terminé ou passé
   };

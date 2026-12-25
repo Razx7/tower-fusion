@@ -24,12 +24,13 @@ function drawModelTower(c, type, level, x, y, s, angle, time, flash, stunned, me
   c.translate(x, y);
   const rest = c.getTransform();
   c.scale(1 + pop * 0.22, 1 + pop * 0.16);
-  if (level >= 4 && !FX.reduced) glow(c, 0, 0, 44 * u, hyb ? col : '#fff0c0', 0.3 + 0.06 * Math.sin(time * 2));
+  if (level >= 4 && !EXTRA_STARS && !FX.reduced) glow(c, 0, 0, 44 * u, hyb ? col : '#fff0c0', 0.3 + 0.06 * Math.sin(time * 2));
   softShadow(c, 4 * u, 16 * u, 36 * u, 19 * u, 0.42);
   drawSocle(c, type, level, u, time, fk);
   softShadow(c, 1.5 * u, 2 * u, 17 * u, 8 * u, 0.4);          // ombre de contact de la tête sur le plateau
   const head = TOWER_HEADS[type];
-  if (head) relief(c, 46 * u, 62 * u, 30 * u, (k) => head(k, { u, level, angle, time, fk, ph, col, trim }), {
+  const bo = BOITE_TOUR[type] || [46, 62, 30];
+  if (head) relief(c, bo[0] * u, bo[1] * u, bo[2] * u, (k) => head(k, { u, level, angle, time, fk, ph, col, trim }), {
     d: 1.9 * u, tint: '#ff7a2a', tintA: stunned ? 0.3 : 0,
     key: seed === undefined ? undefined : 't' + seed, t: rest, sig: type + level + (stunned ? 's' : '') + (fk > 0 ? Math.ceil(fk * 4) : 0) + '|' + Math.round(angle * 14), age: 0.06,
   });
